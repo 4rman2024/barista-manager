@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Wrap & Go — Multi-Branch Manager ☕</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>tailwind.config={theme:{extend:{colors:{coffee:{50:'#faf6f0',100:'#f2e8da',200:'#e3cfb3',300:'#cfa87f',400:'#b8875a',500:'#9c6b3f',600:'#7f5230',700:'#654027',800:'#4a2f1d',900:'#2d1d12'}}}}}</script>
 <style>
 body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -12,7 +13,6 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#cfa87f;border-radius:4px}
 .no-scrollbar::-webkit-scrollbar{display:none}
-.branch-pill{transition:all .15s}
 </style>
 </head>
 <body class="bg-coffee-50 text-coffee-900 min-h-screen">
@@ -24,27 +24,25 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
     <div class="text-center mb-6">
       <div class="w-20 h-20 mx-auto rounded-3xl bg-coffee-600 flex items-center justify-center text-5xl shadow-2xl">☕</div>
       <h1 class="text-3xl font-bold text-white mt-4">Wrap & Go</h1>
-      <p class="text-coffee-300 text-sm mt-1">Multi-Branch Barista Manager</p>
+      <p class="text-coffee-300 text-sm mt-1">Multi-Branch Cloud Manager</p>
     </div>
     <div class="bg-white rounded-3xl p-6 shadow-2xl">
+      <label class="text-xs font-semibold text-coffee-600">Email</label>
+      <input id="loginEmail" type="email" placeholder="admin@wrapandgo.qa" value="admin@wrapandgo.qa" class="w-full mt-1 mb-3 px-4 py-3 rounded-xl border-2 border-coffee-200 focus:border-coffee-500 outline-none text-sm">
       <label class="text-xs font-semibold text-coffee-600">Password</label>
       <div class="relative mt-1">
         <input id="loginPass" type="password" placeholder="Enter your password" class="w-full px-4 py-3 pr-12 rounded-xl border-2 border-coffee-200 focus:border-coffee-500 outline-none text-sm" onkeydown="if(event.key==='Enter')doLogin()">
         <button type="button" onclick="togglePass('loginPass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-coffee-400 hover:text-coffee-700 text-lg">👁</button>
       </div>
-      <p id="loginError" class="text-red-500 text-xs mt-2 hidden">❌ Incorrect password</p>
-      <button onclick="doLogin()" class="w-full mt-4 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold py-3 rounded-xl shadow transition">Sign In →</button>
+      <p id="loginError" class="text-red-500 text-xs mt-2 hidden"></p>
+      <button id="loginBtn" onclick="doLogin()" class="w-full mt-4 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold py-3 rounded-xl shadow transition">Sign In →</button>
       <div class="mt-4 pt-4 border-t border-coffee-100">
-        <p class="text-[11px] text-coffee-500 font-semibold mb-1">Demo accounts (role / password):</p>
+        <p class="text-[11px] text-coffee-500 font-semibold mb-1">Demo accounts:</p>
         <div class="text-[10px] text-coffee-400 space-y-0.5 leading-relaxed">
-          <div><code class="text-coffee-600 font-bold">admin123</code> — Super Admin / Owner</div>
-          <div><code class="text-coffee-600 font-bold">ho123</code> — Head Office Manager</div>
-          <div><code class="text-coffee-600 font-bold">bmw123</code> — Branch Manager (West Walk)</div>
-          <div><code class="text-coffee-600 font-bold">bmb123</code> — Branch Manager (Bani Hajar)</div>
-          <div><code class="text-coffee-600 font-bold">sup123</code> — Supervisor (WW)</div>
-          <div><code class="text-coffee-600 font-bold">hb123</code> — Head Barista (WW)</div>
-          <div><code class="text-coffee-600 font-bold">barista1</code> — Barista (WW)</div>
-          <div><code class="text-coffee-600 font-bold">inv123</code> — Inventory Staff (WW)</div>
+          <div><code class="text-coffee-600 font-bold">admin@wrapandgo.qa</code> / <code>admin123</code> — Super Admin</div>
+          <div><code class="text-coffee-600 font-bold">barista@wrapandgo.qa</code> / <code>barista1</code> — Barista (WW)</div>
+          <div><code class="text-coffee-600 font-bold">bmww@wrapandgo.qa</code> / <code>bmw123</code> — BM West Walk</div>
+          <div><code class="text-coffee-600 font-bold">ho@wrapandgo.qa</code> / <code>ho123</code> — HO Manager</div>
         </div>
       </div>
     </div>
@@ -69,8 +67,9 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
       <nav id="nav" class="flex gap-1 text-xs overflow-x-auto no-scrollbar"></nav>
     </div>
   </header>
+  <div id="syncBar" class="bg-green-600 text-white text-[10px] text-center py-1 hidden">☁️ Synced with cloud</div>
   <main id="main" class="max-w-7xl mx-auto px-3 py-6"></main>
-  <footer class="text-center text-xs text-coffee-400 py-4">☕ Wrap & Go — Multi-Branch Manager · v7</footer>
+  <footer class="text-center text-xs text-coffee-400 py-4">☕ Wrap & Go Cloud · Multi-Branch · Supabase</footer>
 </div>
 
 <div id="modal" style="display:none" class="fixed inset-0 bg-black/50 items-center justify-center z-50 p-4">
@@ -79,241 +78,340 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 
 <script>
 /* ═══════════════════════════════════════════════════════════
-   WRAP & GO — MULTI-BRANCH MANAGER
+   SUPABASE CONFIG & INIT
    ═══════════════════════════════════════════════════════════ */
-const APP_VERSION = 'v7_multibranch';
-const LS = {
-  get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},
-  set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
-};
-const uid = () => 'id_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const SUPABASE_URL = 'https://zaeemdnpaclwyvdorloh.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InphZWVtZG5wYWNsd3l2ZG9ybG9oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NDM4NDQsImV4cCI6MjExMzMyMzg0NH0.VUKnCNEigr1f94eELMKH5ZFwOsXTEEkZWHUqkwAGGOw';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ═══════════════════════════════════════════════════════════
+   HELPERS
+   ═══════════════════════════════════════════════════════════ */
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r=Math.random()*16|0, v=c==='x'?r:(r&0x3|0x8); return v.toString(16); });
 const nowISO = () => new Date().toISOString();
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayISO = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
 const fmtDT = d => new Date(d).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 
-/* ═══════ SEED DATA ═══════ */
-const BRANCHES_SEED = [
-  {id:'ww', name:'West Walk', code:'WW', address:'West Walk Mall, Doha', status:'active', isMain:true},
-  {id:'bh', name:'Bani Hajar', code:'BH', address:'Bani Hajar, Doha', status:'active', isMain:false},
-  {id:'gm', name:'Gate Mall', code:'GM', address:'Gate Mall, Doha', status:'active', isMain:false},
-  {id:'am', name:'Al Mashaf', code:'AM', address:'Al Mashaf, Doha', status:'active', isMain:false},
-  {id:'ic', name:'Iconic', code:'IC', address:'Iconic, Doha', status:'active', isMain:false}
-];
-
-const USERS_SEED = [
-  {id:'u_admin', name:'Admin (Owner)', password:'admin123', role:'super_admin', branchIds:['ww','bh','gm','am','ic'], isActive:true},
-  {id:'u_ho', name:'HO Manager', password:'ho123', role:'ho_manager', branchIds:['ww','bh','gm','am','ic'], isActive:true},
-  {id:'u_bm_ww', name:'BM West Walk', password:'bmw123', role:'branch_manager', branchIds:['ww'], isActive:true},
-  {id:'u_bm_bh', name:'BM Bani Hajar', password:'bmb123', role:'branch_manager', branchIds:['bh'], isActive:true},
-  {id:'u_sup_ww', name:'Supervisor WW', password:'sup123', role:'supervisor', branchIds:['ww'], isActive:true},
-  {id:'u_hb_ww', name:'Head Barista WW', password:'hb123', role:'head_barista', branchIds:['ww'], isActive:true},
-  {id:'u_bar_ww', name:'Barista WW', password:'barista1', role:'barista', branchIds:['ww'], isActive:true},
-  {id:'u_inv_ww', name:'Inventory WW', password:'inv123', role:'inventory_staff', branchIds:['ww'], isActive:true}
-];
-
 const ROLE_LABELS = {
-  super_admin:'Super Admin / Owner',
-  ho_manager:'Head Office Manager',
-  branch_manager:'Branch Manager',
-  supervisor:'Supervisor',
-  head_barista:'Head Barista',
-  barista:'Barista',
-  inventory_staff:'Inventory Staff'
+  super_admin:'Super Admin / Owner', ho_manager:'Head Office Manager',
+  branch_manager:'Branch Manager', supervisor:'Supervisor',
+  head_barista:'Head Barista', barista:'Barista', inventory_staff:'Inventory Staff'
 };
-
 const ROLE_PERMS = {
   super_admin:['*'],
   ho_manager:['view_all','transfer','manage_menu','view_calibration','view_reports','sales','waste','stock','order','checklist','cost','expenses','attendance','calibration'],
-  branch_manager:['sales','waste','stock','order','checklist','cost','expenses','attendance','calibration','transfer','manage_users_branch'],
+  branch_manager:['sales','waste','stock','order','checklist','cost','expenses','attendance','calibration','transfer'],
   supervisor:['sales','waste','stock','order','checklist','cost','calibration','attendance'],
   head_barista:['sales','waste','checklist','calibration'],
   barista:['sales','waste','checklist'],
   inventory_staff:['stock','order','transfer']
 };
 
+/* ═══════════════════════════════════════════════════════════
+   SEED DEFINITIONS (used only to bootstrap empty DB)
+   ═══════════════════════════════════════════════════════════ */
 const ITEMS_SEED = [
-  {id:'beans', name:'Espresso Beans', unit:'g', cost:0.08, min:1000, defaultStock:5000, expiryDays:90},
-  {id:'milk', name:'Fresh Milk', unit:'ml', cost:0.006, min:6000, defaultStock:30000, expiryDays:7},
-  {id:'condensed', name:'Condensed Milk', unit:'ml', cost:0.015, min:1500, defaultStock:6000, expiryDays:30},
-  {id:'water', name:'Filtered Water', unit:'ml', cost:0, min:10000, defaultStock:99999, expiryDays:0},
-  {id:'ice', name:'Ice', unit:'g', cost:0.001, min:4000, defaultStock:20000, expiryDays:3},
-  {id:'sugar', name:'Sugar', unit:'g', cost:0.004, min:500, defaultStock:3000, expiryDays:365},
-  {id:'vanilla', name:'Vanilla Syrup', unit:'ml', cost:0.025, min:400, defaultStock:2000, expiryDays:180},
-  {id:'choc', name:'Chocolate Syrup', unit:'g', cost:0.03, min:400, defaultStock:2000, expiryDays:180},
-  {id:'matcha', name:'Matcha Powder', unit:'g', cost:0.45, min:200, defaultStock:800, expiryDays:120},
-  {id:'pink', name:'Pink Puree', unit:'ml', cost:0.03, min:300, defaultStock:1500, expiryDays:30},
-  {id:'banana', name:'Frozen Banana', unit:'g', cost:0.008, min:1000, defaultStock:5000, expiryDays:60},
-  {id:'berries', name:'Mixed Berries', unit:'g', cost:0.025, min:600, defaultStock:3000, expiryDays:60},
-  {id:'cocoberry', name:'Cocoberry Puree', unit:'g', cost:0.025, min:500, defaultStock:2500, expiryDays:60},
-  {id:'protein', name:'Protein Powder', unit:'g', cost:0.12, min:300, defaultStock:1500, expiryDays:365},
-  {id:'peanut', name:'Peanut Butter', unit:'g', cost:0.03, min:300, defaultStock:1500, expiryDays:180},
-  {id:'collagen', name:'Berry Collagen', unit:'g', cost:0.08, min:200, defaultStock:1000, expiryDays:180},
-  {id:'yogurt_base', name:'Frozen Yogurt Mix', unit:'g', cost:0.015, min:3000, defaultStock:15000, expiryDays:7},
-  {id:'mango', name:'Mango Puree', unit:'g', cost:0.02, min:500, defaultStock:2500, expiryDays:30},
-  {id:'laban', name:'Laban Base', unit:'ml', cost:0.008, min:2000, defaultStock:10000, expiryDays:5},
-  {id:'mint', name:'Fresh Mint', unit:'g', cost:0.02, min:100, defaultStock:500, expiryDays:7},
-  {id:'ck_carrot', name:'[CK] Carrot Juice Bottle', unit:'pcs', cost:9, min:10, defaultStock:40, expiryDays:5},
-  {id:'ck_lemon', name:'[CK] Lemon & Mint Bottle', unit:'pcs', cost:7, min:10, defaultStock:40, expiryDays:5},
-  {id:'ck_orange', name:'[CK] Orange Juice Bottle', unit:'pcs', cost:8.5, min:10, defaultStock:40, expiryDays:5},
-  {id:'ck_earthy', name:'[CK] Earthy Shot Bottle', unit:'pcs', cost:6, min:8, defaultStock:30, expiryDays:5},
-  {id:'ck_pom', name:'[CK] Pomegranate Bottle', unit:'pcs', cost:12, min:8, defaultStock:30, expiryDays:5},
-  {id:'hot_cup', name:'Hot Paper Cup', unit:'pcs', cost:0.4, min:100, defaultStock:500, expiryDays:0},
-  {id:'hot_lid', name:'Hot Cup Lid', unit:'pcs', cost:0.15, min:100, defaultStock:500, expiryDays:0},
-  {id:'cold_cup', name:'Cold PET Cup', unit:'pcs', cost:0.45, min:120, defaultStock:600, expiryDays:0},
-  {id:'cold_lid', name:'Cold Cup Lid', unit:'pcs', cost:0.15, min:120, defaultStock:600, expiryDays:0},
-  {id:'bottle', name:'Laban Bottle', unit:'pcs', cost:0.5, min:80, defaultStock:300, expiryDays:0},
-  {id:'bcap', name:'Bottle Cap & Label', unit:'pcs', cost:0.2, min:80, defaultStock:300, expiryDays:0},
-  {id:'fy_cup', name:'FY Cup', unit:'pcs', cost:0.4, min:100, defaultStock:400, expiryDays:0},
-  {id:'fy_box6', name:'FY Box 6pc', unit:'pcs', cost:4, min:10, defaultStock:50, expiryDays:0},
-  {id:'fy_box12', name:'FY Box 12pc', unit:'pcs', cost:7, min:8, defaultStock:30, expiryDays:0}
+  {sid:'beans', name:'Espresso Beans', unit:'g', cost:0.08, min:1000, defaultStock:5000},
+  {sid:'milk', name:'Fresh Milk', unit:'ml', cost:0.006, min:6000, defaultStock:30000},
+  {sid:'condensed', name:'Condensed Milk', unit:'ml', cost:0.015, min:1500, defaultStock:6000},
+  {sid:'water', name:'Filtered Water', unit:'ml', cost:0, min:10000, defaultStock:99999},
+  {sid:'ice', name:'Ice', unit:'g', cost:0.001, min:4000, defaultStock:20000},
+  {sid:'sugar', name:'Sugar', unit:'g', cost:0.004, min:500, defaultStock:3000},
+  {sid:'vanilla', name:'Vanilla Syrup', unit:'ml', cost:0.025, min:400, defaultStock:2000},
+  {sid:'choc', name:'Chocolate Syrup', unit:'g', cost:0.03, min:400, defaultStock:2000},
+  {sid:'matcha', name:'Matcha Powder', unit:'g', cost:0.45, min:200, defaultStock:800},
+  {sid:'pink', name:'Pink Puree', unit:'ml', cost:0.03, min:300, defaultStock:1500},
+  {sid:'banana', name:'Frozen Banana', unit:'g', cost:0.008, min:1000, defaultStock:5000},
+  {sid:'berries', name:'Mixed Berries', unit:'g', cost:0.025, min:600, defaultStock:3000},
+  {sid:'cocoberry', name:'Cocoberry Puree', unit:'g', cost:0.025, min:500, defaultStock:2500},
+  {sid:'protein', name:'Protein Powder', unit:'g', cost:0.12, min:300, defaultStock:1500},
+  {sid:'peanut', name:'Peanut Butter', unit:'g', cost:0.03, min:300, defaultStock:1500},
+  {sid:'collagen', name:'Berry Collagen', unit:'g', cost:0.08, min:200, defaultStock:1000},
+  {sid:'yogurt_base', name:'Frozen Yogurt Mix', unit:'g', cost:0.015, min:3000, defaultStock:15000},
+  {sid:'mango', name:'Mango Puree', unit:'g', cost:0.02, min:500, defaultStock:2500},
+  {sid:'laban', name:'Laban Base', unit:'ml', cost:0.008, min:2000, defaultStock:10000},
+  {sid:'mint', name:'Fresh Mint', unit:'g', cost:0.02, min:100, defaultStock:500},
+  {sid:'ck_carrot', name:'[CK] Carrot Juice Bottle', unit:'pcs', cost:9, min:10, defaultStock:40},
+  {sid:'ck_lemon', name:'[CK] Lemon & Mint Bottle', unit:'pcs', cost:7, min:10, defaultStock:40},
+  {sid:'ck_orange', name:'[CK] Orange Juice Bottle', unit:'pcs', cost:8.5, min:10, defaultStock:40},
+  {sid:'ck_earthy', name:'[CK] Earthy Shot Bottle', unit:'pcs', cost:6, min:8, defaultStock:30},
+  {sid:'ck_pom', name:'[CK] Pomegranate Bottle', unit:'pcs', cost:12, min:8, defaultStock:30},
+  {sid:'hot_cup', name:'Hot Paper Cup', unit:'pcs', cost:0.4, min:100, defaultStock:500},
+  {sid:'hot_lid', name:'Hot Cup Lid', unit:'pcs', cost:0.15, min:100, defaultStock:500},
+  {sid:'cold_cup', name:'Cold PET Cup', unit:'pcs', cost:0.45, min:120, defaultStock:600},
+  {sid:'cold_lid', name:'Cold Cup Lid', unit:'pcs', cost:0.15, min:120, defaultStock:600},
+  {sid:'bottle', name:'Laban Bottle', unit:'pcs', cost:0.5, min:80, defaultStock:300},
+  {sid:'bcap', name:'Bottle Cap & Label', unit:'pcs', cost:0.2, min:80, defaultStock:300},
+  {sid:'fy_cup', name:'FY Cup', unit:'pcs', cost:0.4, min:100, defaultStock:400},
+  {sid:'fy_box6', name:'FY Box 6pc', unit:'pcs', cost:4, min:10, defaultStock:50},
+  {sid:'fy_box12', name:'FY Box 12pc', unit:'pcs', cost:7, min:8, defaultStock:30}
 ];
-
 const MENU_SEED = [
-  // COFFEE
-  {id:'m1', name:'Hot Spanish Latte', category:'Coffee', source:'in-house', price:22, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:110},{itemId:'condensed',qty:60},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
-  {id:'m2', name:'Cappuccino', category:'Coffee', source:'in-house', price:16, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:150},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
-  {id:'m3', name:'Americano', category:'Coffee', source:'in-house', price:15, ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:180},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
-  {id:'m4', name:'Café Latte', category:'Coffee', source:'in-house', price:19, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:180},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
-  {id:'m5', name:'Flat White', category:'Coffee', source:'in-house', price:17, ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:140},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
-  {id:'m6', name:'Cortado', category:'Coffee', source:'in-house', price:16, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:60},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
-  {id:'m7', name:'Iced Café Latte', category:'Coffee', source:'in-house', price:19, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:150},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m8', name:'Iced Flat White', category:'Coffee', source:'in-house', price:17, ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:130},{itemId:'ice',qty:130},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m9', name:'Iced Spanish Latte', category:'Coffee', source:'in-house', price:22, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:100},{itemId:'condensed',qty:60},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m10', name:'Iced Americano', category:'Coffee', source:'in-house', price:15, ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:150},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m11', name:'Iced Cappuccino', category:'Coffee', source:'in-house', price:16, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:130},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m12', name:'Pink Matcha', category:'Coffee', source:'in-house', price:29, ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:150},{itemId:'pink',qty:40},{itemId:'ice',qty:120},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m13', name:'Hot Matcha', category:'Coffee', source:'in-house', price:27, ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:200},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
-  {id:'m14', name:'Iced Matcha', category:'Coffee', source:'in-house', price:27, ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:160},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  // SMOOTHIES
-  {id:'m15', name:'Blue Banana Smoothie', category:'Smoothies', source:'in-house', price:26, ingredients:[{itemId:'banana',qty:150},{itemId:'berries',qty:40},{itemId:'milk',qty:100},{itemId:'ice',qty:80},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m16', name:'Cocoberry Smoothie', category:'Smoothies', source:'in-house', price:26, ingredients:[{itemId:'cocoberry',qty:120},{itemId:'banana',qty:100},{itemId:'milk',qty:100},{itemId:'ice',qty:80},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  // PROTEIN SHAKES
-  {id:'m17', name:'Chocolate Boost', category:'Protein Shakes', source:'in-house', price:32, ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'peanut',qty:25},{itemId:'choc',qty:15},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m18', name:'Pink Power Blend', category:'Protein Shakes', source:'in-house', price:32, ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'pink',qty:40},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m19', name:'Golden Fuel', category:'Protein Shakes', source:'in-house', price:32, ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'peanut',qty:30},{itemId:'mango',qty:30},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m20', name:'Berry Collagen', category:'Protein Shakes', source:'in-house', price:32, ingredients:[{itemId:'protein',qty:20},{itemId:'collagen',qty:15},{itemId:'banana',qty:100},{itemId:'berries',qty:50},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  // FY
-  {id:'m21', name:'Frozen Yogurt Box 12pc', category:'Frozen Yogurt', source:'in-house', price:250, ingredients:[{itemId:'yogurt_base',qty:1080},{itemId:'fy_cup',qty:12},{itemId:'fy_box12',qty:1}]},
-  {id:'m22', name:'Frozen Yogurt Box 6pc', category:'Frozen Yogurt', source:'in-house', price:130, ingredients:[{itemId:'yogurt_base',qty:540},{itemId:'fy_cup',qty:6},{itemId:'fy_box6',qty:1}]},
-  {id:'m23', name:'Mango Frozen Yogurt', category:'Frozen Yogurt', source:'in-house', price:24, ingredients:[{itemId:'yogurt_base',qty:180},{itemId:'mango',qty:50},{itemId:'fy_cup',qty:1}]},
-  {id:'m24', name:'Frozen Yogurt Plain', category:'Frozen Yogurt', source:'in-house', price:22, ingredients:[{itemId:'yogurt_base',qty:200},{itemId:'fy_cup',qty:1}]},
-  // LABAN IN-HOUSE
-  {id:'m25', name:'Fresh Laban', category:'In-House Laban', source:'in-house', price:12, ingredients:[{itemId:'laban',qty:250},{itemId:'bottle',qty:1},{itemId:'bcap',qty:1}]},
-  {id:'m26', name:'Fresh Laban & Mint', category:'In-House Laban', source:'in-house', price:14, ingredients:[{itemId:'laban',qty:250},{itemId:'mint',qty:5},{itemId:'bottle',qty:1},{itemId:'bcap',qty:1}]},
-  // CENTRAL KITCHEN
-  {id:'m27', name:'Carrot Juice (CK)', category:'Central Kitchen', source:'central', price:20, ingredients:[{itemId:'ck_carrot',qty:1}]},
-  {id:'m28', name:'Lemon Mint (CK)', category:'Central Kitchen', source:'central', price:15, ingredients:[{itemId:'ck_lemon',qty:1}]},
-  {id:'m29', name:'Orange Juice (CK)', category:'Central Kitchen', source:'central', price:18, ingredients:[{itemId:'ck_orange',qty:1}]},
-  {id:'m30', name:'Earthy Shot (CK)', category:'Central Kitchen', source:'central', price:12, ingredients:[{itemId:'ck_earthy',qty:1}]},
-  {id:'m31', name:'Pomegranate (CK)', category:'Central Kitchen', source:'central', price:26, ingredients:[{itemId:'ck_pom',qty:1}]}
+  {name:'Hot Spanish Latte', category:'Coffee', source:'in-house', price:22, ingredients:[{sid:'beans',qty:18},{sid:'milk',qty:110},{sid:'condensed',qty:60},{sid:'hot_cup',qty:1},{sid:'hot_lid',qty:1}]},
+  {name:'Cappuccino', category:'Coffee', source:'in-house', price:16, ingredients:[{sid:'beans',qty:18},{sid:'milk',qty:150},{sid:'hot_cup',qty:1},{sid:'hot_lid',qty:1}]},
+  {name:'Americano', category:'Coffee', source:'in-house', price:15, ingredients:[{sid:'beans',qty:18},{sid:'water',qty:180},{sid:'hot_cup',qty:1},{sid:'hot_lid',qty:1}]},
+  {name:'Café Latte', category:'Coffee', source:'in-house', price:19, ingredients:[{sid:'beans',qty:18},{sid:'milk',qty:180},{sid:'hot_cup',qty:1},{sid:'hot_lid',qty:1}]},
+  {name:'Flat White', category:'Coffee', source:'in-house', price:17, ingredients:[{sid:'beans',qty:20},{sid:'milk',qty:140},{sid:'hot_cup',qty:1},{sid:'hot_lid',qty:1}]},
+  {name:'Cortado', category:'Coffee', source:'in-house', price:16, ingredients:[{sid:'beans',qty:18},{sid:'milk',qty:60},{sid:'hot_cup',qty:1},{sid:'hot_lid',qty:1}]},
+  {name:'Iced Café Latte', category:'Coffee', source:'in-house', price:19, ingredients:[{sid:'beans',qty:18},{sid:'milk',qty:150},{sid:'ice',qty:150},{sid:'cold_cup',qty:1},{sid:'cold_lid',qty:1}]},
+  {name:'Iced Flat White', category:'Coffee', source:'in-house', price:17, ingredients:[{sid:'beans',qty:20},{sid:'milk',qty:130},{sid:'ice',qty:130},{sid:'cold_cup',qty:1},{sid:'cold_lid',qty:1}]},
+  {name:'Iced Spanish Latte', category:'Coffee', source:'in-house', price:22, ingredients:[{sid:'beans',qty:18},{sid:'milk',qty:100},{sid:'condensed',qty:60},{sid:'ice',qty:150},{sid:'cold_cup',qty:1},{sid:'cold_lid',qty:1}]},
+  {name:'Iced Americano', category:'Coffee', source:'in-house', price:15, ingredients:[{sid:'beans',qty:18},{sid:'water',qty:150},{sid:'ice',qty:150},{sid:'cold_cup',qty:1},{sid:'cold_lid',qty:1}]},
+  {name:'Iced Cappuccino', category:'Coffee', source:'in-house', price:16, ingredients:[{sid:'beans',qty:18},{sid:'milk',qty:130},{sid:'ice',qty:150},{sid:'cold_cup',qty:1},{sid:'cold_lid',qty:1}]},
+  {name:'Pink Matcha', category:'Coffee', source:'in-house', price:29, ingredients:[{sid:'matcha',qty:5},{sid:'milk',qty:150},{sid:'pink',qty:40},{sid:'ice',qty:120},{sid:'cold_cup',qty:1},{sid:'cold_lid',qty:1}]},
+  {name:'Hot Matcha', category:'Coffee', source:'in-house', price:27, ingredients:[{sid:'matcha',qty:5},{sid:'milk',qty:200},{sid:'hot_cup',qty:1},{sid:'hot_lid',qty:1}]},
+  {name:'Iced Matcha', category:'Coffee', source:'in-house', price:27, ingredients:[{sid:'matcha',qty:5},{sid:'milk',qty:160},{sid:'ice',qty:150},{sid:'cold_cup',qty:1},{sid:'cold_lid',qty:1}]},
+  {name:'Blue Banana Smoothie', category:'Smoothies', source:'in-house', price:26, ingredients:[{sid:'banana',qty:150},{sid:'berries',qty:40},{sid:'milk',qty:100},{sid:'ice',qty:80},{sid:'cold_cup',qty:1},{sid:'cold_lid',qty:1}]},
+  {name:'Cocoberry Smoothie', category:'Smoothies', source:'in-house', price:26, ingredients:[{sid:'cocoberry',qty:120},{sid:'banana',qty:100},{sid:'milk',qty:100},{sid:'ice',qty:80},{sid:'cold_cup',qty:1},{sid:'cold_lid',qty:1}]},
+  {name:'Chocolate Boost', category:'Protein Shakes', source:'in-house', price:32, ingredients:[{sid:'protein',qty:30},{sid:'banana',qty:100},{sid:'peanut',qty:25},{sid:'choc',qty:15},{sid:'milk',qty:150},{sid:'cold_cup',qty:1},{sid:'cold_lid',qty:1}]},
+  {name:'Pink Power Blend', category:'Protein Shakes', source:'in-house', price:32, ingredients:[{sid:'protein',qty:30},{sid:'banana',qty:100},{sid:'pink',qty:40},{sid:'milk',qty:150},{sid:'cold_cup',qty:1},{sid:'cold_lid',qty:1}]},
+  {name:'Golden Fuel', category:'Protein Shakes', source:'in-house', price:32, ingredients:[{sid:'protein',qty:30},{sid:'banana',qty:100},{sid:'peanut',qty:30},{sid:'mango',qty:30},{sid:'milk',qty:150},{sid:'cold_cup',qty:1},{sid:'cold_lid',qty:1}]},
+  {name:'Berry Collagen', category:'Protein Shakes', source:'in-house', price:32, ingredients:[{sid:'protein',qty:20},{sid:'collagen',qty:15},{sid:'banana',qty:100},{sid:'berries',qty:50},{sid:'milk',qty:150},{sid:'cold_cup',qty:1},{sid:'cold_lid',qty:1}]},
+  {name:'Frozen Yogurt Box 12pc', category:'Frozen Yogurt', source:'in-house', price:250, ingredients:[{sid:'yogurt_base',qty:1080},{sid:'fy_cup',qty:12},{sid:'fy_box12',qty:1}]},
+  {name:'Frozen Yogurt Box 6pc', category:'Frozen Yogurt', source:'in-house', price:130, ingredients:[{sid:'yogurt_base',qty:540},{sid:'fy_cup',qty:6},{sid:'fy_box6',qty:1}]},
+  {name:'Mango Frozen Yogurt', category:'Frozen Yogurt', source:'in-house', price:24, ingredients:[{sid:'yogurt_base',qty:180},{sid:'mango',qty:50},{sid:'fy_cup',qty:1}]},
+  {name:'Frozen Yogurt Plain', category:'Frozen Yogurt', source:'in-house', price:22, ingredients:[{sid:'yogurt_base',qty:200},{sid:'fy_cup',qty:1}]},
+  {name:'Fresh Laban', category:'In-House Laban', source:'in-house', price:12, ingredients:[{sid:'laban',qty:250},{sid:'bottle',qty:1},{sid:'bcap',qty:1}]},
+  {name:'Fresh Laban & Mint', category:'In-House Laban', source:'in-house', price:14, ingredients:[{sid:'laban',qty:250},{sid:'mint',qty:5},{sid:'bottle',qty:1},{sid:'bcap',qty:1}]},
+  {name:'Carrot Juice (CK)', category:'Central Kitchen', source:'central', price:20, ingredients:[{sid:'ck_carrot',qty:1}]},
+  {name:'Lemon Mint (CK)', category:'Central Kitchen', source:'central', price:15, ingredients:[{sid:'ck_lemon',qty:1}]},
+  {name:'Orange Juice (CK)', category:'Central Kitchen', source:'central', price:18, ingredients:[{sid:'ck_orange',qty:1}]},
+  {name:'Earthy Shot (CK)', category:'Central Kitchen', source:'central', price:12, ingredients:[{sid:'ck_earthy',qty:1}]},
+  {name:'Pomegranate (CK)', category:'Central Kitchen', source:'central', price:26, ingredients:[{sid:'ck_pom',qty:1}]}
 ];
-
-const CHECK_OPEN_SEED = ['Unlock register, count opening float','Turn on espresso machine & let stabilize','Check fridge temps (milk, dairy)','Restock display & smallwares','Check CK bottles delivery against invoice','Log opening calibration shot','Sanitize steam wands & portafilters'];
-const CHECK_CLOSE_SEED = ['Clean espresso machine (backflush)','Empty grinder hopper & wipe','Count cash & log closing','Dispose expired items & log waste','Restock for next shift','Mop floor & sanitize counters','Turn off equipment safely'];
+const CHECK_OPEN = ['Unlock register, count opening float','Turn on espresso machine','Check fridge temps','Restock display','Check CK bottles delivery','Log opening calibration','Sanitize steam wands'];
+const CHECK_CLOSE = ['Clean espresso machine (backflush)','Empty grinder hopper','Count cash & log closing','Dispose expired items & log waste','Restock for next shift','Mop floor & sanitize counters','Turn off equipment safely'];
 const WASTE_REASONS = ['Spilled','Burnt shot','Expired','Wrong order','Equipment issue','Customer return','Other'];
 const EXPENSE_CATS = ['Rent','Utilities','Salaries','Supplies','Maintenance','Marketing','Misc'];
 const CALIB_TASTE = ['Balanced','Sour (under-extracted)','Bitter (over-extracted)','Weak','Strong','Off-flavor'];
 const CALIB_STATUS = ['Optimal','Needs Adjustment','Adjusted','Failed'];
-const TRANSFER_STATUSES = ['pending','approved','dispatched','received','rejected'];
 
-/* ═══════ STATE ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════════════ */
 const state = {
-  tab:'dashboard',
-  user:null,
-  currentBranch:LS.get('bm_current_branch','ww'), // null = All Branches
-  recipeFilter:'All',
-  branches:LS.get('bm_branches',null),
-  users:LS.get('bm_users',null),
-  items:LS.get('bm_items',null),
-  menu:LS.get('bm_menu',null),
-  stock:LS.get('bm_stock',null),            // {branchId:{itemId:{qty,min,cost,expiry}}}
-  sales:LS.get('bm_sales',[]),              // [{id,branchId,menuId,qty,price,cost,by,date,shift,note}]
-  waste:LS.get('bm_waste',[]),
-  transfers:LS.get('bm_transfers',[]),
-  calibrations:LS.get('bm_calibs',[]),
-  checklists:LS.get('bm_checklists',[]),    // [{id,branchId,type,date,tasks:[],by}]
-  expenses:LS.get('bm_expenses',[]),
-  attendance:LS.get('bm_attendance',[]),
-  menuOverrides:LS.get('bm_menu_overrides',{}), // {branchId:{menuId:{price?,available?}}}
-  logs:LS.get('bm_logs',[]),                // legacy foodics logs
-  foodics:LS.get('bm_foodics',{})
+  tab:'dashboard', user:null, profile:null,
+  currentBranch:null, recipeFilter:'All',
+  branches:[], items:[], menu:[], stock:{}, sales:[], waste:[],
+  transfers:[], calibrations:[], checklists:[], expenses:[], attendance:[],
+  menuOverrides:{}, bootstrapped:false
 };
 
-/* ═══════ SEED & MIGRATION ═══════ */
-function seed() {
-  const ver = LS.get('bm_version','');
-  if (ver !== APP_VERSION) {
-    if (!state.branches) state.branches = BRANCHES_SEED.map(b=>({...b,createdAt:nowISO(),updatedAt:nowISO()}));
-    if (!state.users) state.users = USERS_SEED.map(u=>({...u}));
-    if (!state.items) state.items = ITEMS_SEED.map(i=>({...i}));
-    if (!state.menu) state.menu = MENU_SEED.map(m=>({...m}));
+/* ═══════════════════════════════════════════════════════════
+   AUTH & BOOTSTRAP
+   ═══════════════════════════════════════════════════════════ */
+function togglePass(id){ const el=document.getElementById(id); el.type = el.type==='password'?'text':'password'; }
 
-    // Seed stock per branch
-    if (!state.stock) {
-      state.stock = {};
-      state.branches.forEach(b => {
-        state.stock[b.id] = {};
-        state.items.forEach(it => {
-          state.stock[b.id][it.id] = {qty:it.defaultStock, min:it.min, cost:it.cost, expiry:null};
-        });
-      });
-    }
-
-    // Seed checklists for today if empty
-    if (state.checklists.length === 0) {
-      state.branches.forEach(b => {
-        state.checklists.push({id:uid(),branchId:b.id,type:'open',date:todayISO(),tasks:CHECK_OPEN_SEED.map(t=>({id:uid(),text:t,done:false})),by:'system'});
-        state.checklists.push({id:uid(),branchId:b.id,type:'close',date:todayISO(),tasks:CHECK_CLOSE_SEED.map(t=>({id:uid(),text:t,done:false})),by:'system'});
-      });
-    }
-
-    LS.set('bm_version', APP_VERSION);
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+  const btn = document.getElementById('loginBtn');
+  err.classList.add('hidden');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+    if (error) throw error;
+    state.user = data.user;
+    await ensureProfileAndLoad();
+  } catch (e) {
+    err.textContent = '❌ ' + (e.message || 'Login failed');
+    err.classList.remove('hidden');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign In →';
   }
-  // Ensure shape
-  if (!state.branches) state.branches = [];
-  if (!state.users) state.users = [];
-  if (!state.items) state.items = [];
-  if (!state.menu) state.menu = [];
-  if (!state.stock) state.stock = {};
-  if (!state.menuOverrides) state.menuOverrides = {};
-  saveAll();
-}
-function saveAll() {
-  const ok = [
-    LS.set('bm_branches',state.branches), LS.set('bm_users',state.users),
-    LS.set('bm_items',state.items), LS.set('bm_menu',state.menu),
-    LS.set('bm_stock',state.stock), LS.set('bm_sales',state.sales),
-    LS.set('bm_waste',state.waste), LS.set('bm_transfers',state.transfers),
-    LS.set('bm_calibs',state.calibrations), LS.set('bm_checklists',state.checklists),
-    LS.set('bm_expenses',state.expenses), LS.set('bm_attendance',state.attendance),
-    LS.set('bm_menu_overrides',state.menuOverrides), LS.set('bm_logs',state.logs),
-    LS.set('bm_foodics',state.foodics)
-  ];
-  if (!ok.every(x=>x)) alert('⚠️ Storage full! Delete unused photos.');
 }
 
-/* ═══════ HELPERS ═══════ */
+async function ensureProfileAndLoad() {
+  const u = state.user;
+  // fetch or create profile
+  let { data: prof, error: perr } = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
+  if (!prof) {
+    // auto-create fallback profile based on email
+    const email = (u.email||'').toLowerCase();
+    let role = 'barista';
+    if (email.includes('admin')) role = 'super_admin';
+    else if (email.startsWith('ho')) role = 'ho_manager';
+    else if (email.startsWith('bm')) role = 'branch_manager';
+    else if (email.startsWith('sup')) role = 'supervisor';
+    else if (email.startsWith('hb')) role = 'head_barista';
+    else if (email.startsWith('inv')) role = 'inventory_staff';
+    await sb.from('profiles').insert({ id:u.id, name:u.email.split('@')[0], role, is_active:true });
+    // fetch branches to link
+    const { data: brs } = await sb.from('branches').select('*');
+    if (brs && brs.length) {
+      const ww = brs.find(b=>b.branch_code==='WW') || brs[0];
+      const bh = brs.find(b=>b.branch_code==='BH');
+      if (['super_admin','ho_manager'].includes(role)) {
+        await sb.from('user_branches').insert(brs.map(b=>({user_id:u.id, branch_id:b.id})));
+      } else if (role==='branch_manager' && email.includes('bh') && bh) {
+        await sb.from('user_branches').insert({user_id:u.id, branch_id:bh.id});
+      } else {
+        await sb.from('user_branches').insert({user_id:u.id, branch_id:ww.id});
+      }
+    }
+    const r = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
+    prof = r.data;
+  }
+  state.profile = prof;
+  await loadAllData();
+  // set default branch
+  const allowed = accessibleBranches();
+  if (canSeeAllBranches()) {
+    const saved = localStorage.getItem('bm_cb');
+    state.currentBranch = saved && (saved==='' || branchById(saved)) ? (saved===''?null:saved) : (allowed[0]?.id||null);
+  } else {
+    state.currentBranch = allowed[0]?.id || null;
+  }
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appScreen').style.display='block';
+  state.tab='dashboard';
+  render();
+}
+
+async function logout() {
+  if (!confirm('Log out?')) return;
+  await sb.auth.signOut();
+  state.user = null; state.profile = null;
+  document.getElementById('appScreen').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginPass').value='';
+}
+
+function canSeeAllBranches(){ return ['super_admin','ho_manager'].includes(state.profile?.role); }
+function can(perm){
+  if (!state.profile) return false;
+  const p = ROLE_PERMS[state.profile.role] || [];
+  return p.includes('*') || p.includes(perm);
+}
+function myBranchIds(){
+  return (state._userBranches || []).map(x=>x.branch_id);
+}
+function accessibleBranches(){
+  if (canSeeAllBranches()) return state.branches.filter(b=>b.status==='active');
+  const ids = myBranchIds();
+  return state.branches.filter(b=>b.status==='active' && ids.includes(b.id));
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LOAD ALL DATA FROM SUPABASE (+ bootstrap empty tables)
+   ═══════════════════════════════════════════════════════════ */
+async function loadAllData() {
+  // user_branches
+  const { data: ub } = await sb.from('user_branches').select('*').eq('user_id', state.user.id);
+  state._userBranches = ub || [];
+
+  // branches
+  const { data: brs } = await sb.from('branches').select('*').order('is_main_branch',{ascending:false});
+  state.branches = (brs||[]).map(b=>({id:b.id, name:b.branch_name, code:b.branch_code, address:b.address, status:b.status, isMain:b.is_main_branch}));
+
+  // inventory_items
+  let { data: inv } = await sb.from('inventory_items').select('*');
+  if (!inv || inv.length === 0) {
+    await sb.from('inventory_items').insert(ITEMS_SEED.map(i=>({name:i.name, unit:i.unit, default_cost:i.cost, default_min:i.min})));
+    inv = (await sb.from('inventory_items').select('*')).data;
+    // map seed sids
+    state._sidMap = {};
+    ITEMS_SEED.forEach(seed => {
+      const match = inv.find(x=>x.name===seed.name);
+      if (match) state._sidMap[seed.sid] = match.id;
+    });
+  } else {
+    // build sid map by name if needed
+    state._sidMap = {};
+    ITEMS_SEED.forEach(seed => {
+      const match = inv.find(x=>x.name===seed.name);
+      if (match) state._sidMap[seed.sid] = match.id;
+    });
+  }
+  state.items = (inv||[]).map(i=>({id:i.id, name:i.name, unit:i.unit, cost:i.default_cost, min:i.default_min}));
+
+  // menu_items
+  let { data: menu } = await sb.from('menu_items').select('*');
+  if (!menu || menu.length === 0) {
+    const sidMap = state._sidMap;
+    const toInsert = MENU_SEED.map(m=>({
+      name:m.name, category:m.category, source:m.source, price:m.price,
+      ingredients: m.ingredients.map(ing=>({itemId: sidMap[ing.sid]||ing.sid, qty:ing.qty}))
+    }));
+    await sb.from('menu_items').insert(toInsert);
+    menu = (await sb.from('menu_items').select('*')).data;
+  }
+  state.menu = (menu||[]).map(m=>({id:m.id, name:m.name, category:m.category, source:m.source, price:m.price, ingredients:m.ingredients||[], image:m.image_url}));
+
+  // stock
+  let { data: stk } = await sb.from('stock').select('*');
+  state.stock = {};
+  (stk||[]).forEach(s => {
+    if (!state.stock[s.branch_id]) state.stock[s.branch_id] = {};
+    state.stock[s.branch_id][s.item_id] = {qty:Number(s.qty), min:Number(s.min), cost:Number(s.cost), expiry:s.expiry_date};
+  });
+  // if stock empty, seed default for all branches
+  if (!stk || stk.length === 0) {
+    const rows = [];
+    state.branches.forEach(b => ITEMS_SEED.forEach(seed => {
+      const item = state.items.find(x=>x.name===seed.name);
+      if (item) rows.push({branch_id:b.id, item_id:item.id, qty:seed.defaultStock, min:seed.min, cost:seed.cost});
+    }));
+    if (rows.length) await sb.from('stock').insert(rows);
+    stk = (await sb.from('stock').select('*')).data;
+    state.stock = {};
+    (stk||[]).forEach(s => {
+      if (!state.stock[s.branch_id]) state.stock[s.branch_id] = {};
+      state.stock[s.branch_id][s.item_id] = {qty:Number(s.qty), min:Number(s.min), cost:Number(s.cost), expiry:s.expiry_date};
+    });
+  }
+
+  // menu_overrides
+  const { data: ov } = await sb.from('menu_overrides').select('*');
+  state.menuOverrides = {};
+  (ov||[]).forEach(o=>{
+    if (!state.menuOverrides[o.branch_id]) state.menuOverrides[o.branch_id] = {};
+    state.menuOverrides[o.branch_id][o.menu_id] = {price:o.custom_price, available:o.is_available};
+  });
+
+  // operations
+  const [salesR, wasteR, transR, calibR, chkR, expR, attR] = await Promise.all([
+    sb.from('sales').select('*').order('created_at',{ascending:false}).limit(1000),
+    sb.from('waste').select('*').order('created_at',{ascending:false}).limit(1000),
+    sb.from('transfers').select('*').order('created_at',{ascending:false}),
+    sb.from('calibrations').select('*').order('created_at',{ascending:false}).limit(500),
+    sb.from('checklists').select('*'),
+    sb.from('expenses').select('*').order('created_at',{ascending:false}).limit(500),
+    sb.from('attendance').select('*').order('created_at',{ascending:false}).limit(500)
+  ]);
+  state.sales = (salesR.data||[]).map(s=>({id:s.id, branchId:s.branch_id, menuId:s.menu_id, qty:s.qty, price:s.price, cost:s.cost, shift:s.shift, note:s.note, by:s.sold_by, date:s.created_at}));
+  state.waste = (wasteR.data||[]).map(w=>({id:w.id, branchId:w.branch_id, itemId:w.item_id, qty:w.qty, cost:w.cost, reason:w.reason, by:w.logged_by, date:w.created_at, itemName: (state.items.find(i=>i.id===w.item_id)?.name)||'?'}));
+  state.transfers = (transR.data||[]).map(t=>({id:t.id, fromId:t.from_branch, toId:t.to_branch, items:t.items||[], reason:t.reason, status:t.status, createdBy:t.created_by, createdAt:t.created_at}));
+  state.calibrations = (calibR.data||[]).map(c=>({id:c.id, branchId:c.branch_id, barista:c.barista, shift:c.shift, machine:c.machine, grinder:c.grinder, bean:c.bean, dose:c.dose, yieldG:c.yield_g, time:c.time_sec, waterTemp:c.water_temp, taste:c.taste, status:c.status, by:c.logged_by, date:c.created_at}));
+  state.checklists = (chkR.data||[]).map(c=>({id:c.id, branchId:c.branch_id, type:c.type, date:c.checklist_date, tasks:c.tasks||[], by:c.updated_by}));
+  state.expenses = (expR.data||[]).map(e=>({id:e.id, branchId:e.branch_id, category:e.category, amount:e.amount, desc:e.description, by:e.logged_by, date:e.created_at}));
+  state.attendance = (attR.data||[]).map(a=>({id:a.id, branchId:a.branch_id, userId:a.user_id, userName:a.user_name, status:a.status, date:a.created_at}));
+
+  // ensure today's checklists exist for branches
+  for (const b of state.branches) {
+    for (const type of ['open','close']) {
+      const has = state.checklists.find(c=>c.branchId===b.id && c.type===type && c.date===todayISO());
+      if (!has) {
+        const tasks = (type==='open'?CHECK_OPEN:CHECK_CLOSE).map(t=>({id:uid(), text:t, done:false}));
+        const { data } = await sb.from('checklists').insert({branch_id:b.id, type, checklist_date:todayISO(), tasks, updated_by:state.user.id}).select().maybeSingle();
+        if (data) state.checklists.push({id:data.id, branchId:b.id, type, date:data.checklist_date, tasks:data.tasks, by:data.updated_by});
+      }
+    }
+  }
+  state.bootstrapped = true;
+  const sbBar = document.getElementById('syncBar');
+  if (sbBar) { sbBar.classList.remove('hidden'); setTimeout(()=>sbBar.classList.add('hidden'), 2000); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DATA ACCESS HELPERS
+   ═══════════════════════════════════════════════════════════ */
 const branchById = id => state.branches.find(b=>b.id===id);
 const itemById = id => state.items.find(i=>i.id===id);
 const menuById = id => state.menu.find(m=>m.id===id);
-const userById = id => state.users.find(u=>u.id===id);
 const isAllBranches = () => state.currentBranch === null;
-const activeBranches = () => state.branches.filter(b=>b.status==='active');
-
-function canSeeAllBranches(){ return ['super_admin','ho_manager'].includes(state.user?.role); }
-function can(perm){
-  if (!state.user) return false;
-  const perms = ROLE_PERMS[state.user.role] || [];
-  return perms.includes('*') || perms.includes(perm);
-}
-function accessibleBranches(){
-  if (!state.user) return [];
-  if (canSeeAllBranches()) return activeBranches();
-  return activeBranches().filter(b => state.user.branchIds.includes(b.id));
-}
-
-// Branch filter: use currentBranch if set, else all accessible
 function scope(arr) {
   if (isAllBranches()) {
     const allowed = accessibleBranches().map(b=>b.id);
@@ -321,11 +419,10 @@ function scope(arr) {
   }
   return arr.filter(x => x.branchId === state.currentBranch);
 }
-function currentBranchObj() { return isAllBranches() ? null : branchById(state.currentBranch); }
-
+function getStock(branchId, itemId) { return state.stock[branchId]?.[itemId] || {qty:0, min:0, cost:0}; }
 function getPrice(menuId, branchId) {
   const ov = state.menuOverrides[branchId]?.[menuId];
-  if (ov?.price !== undefined) return ov.price;
+  if (ov?.price !== undefined && ov.price !== null) return Number(ov.price);
   return menuById(menuId)?.price ?? 0;
 }
 function isAvailable(menuId, branchId) {
@@ -337,128 +434,95 @@ function menuCost(menu) {
   return (menu.ingredients||[]).reduce((s,ing)=>{
     const it = itemById(ing.itemId);
     return s + (it ? it.cost * ing.qty : 0);
-  }, 0);
-}
-function getStock(branchId, itemId) { return state.stock[branchId]?.[itemId] || {qty:0, min:0, cost:0}; }
-function setStock(branchId, itemId, patch) {
-  if (!state.stock[branchId]) state.stock[branchId] = {};
-  if (!state.stock[branchId][itemId]) state.stock[branchId][itemId] = {qty:0, min:0, cost:0, expiry:null};
-  Object.assign(state.stock[branchId][itemId], patch);
-  saveAll();
+  },0);
 }
 function stockValue(branchId) {
   const st = state.stock[branchId] || {};
-  return Object.values(st).reduce((s,v)=>s + (v.qty||0)*(v.cost||0), 0);
+  return Object.values(st).reduce((s,v)=>s+(v.qty||0)*(v.cost||0),0);
 }
 function lowStockItems(branchId) {
   const out = [];
-  Object.entries(state.stock[branchId]||{}).forEach(([itemId, s]) => {
+  Object.entries(state.stock[branchId]||{}).forEach(([itemId,s])=>{
     if (s.qty <= s.min) out.push({itemId, ...s, item:itemById(itemId)});
   });
   return out;
 }
-function logSale(branchId, menuId, qty, note, shift) {
-  const menu = menuById(menuId);
-  if (!menu) return;
+
+/* ═══════════════════════════════════════════════════════════
+   MUTATIONS (Supabase write-through)
+   ═══════════════════════════════════════════════════════════ */
+async function pushStock(branchId, itemId, patch) {
+  if (!state.stock[branchId]) state.stock[branchId] = {};
+  const cur = state.stock[branchId][itemId] || {qty:0, min:0, cost:0, expiry:null};
+  const next = {...cur, ...patch};
+  state.stock[branchId][itemId] = next;
+  await sb.from('stock').upsert({branch_id:branchId, item_id:itemId, qty:next.qty, min:next.min, cost:next.cost, expiry_date:next.expiry, updated_at:nowISO()}, {onConflict:'branch_id,item_id'});
+}
+
+async function logSale(branchId, menuId, qty, shift, note) {
+  const menu = menuById(menuId); if (!menu) return;
   const cost = menuCost(menu);
   const price = getPrice(menuId, branchId);
-  menu.ingredients.forEach(ing => {
+  const clientUuid = uid();
+  // deduct stock
+  for (const ing of menu.ingredients) {
     const st = getStock(branchId, ing.itemId);
-    setStock(branchId, ing.itemId, {qty: Math.max(0, st.qty - ing.qty*qty)});
-  });
-  state.sales.push({
-    id:uid(), branchId, menuId, qty, price, cost, by:state.user.name,
-    date:nowISO(), shift:shift||'auto', note:note||''
-  });
-  saveAll();
+    await pushStock(branchId, ing.itemId, {qty: Math.max(0, st.qty - ing.qty*qty)});
+  }
+  const row = { branch_id:branchId, menu_id:menuId, qty, price, cost, shift:shift||'Morning', note:note||'', sold_by:state.user.id, client_uuid:clientUuid };
+  const { data } = await sb.from('sales').insert(row).select().maybeSingle();
+  if (data) state.sales.unshift({id:data.id, branchId, menuId, qty, price, cost, shift, note, by:state.profile.name, date:data.created_at});
 }
-function logWaste(branchId, itemId, qty, reason) {
+
+async function logWaste(branchId, itemId, qty, reason) {
+  const item = itemById(itemId); if (!item) return;
   const st = getStock(branchId, itemId);
-  const item = itemById(itemId);
-  if (!item) return;
-  setStock(branchId, itemId, {qty:Math.max(0, st.qty - qty)});
-  state.waste.push({id:uid(), branchId, itemId, itemName:item.name, unit:item.unit, qty, cost:st.cost, reason, by:state.user.name, date:nowISO()});
-  saveAll();
+  await pushStock(branchId, itemId, {qty: Math.max(0, st.qty - qty)});
+  const clientUuid = uid();
+  const { data } = await sb.from('waste').insert({branch_id:branchId, item_id:itemId, qty, cost:st.cost, reason, logged_by:state.user.id, client_uuid:clientUuid}).select().maybeSingle();
+  if (data) state.waste.unshift({id:data.id, branchId, itemId, itemName:item.name, unit:item.unit, qty, cost:st.cost, reason, by:state.profile.name, date:data.created_at});
 }
-function logExpense(branchId, category, amount, desc) {
-  state.expenses.push({id:uid(), branchId, category, amount, desc, by:state.user.name, date:nowISO()});
-  saveAll();
+
+async function logExpense(branchId, category, amount, desc) {
+  const clientUuid = uid();
+  const { data } = await sb.from('expenses').insert({branch_id:branchId, category, amount, description:desc, logged_by:state.user.id, client_uuid:clientUuid}).select().maybeSingle();
+  if (data) state.expenses.unshift({id:data.id, branchId, category, amount, desc, by:state.profile.name, date:data.created_at});
 }
-function logCalibration(branchId, data) {
-  state.calibrations.push({id:uid(), branchId, ...data, by:state.user.name, date:nowISO()});
-  saveAll();
+
+async function logCalibration(branchId, c) {
+  const clientUuid = uid();
+  const row = {branch_id:branchId, barista:c.barista, shift:c.shift, machine:c.machine, grinder:c.grinder, bean:c.bean, dose:c.dose, yield_g:c.yieldG, time_sec:c.time, water_temp:c.waterTemp, taste:c.taste, status:c.status, logged_by:state.user.id, client_uuid:clientUuid};
+  const { data } = await sb.from('calibrations').insert(row).select().maybeSingle();
+  if (data) state.calibrations.unshift({id:data.id, branchId, ...c, by:state.profile.name, date:data.created_at});
 }
-function createTransfer(fromId, toId, items, reason) {
-  const t = {
-    id:uid(), fromId, toId, items, reason,
-    status:'pending', createdBy:state.user.name, createdAt:nowISO(),
-    log:[{status:'pending', by:state.user.name, date:nowISO()}]
-  };
-  state.transfers.push(t); saveAll(); return t;
+
+async function createTransfer(fromId, toId, items, reason) {
+  const clientUuid = uid();
+  const row = {from_branch:fromId, to_branch:toId, items, reason, status:'pending', created_by:state.user.id, client_uuid:clientUuid};
+  const { data, error } = await sb.from('transfers').insert(row).select().maybeSingle();
+  if (error) { alert('Transfer failed: '+error.message); return; }
+  state.transfers.unshift({id:data.id, fromId, toId, items, reason, status:'pending', createdBy:state.profile.name, createdAt:data.created_at});
+  await sb.from('transfer_log').insert({transfer_id:data.id, status:'pending', acted_by:state.user.id});
 }
-function advanceTransfer(id, newStatus) {
-  const t = state.transfers.find(x=>x.id===id); if(!t) return;
+
+async function advanceTransfer(id, newStatus) {
+  const t = state.transfers.find(x=>x.id===id); if (!t) return;
   if (newStatus === 'received') {
-    // apply stock: deduct from source, add to dest
-    t.items.forEach(it => {
+    for (const it of t.items) {
       const src = getStock(t.fromId, it.itemId);
-      setStock(t.fromId, it.itemId, {qty:Math.max(0, src.qty - it.qty)});
+      await pushStock(t.fromId, it.itemId, {qty:Math.max(0, src.qty - it.qty)});
       const dst = getStock(t.toId, it.itemId);
-      setStock(t.toId, it.itemId, {qty:dst.qty + it.qty});
-    });
+      await pushStock(t.toId, it.itemId, {qty:dst.qty + it.qty});
+    }
   }
+  await sb.from('transfers').update({status:newStatus, updated_at:nowISO()}).eq('id', id);
+  await sb.from('transfer_log').insert({transfer_id:id, status:newStatus, acted_by:state.user.id});
   t.status = newStatus;
-  t.log = t.log || [];
-  t.log.push({status:newStatus, by:state.user.name, date:nowISO()});
-  saveAll();
 }
 
-/* ═══════ AUTH ═══════ */
-function togglePass(id){ const el=document.getElementById(id); el.type = el.type==='password'?'text':'password'; }
-function doLogin() {
-  const pass = document.getElementById('loginPass').value;
-  const err = document.getElementById('loginError');
-  const user = state.users.find(u => u.password === pass && u.isActive);
-  if (!user) { err.classList.remove('hidden'); document.getElementById('loginPass').value=''; return; }
-  state.user = user;
-  sessionStorage.setItem('bm_session', user.id);
-  // set default branch for user
-  if (canSeeAllBranches()) {
-    state.currentBranch = LS.get('bm_current_branch','ww') || 'ww';
-    if (state.currentBranch && !branchById(state.currentBranch)) state.currentBranch = 'ww';
-  } else {
-    state.currentBranch = user.branchIds[0] || 'ww';
-  }
-  err.classList.add('hidden');
-  document.getElementById('loginScreen').style.display = 'none';
-  document.getElementById('appScreen').style.display = 'block';
-  state.tab = 'dashboard';
-  render();
-}
-function logout() {
-  if (!confirm('Log out?')) return;
-  sessionStorage.removeItem('bm_session');
-  state.user = null;
-  document.getElementById('appScreen').style.display = 'none';
-  document.getElementById('loginScreen').style.display = 'flex';
-  document.getElementById('loginPass').value = '';
-}
-function checkSession() {
-  const sid = sessionStorage.getItem('bm_session');
-  if (!sid) return false;
-  const u = state.users.find(x=>x.id===sid && x.isActive);
-  if (!u) { sessionStorage.removeItem('bm_session'); return false; }
-  state.user = u;
-  if (canSeeAllBranches()) {
-    state.currentBranch = LS.get('bm_current_branch','ww') || 'ww';
-    if (state.currentBranch && !branchById(state.currentBranch)) state.currentBranch = null;
-  } else {
-    state.currentBranch = u.branchIds[0] || 'ww';
-  }
-  return true;
-}
-
-/* ═══════ NAV ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   NAV & BRANCH SWITCHER
+   ═══════════════════════════════════════════════════════════ */
 const TABS = [
   {id:'dashboard', label:'Home', icon:'🏠'},
   {id:'stock', label:'Stock', icon:'📦', perm:'stock'},
@@ -474,302 +538,180 @@ const TABS = [
   {id:'attendance', label:'Attendance', icon:'🧑', perm:'attendance'},
   {id:'admin', label:'Admin', icon:'👥', adminOnly:true}
 ];
-
 function renderBranchSwitcher() {
-  const box = document.getElementById('branchSwitcherBox');
-  if (!box) return;
-  const options = [];
-  if (canSeeAllBranches()) options.push({id:null, name:'🏢 All Branches'});
-  accessibleBranches().forEach(b => options.push({id:b.id, name:(b.isMain?'⭐ ':'') + b.name}));
-  if (options.length <= 1) { box.innerHTML = ''; return; }
-  box.innerHTML = `
-    <select onchange="switchBranch(this.value)" class="text-xs bg-coffee-700 hover:bg-coffee-600 text-white px-2 py-1.5 rounded-lg outline-none">
-      ${options.map(o=>`<option value="${o.id===null?'':o.id}" ${(o.id===state.currentBranch)?'selected':''}>${esc(o.name)}</option>`).join('')}
-    </select>`;
+  const box = document.getElementById('branchSwitcherBox'); if (!box) return;
+  const opts = [];
+  if (canSeeAllBranches()) opts.push({id:null, name:'🏢 All Branches'});
+  accessibleBranches().forEach(b=>opts.push({id:b.id, name:(b.isMain?'⭐ ':'')+b.name}));
+  if (opts.length <= 1) { box.innerHTML=''; return; }
+  box.innerHTML = `<select onchange="switchBranch(this.value)" class="text-xs bg-coffee-700 hover:bg-coffee-600 text-white px-2 py-1.5 rounded-lg outline-none">
+    ${opts.map(o=>`<option value="${o.id===null?'':o.id}" ${(o.id===state.currentBranch)?'selected':''}>${esc(o.name)}</option>`).join('')}
+  </select>`;
 }
 function switchBranch(val) {
-  state.currentBranch = val === '' ? null : val;
-  LS.set('bm_current_branch', state.currentBranch);
+  state.currentBranch = val==='' ? null : val;
+  localStorage.setItem('bm_cb', state.currentBranch || '');
   render();
 }
 function renderNav() {
   const nav = document.getElementById('nav');
-  nav.innerHTML = TABS.filter(t => {
-    if (t.adminOnly && !['super_admin','ho_manager'].includes(state.user.role)) return false;
+  nav.innerHTML = TABS.filter(t=>{
+    if (t.adminOnly && !['super_admin','ho_manager'].includes(state.profile.role)) return false;
     if (t.perm && !can(t.perm)) return false;
     return true;
   }).map(t=>`<button onclick="setTab('${t.id}')" class="px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition ${state.tab===t.id?'bg-coffee-500 text-white shadow':'hover:bg-coffee-700 text-coffee-200'}">${t.icon} ${t.label}</button>`).join('');
 }
 function setTab(t){ state.tab=t; render(); }
 
-/* ═══════ DASHBOARD ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   DASHBOARD
+   ═══════════════════════════════════════════════════════════ */
 function dashboardHTML() {
-  if (isAllBranches()) return allBranchesDashHTML();
-  return branchDashHTML(state.currentBranch);
+  if (isAllBranches()) return allBranchesDash();
+  return branchDash(state.currentBranch);
 }
-
-function branchDashHTML(branchId) {
+function branchDash(branchId) {
   const b = branchById(branchId);
   const low = lowStockItems(branchId);
   const sales = scope(state.sales);
   const today = sales.filter(s=>new Date(s.date).toDateString()===new Date().toDateString());
   const todayQty = today.reduce((s,x)=>s+x.qty,0);
   const todayRev = today.reduce((s,x)=>s+x.qty*x.price,0);
-  const cost = stockValue(branchId);
-  const waste = scope(state.waste).reduce((s,w)=>s+w.qty*w.cost,0);
+  const sv = stockValue(branchId);
   const check = state.checklists.find(c=>c.branchId===branchId && c.date===todayISO() && c.type==='open');
-  const checkDone = check ? check.tasks.filter(t=>t.done).length : 0;
-  const checkTotal = check ? check.tasks.length : 0;
-
-  const stat = (label, value, sub, color) => `<div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100"><p class="text-xs text-coffee-500 font-medium">${label}</p><p class="text-2xl font-bold mt-1 ${color||'text-coffee-800'}">${value}</p><p class="text-[11px] text-coffee-400 mt-0.5">${sub||''}</p></div>`;
-
+  const cDone = check ? check.tasks.filter(t=>t.done).length : 0;
+  const cTotal = check ? check.tasks.length : 0;
+  const stat = (l,v,sub,c)=>`<div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100"><p class="text-xs text-coffee-500 font-medium">${l}</p><p class="text-2xl font-bold mt-1 ${c||'text-coffee-800'}">${v}</p><p class="text-[11px] text-coffee-400 mt-0.5">${sub||''}</p></div>`;
   return `<div class="space-y-5 fade-in">
     <div class="relative rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-coffee-600 via-coffee-500 to-coffee-800 p-6 text-white">
       <div class="absolute -right-6 -top-6 text-[120px] opacity-10 select-none">☕</div>
       <span class="bg-white/20 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">${b.isMain?'⭐ MAIN BRANCH':'BRANCH'}</span>
       <h2 class="text-2xl sm:text-3xl font-bold mt-2">${esc(b.name)}</h2>
-      <p class="text-coffee-100 text-xs mt-1">${esc(b.address)} · Code: ${esc(b.code)}</p>
-      <p class="text-coffee-200 text-xs mt-3">Welcome, ${esc(state.user.name)} · ${esc(ROLE_LABELS[state.user.role])}</p>
+      <p class="text-coffee-100 text-xs mt-1">${esc(b.address||'')} · ${esc(b.code)}</p>
+      <p class="text-coffee-200 text-xs mt-3">${esc(state.profile.name)} · ${esc(ROLE_LABELS[state.profile.role])}</p>
     </div>
-
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-      ${stat('Stock Value','QAR '+cost.toFixed(0),'current inventory')}
-      ${stat('Low Stock', low.length, 'needs reorder', low.length?'text-red-600':'text-green-600')}
-      ${stat("Today's Sales", todayQty+' drinks', 'QAR '+todayRev.toFixed(0))}
-      ${stat('Checklist', checkDone+'/'+checkTotal, 'opening tasks done')}
+      ${stat('Stock Value','QAR '+sv.toFixed(0),'current inventory')}
+      ${stat('Low Stock',low.length,'needs reorder',low.length?'text-red-600':'text-green-600')}
+      ${stat("Today's Sales",todayQty+' drinks','QAR '+todayRev.toFixed(0))}
+      ${stat('Checklist',cDone+'/'+cTotal,'opening tasks')}
     </div>
-
     <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
       <h3 class="font-bold text-coffee-800 mb-3">🕒 Recent Sales</h3>
       ${sales.length===0?`<p class="text-sm text-coffee-400 py-6 text-center">No sales yet</p>`:
-        `<div class="space-y-2">${sales.slice(-6).reverse().map(s=>{
+        `<div class="space-y-2">${sales.slice(0,6).map(s=>{
           const m = menuById(s.menuId);
           return `<div class="flex items-center justify-between text-sm border-b border-coffee-50 pb-2">
-            <span>${m?esc(m.name):'?'} <span class="text-coffee-400">×${s.qty}</span> <span class="text-[10px] text-coffee-400">· ${esc(s.by||'')}</span></span>
+            <span>${m?esc(m.name):'?'} <span class="text-coffee-400">×${s.qty}</span></span>
             <span class="text-coffee-700 font-semibold">QAR ${(s.qty*s.price).toFixed(0)}</span>
           </div>`;
         }).join('')}</div>`}
     </div>
   </div>`;
 }
-
-function allBranchesDashHTML() {
-  const allBranches = activeBranches();
+function allBranchesDash() {
+  const bs = accessibleBranches();
   const today = new Date().toDateString();
-  const todaySales = state.sales.filter(s=>new Date(s.date).toDateString()===today);
-
-  let totalTodayRev = 0, totalTodayQty = 0;
-  const byBranch = {};
-  allBranches.forEach(b => byBranch[b.id] = {rev:0, qty:0, stockVal:stockValue(b.id), low:lowStockItems(b.id).length, waste:0, checkDone:0, checkTotal:0});
-
-  todaySales.forEach(s => {
-    if (!byBranch[s.branchId]) return;
-    byBranch[s.branchId].rev += s.qty * s.price;
-    byBranch[s.branchId].qty += s.qty;
-    totalTodayRev += s.qty * s.price;
-    totalTodayQty += s.qty;
-  });
-
-  const todayWaste = state.waste.filter(w=>new Date(w.date).toDateString()===today);
-  todayWaste.forEach(w => { if (byBranch[w.branchId]) byBranch[w.branchId].waste += w.qty*w.cost; });
-
-  state.checklists.filter(c=>c.date===todayISO() && c.type==='open').forEach(c => {
-    if (!byBranch[c.branchId]) return;
-    byBranch[c.branchId].checkDone = c.tasks.filter(t=>t.done).length;
-    byBranch[c.branchId].checkTotal = c.tasks.length;
-  });
-
-  const totalStockVal = allBranches.reduce((s,b)=>s+byBranch[b.id].stockVal, 0);
-  const totalLow = allBranches.reduce((s,b)=>s+byBranch[b.id].low, 0);
-  const totalWaste = Object.values(byBranch).reduce((s,x)=>s+x.waste, 0);
-  const totalCheckDone = Object.values(byBranch).reduce((s,x)=>s+x.checkDone, 0);
-  const totalCheckTotal = Object.values(byBranch).reduce((s,x)=>s+x.checkTotal, 0);
-  const calibToday = state.calibrations.filter(c=>new Date(c.date).toDateString()===today).length;
-  const activeStaffToday = new Set(state.attendance.filter(a=>a.date===todayISO() && a.status==='in').map(a=>a.userId)).size;
-
-  const stat = (label, value, sub, color) => `<div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100"><p class="text-xs text-coffee-500 font-medium">${label}</p><p class="text-2xl font-bold mt-1 ${color||'text-coffee-800'}">${value}</p><p class="text-[11px] text-coffee-400 mt-0.5">${sub||''}</p></div>`;
-
+  const tSales = state.sales.filter(s=>new Date(s.date).toDateString()===today);
+  let totRev=0, totQty=0;
+  const by = {};
+  bs.forEach(b=>by[b.id]={rev:0,qty:0,stockVal:stockValue(b.id),low:lowStockItems(b.id).length,waste:0,cd:0,ct:0});
+  tSales.forEach(s=>{ if(!by[s.branchId])return; by[s.branchId].rev+=s.qty*s.price; by[s.branchId].qty+=s.qty; totRev+=s.qty*s.price; totQty+=s.qty; });
+  state.waste.filter(w=>new Date(w.date).toDateString()===today).forEach(w=>{ if(by[w.branchId])by[w.branchId].waste+=w.qty*w.cost; });
+  state.checklists.filter(c=>c.date===todayISO()&&c.type==='open').forEach(c=>{ if(by[c.branchId]){by[c.branchId].cd=c.tasks.filter(t=>t.done).length; by[c.branchId].ct=c.tasks.length;} });
+  const totStock = bs.reduce((s,b)=>s+by[b.id].stockVal,0);
+  const totLow = bs.reduce((s,b)=>s+by[b.id].low,0);
+  const stat = (l,v,sub,c)=>`<div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100"><p class="text-xs text-coffee-500 font-medium">${l}</p><p class="text-2xl font-bold mt-1 ${c||'text-coffee-800'}">${v}</p><p class="text-[11px] text-coffee-400 mt-0.5">${sub||''}</p></div>`;
   return `<div class="space-y-5 fade-in">
     <div class="relative rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-coffee-800 via-coffee-700 to-coffee-900 p-6 text-white">
       <div class="absolute -right-6 -top-6 text-[120px] opacity-10 select-none">🏢</div>
       <span class="bg-yellow-400 text-coffee-900 text-[10px] font-bold px-2.5 py-1 rounded-full">HEAD OFFICE VIEW</span>
       <h2 class="text-2xl sm:text-3xl font-bold mt-2">All Branches</h2>
-      <p class="text-coffee-100 text-xs mt-1">${allBranches.length} active branches · Consolidated view</p>
+      <p class="text-coffee-100 text-xs mt-1">${bs.length} active branches · Consolidated</p>
     </div>
-
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-      ${stat("Today's Revenue", 'QAR '+totalTodayRev.toFixed(0), totalTodayQty+' drinks across all')}
-      ${stat('Total Stock Value', 'QAR '+totalStockVal.toFixed(0), 'all branches')}
-      ${stat('Low Stock Alerts', totalLow, 'across branches', totalLow?'text-red-600':'text-green-600')}
-      ${stat('Staff Present', activeStaffToday, 'checked-in today')}
+      ${stat("Today's Revenue",'QAR '+totRev.toFixed(0),totQty+' drinks')}
+      ${stat('Total Stock Value','QAR '+totStock.toFixed(0),'all branches')}
+      ${stat('Low Stock',totLow,'across branches',totLow?'text-red-600':'text-green-600')}
+      ${stat('Branches',bs.length,'active')}
     </div>
-
     <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
       <h3 class="font-bold text-coffee-800 mb-3">📊 Branch Performance — Today</h3>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
-            <th class="text-left px-3 py-2">Branch</th>
-            <th class="text-right px-3 py-2">Sales</th>
-            <th class="text-right px-3 py-2">Drinks</th>
-            <th class="text-right px-3 py-2">Stock Val</th>
-            <th class="text-right px-3 py-2">Low Stock</th>
-            <th class="text-right px-3 py-2">Waste</th>
-            <th class="text-right px-3 py-2">Checklist</th>
-          </tr></thead>
-          <tbody>
-            ${allBranches.map(b=>{
-              const s = byBranch[b.id];
-              return `<tr class="border-t border-coffee-50 hover:bg-coffee-50/50">
-                <td class="px-3 py-2 font-medium text-coffee-800">${b.isMain?'⭐ ':''}${esc(b.name)}</td>
-                <td class="px-3 py-2 text-right text-green-700 font-semibold">QAR ${s.rev.toFixed(0)}</td>
-                <td class="px-3 py-2 text-right">${s.qty}</td>
-                <td class="px-3 py-2 text-right text-coffee-700">QAR ${s.stockVal.toFixed(0)}</td>
-                <td class="px-3 py-2 text-right ${s.low?'text-red-600 font-bold':''}">${s.low}</td>
-                <td class="px-3 py-2 text-right text-red-600">QAR ${s.waste.toFixed(0)}</td>
-                <td class="px-3 py-2 text-right">${s.checkDone}/${s.checkTotal}</td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="grid md:grid-cols-2 gap-3">
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
-        <h3 class="font-bold text-coffee-800 mb-2">⚠️ Low Stock by Branch</h3>
-        ${totalLow===0?`<p class="text-sm text-coffee-400 py-4 text-center">All branches OK ✅</p>`:
-          `<div class="space-y-2 text-sm">
-            ${allBranches.map(b=>{
-              const low = lowStockItems(b.id);
-              if (!low.length) return '';
-              return `<div class="bg-red-50 rounded-xl p-2.5">
-                <p class="font-bold text-red-800 text-xs mb-1">${esc(b.name)} (${low.length})</p>
-                <p class="text-xs text-red-700">${low.slice(0,4).map(x=>esc(x.item?.name||'?')).join(', ')}${low.length>4?' …':''}</p>
-              </div>`;
-            }).join('')}
-          </div>`}
-      </div>
-
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
-        <h3 class="font-bold text-coffee-800 mb-2">⚙️ Operations</h3>
-        <div class="space-y-2 text-sm">
-          <div class="bg-coffee-50 rounded-xl p-3 flex items-center justify-between">
-            <span>Pending Transfers</span>
-            <span class="font-bold text-coffee-800">${state.transfers.filter(t=>['pending','approved','dispatched'].includes(t.status)).length}</span>
-          </div>
-          <div class="bg-coffee-50 rounded-xl p-3 flex items-center justify-between">
-            <span>Calibrations Today</span>
-            <span class="font-bold text-coffee-800">${calibToday}</span>
-          </div>
-          <div class="bg-coffee-50 rounded-xl p-3 flex items-center justify-between">
-            <span>Checklist Completion</span>
-            <span class="font-bold text-coffee-800">${totalCheckDone}/${totalCheckTotal}</span>
-          </div>
-          <div class="bg-coffee-50 rounded-xl p-3 flex items-center justify-between">
-            <span>Total Waste Today</span>
-            <span class="font-bold text-red-600">QAR ${totalWaste.toFixed(0)}</span>
-          </div>
-        </div>
-      </div>
+      <div class="overflow-x-auto"><table class="w-full text-sm">
+        <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
+          <th class="text-left px-3 py-2">Branch</th><th class="text-right px-3 py-2">Sales</th><th class="text-right px-3 py-2">Drinks</th><th class="text-right px-3 py-2">Stock Val</th><th class="text-right px-3 py-2">Low</th><th class="text-right px-3 py-2">Waste</th><th class="text-right px-3 py-2">Checklist</th>
+        </tr></thead>
+        <tbody>${bs.map(b=>{const s=by[b.id];return `<tr class="border-t border-coffee-50">
+          <td class="px-3 py-2 font-medium">${b.isMain?'⭐ ':''}${esc(b.name)}</td>
+          <td class="px-3 py-2 text-right text-green-700 font-semibold">QAR ${s.rev.toFixed(0)}</td>
+          <td class="px-3 py-2 text-right">${s.qty}</td>
+          <td class="px-3 py-2 text-right">QAR ${s.stockVal.toFixed(0)}</td>
+          <td class="px-3 py-2 text-right ${s.low?'text-red-600 font-bold':''}">${s.low}</td>
+          <td class="px-3 py-2 text-right text-red-600">QAR ${s.waste.toFixed(0)}</td>
+          <td class="px-3 py-2 text-right">${s.cd}/${s.ct}</td>
+        </tr>`}).join('')}</tbody>
+      </table></div>
     </div>
   </div>`;
 }
 
-/* ═══════ STOCK ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   STOCK
+   ═══════════════════════════════════════════════════════════ */
 function stockHTML() {
   if (isAllBranches()) {
-    const branches = activeBranches();
+    const bs = accessibleBranches();
     return `<div class="space-y-4 fade-in">
-      <div><h2 class="text-xl font-bold text-coffee-800">📦 Stock — All Branches</h2><p class="text-xs text-coffee-500">Select a specific branch to edit stock</p></div>
-      <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
-              <th class="text-left px-3 py-2">Item</th>
-              ${branches.map(b=>`<th class="text-right px-3 py-2">${esc(b.code)}</th>`).join('')}
-            </tr></thead>
-            <tbody>
-              ${state.items.map(it=>`<tr class="border-t border-coffee-50">
-                <td class="px-3 py-2 font-medium text-coffee-800">${esc(it.name)}</td>
-                ${branches.map(b=>{
-                  const s = getStock(b.id, it.id);
-                  const low = s.qty <= s.min;
-                  return `<td class="px-3 py-2 text-right ${low?'text-red-600 font-bold':'text-coffee-700'}">${s.qty}</td>`;
-                }).join('')}
-              </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <div><h2 class="text-xl font-bold text-coffee-800">📦 Stock — All Branches</h2><p class="text-xs text-coffee-500">Select a branch to edit stock</p></div>
+      <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
+        <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr><th class="text-left px-3 py-2">Item</th>${bs.map(b=>`<th class="text-right px-3 py-2">${esc(b.code)}</th>`).join('')}</tr></thead>
+        <tbody>${state.items.map(it=>`<tr class="border-t border-coffee-50">
+          <td class="px-3 py-2 font-medium text-coffee-800">${esc(it.name)}</td>
+          ${bs.map(b=>{const s=getStock(b.id,it.id);return `<td class="px-3 py-2 text-right ${s.qty<=s.min?'text-red-600 font-bold':''}">${s.qty}</td>`}).join('')}
+        </tr>`).join('')}</tbody>
+      </table></div></div>
     </div>`;
   }
   const b = branchById(state.currentBranch);
   const low = lowStockItems(state.currentBranch);
   return `<div class="space-y-4 fade-in">
-    <div class="flex items-center justify-between">
-      <div><h2 class="text-xl font-bold text-coffee-800">📦 Stock — ${esc(b.name)}</h2><p class="text-xs text-coffee-500">${state.items.length} items · ${low.length} low</p></div>
-      ${can('stock')?`<button onclick="openStockEdit(null)" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">✏️ Adjust</button>`:''}
-    </div>
-    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
-            <th class="text-left px-4 py-3">Item</th>
-            <th class="text-left px-4 py-3">Qty</th>
-            <th class="text-left px-4 py-3">Min</th>
-            <th class="text-left px-4 py-3">Unit Cost</th>
-            <th class="text-left px-4 py-3">Value</th>
-            <th class="text-left px-4 py-3">Status</th>
-            ${can('stock')?'<th class="text-right px-4 py-3">Action</th>':''}
-          </tr></thead>
-          <tbody>
-            ${state.items.map(it=>{
-              const s = getStock(state.currentBranch, it.id);
-              const low = s.qty <= s.min;
-              return `<tr class="border-t border-coffee-50">
-                <td class="px-4 py-2 font-medium text-coffee-800">${esc(it.name)} <span class="text-[10px] text-coffee-400">${it.unit}</span></td>
-                <td class="px-4 py-2 ${low?'text-red-600 font-bold':''}">${s.qty}</td>
-                <td class="px-4 py-2 text-coffee-500">${s.min}</td>
-                <td class="px-4 py-2 text-coffee-500">QAR ${(s.cost||0).toFixed(3)}</td>
-                <td class="px-4 py-2 font-semibold">QAR ${((s.qty||0)*(s.cost||0)).toFixed(2)}</td>
-                <td class="px-4 py-2">${low?`<span class="text-[10px] font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-full">● Low</span>`:`<span class="text-[10px] font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">● OK</span>`}</td>
-                ${can('stock')?`<td class="px-4 py-2 text-right"><button onclick="openStockEdit('${it.id}')" class="text-coffee-600 hover:text-coffee-800 text-xs font-semibold">Edit</button></td>`:''}
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <div><h2 class="text-xl font-bold text-coffee-800">📦 Stock — ${esc(b.name)}</h2><p class="text-xs text-coffee-500">${state.items.length} items · ${low.length} low</p></div>
+    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
+      <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
+        <th class="text-left px-4 py-3">Item</th><th class="text-left px-4 py-3">Qty</th><th class="text-left px-4 py-3">Min</th><th class="text-left px-4 py-3">Value</th><th class="text-left px-4 py-3">Status</th>${can('stock')?'<th class="text-right px-4 py-3">Action</th>':''}
+      </tr></thead>
+      <tbody>${state.items.map(it=>{
+        const s = getStock(state.currentBranch, it.id);
+        const lw = s.qty <= s.min;
+        return `<tr class="border-t border-coffee-50">
+          <td class="px-4 py-2 font-medium">${esc(it.name)} <span class="text-[10px] text-coffee-400">${it.unit}</span></td>
+          <td class="px-4 py-2 ${lw?'text-red-600 font-bold':''}">${s.qty}</td>
+          <td class="px-4 py-2 text-coffee-500">${s.min}</td>
+          <td class="px-4 py-2 font-semibold">QAR ${((s.qty||0)*(s.cost||0)).toFixed(2)}</td>
+          <td class="px-4 py-2">${lw?`<span class="text-[10px] font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-full">● Low</span>`:`<span class="text-[10px] font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">● OK</span>`}</td>
+          ${can('stock')?`<td class="px-4 py-2 text-right"><button onclick="openStockEdit('${it.id}')" class="text-coffee-600 text-xs font-semibold">Edit</button></td>`:''}
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div></div>
   </div>`;
 }
 function openStockEdit(itemId) {
-  if (isAllBranches()) { alert('Select a specific branch first'); return; }
-  const item = itemId ? itemById(itemId) : state.items[0];
-  const stock = itemId ? getStock(state.currentBranch, itemId) : {qty:0, min:0, cost:0, expiry:null};
-  openModal(`
-    <h3 class="text-lg font-bold text-coffee-800 mb-4">Adjust Stock — ${esc(item?.name||'')}</h3>
-    <form onsubmit="saveStockEdit(event, '${itemId||''}')" class="space-y-3">
-      <div><label class="text-xs font-semibold text-coffee-600">Item</label>
-        <select id="se_item" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none" ${itemId?'disabled':''}>
-          ${state.items.map(it=>`<option value="${it.id}" ${it.id===itemId?'selected':''}>${esc(it.name)} (${it.unit})</option>`).join('')}
-        </select></div>
-      <div class="grid grid-cols-2 gap-3">
-        <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="se_qty" type="number" step="any" required value="${stock.qty}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Min</label><input id="se_min" type="number" step="any" value="${stock.min}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Cost/Unit (QAR)</label><input id="se_cost" type="number" step="any" value="${stock.cost}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Expiry</label><input id="se_expiry" type="date" value="${stock.expiry||''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-      </div>
-      <div class="flex gap-2 pt-2">
-        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
-        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button>
-      </div>
-    </form>`);
+  if (isAllBranches()) { alert('Select a branch first'); return; }
+  const item = itemById(itemId); const s = getStock(state.currentBranch, itemId);
+  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">Adjust — ${esc(item.name)}</h3>
+  <form onsubmit="saveStockEdit(event,'${itemId}')" class="space-y-3">
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="se_qty" type="number" step="any" required value="${s.qty}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold text-coffee-600">Min</label><input id="se_min" type="number" step="any" value="${s.min}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold text-coffee-600">Cost/Unit (QAR)</label><input id="se_cost" type="number" step="any" value="${s.cost}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold text-coffee-600">Expiry</label><input id="se_expiry" type="date" value="${s.expiry||''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+    </div>
+    <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button></div>
+  </form>`);
 }
-function saveStockEdit(e, itemId) {
+async function saveStockEdit(e, itemId) {
   e.preventDefault();
-  const id = itemId || document.getElementById('se_item').value;
-  setStock(state.currentBranch, id, {
+  await pushStock(state.currentBranch, itemId, {
     qty: parseFloat(document.getElementById('se_qty').value)||0,
     min: parseFloat(document.getElementById('se_min').value)||0,
     cost: parseFloat(document.getElementById('se_cost').value)||0,
@@ -778,53 +720,38 @@ function saveStockEdit(e, itemId) {
   closeModal(); render();
 }
 
-/* ═══════ MENU (shared) ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   MENU (shared central + overrides)
+   ═══════════════════════════════════════════════════════════ */
 function menuHTML() {
-  const canEdit = can('manage_menu') || state.user.role === 'super_admin';
-  const categories = ['All', ...new Set(state.menu.map(m=>m.category))];
-  const filtered = state.recipeFilter === 'All' ? state.menu : state.menu.filter(m=>m.category===state.recipeFilter);
-
+  const canEdit = can('manage_menu') || state.profile.role === 'super_admin';
+  const cats = ['All', ...new Set(state.menu.map(m=>m.category))];
+  const filtered = state.recipeFilter==='All' ? state.menu : state.menu.filter(m=>m.category===state.recipeFilter);
   return `<div class="space-y-4 fade-in">
     <div class="flex items-center justify-between flex-wrap gap-2">
-      <div><h2 class="text-xl font-bold text-coffee-800">📖 Central Menu</h2><p class="text-xs text-coffee-500">${state.menu.length} recipes · Shared across all branches${canEdit?' · You can edit':''}</p></div>
+      <div><h2 class="text-xl font-bold text-coffee-800">📖 Central Menu</h2><p class="text-xs text-coffee-500">${state.menu.length} recipes · Shared</p></div>
       ${canEdit?`<button onclick="openMenuForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ New Recipe</button>`:''}
     </div>
-
-    ${isAllBranches()?`<div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900">🏢 You're viewing the central menu. Menu items here apply to all branches (with optional branch-level price/availability overrides in Admin).</div>`:''}
-
     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-      ${categories.map(c=>`<button onclick="state.recipeFilter='${c}';render()" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap ${state.recipeFilter===c?'bg-coffee-600 text-white':'bg-white border border-coffee-200 text-coffee-700'}">${esc(c)}</button>`).join('')}
+      ${cats.map(c=>`<button onclick="state.recipeFilter='${c}';render()" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap ${state.recipeFilter===c?'bg-coffee-600 text-white':'bg-white border border-coffee-200 text-coffee-700'}">${esc(c)}</button>`).join('')}
     </div>
-
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
       ${filtered.map(m=>{
         const cost = menuCost(m);
-        const basePrice = m.price;
-        const price = isAllBranches() ? basePrice : getPrice(m.id, state.currentBranch);
+        const price = isAllBranches() ? m.price : getPrice(m.id, state.currentBranch);
         const avail = isAllBranches() ? true : isAvailable(m.id, state.currentBranch);
-        const prof = price - cost;
-        const mg = price>0 ? prof/price*100 : 0;
-        const mgColor = mg>=60?'text-green-600':mg>=40?'text-yellow-600':'text-red-600';
-        return `<div class="bg-white rounded-2xl border ${!avail?'border-red-200 opacity-70':'border-coffee-100'} shadow-sm overflow-hidden flex flex-col">
-          <div class="p-4">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.source==='central'?'bg-blue-100 text-blue-800':'bg-coffee-100 text-coffee-800'}">${m.source==='central'?'🚚 CK':'👨‍🍳 In-House'}</span>
-                <h3 class="font-bold text-coffee-800 mt-1.5">${esc(m.name)}</h3>
-                <p class="text-[11px] text-coffee-400">${esc(m.category)}${avail?'':' · ❌ Not available in this branch'}</p>
-              </div>
-              <span class="text-2xl">☕</span>
-            </div>
-            <div class="mt-3 flex items-center justify-between text-xs">
-              <span class="text-coffee-500">Cost: <strong>QAR ${cost.toFixed(2)}</strong></span>
-              <span class="font-bold text-coffee-800">QAR ${price}</span>
-            </div>
-            <div class="mt-1 text-xs font-semibold ${mgColor}">Profit QAR ${prof.toFixed(2)} (${mg.toFixed(0)}%)</div>
-            ${!isAllBranches() && canEdit?`<button onclick="openOverrideForm('${m.id}')" class="mt-2 w-full text-[11px] bg-coffee-50 hover:bg-coffee-100 text-coffee-700 font-semibold py-1.5 rounded-lg">⚙️ Branch Override</button>`:''}
-            <div class="flex gap-2 mt-3">
-              ${can('sales') && !isAllBranches()?`<button onclick="openSaleForm('${m.id}')" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white text-xs font-semibold py-2 rounded-lg">Log Sale</button>`:''}
-              ${canEdit?`<button onclick="openMenuForm('${m.id}')" class="px-3 bg-coffee-100 text-coffee-700 text-xs font-semibold py-2 rounded-lg">Edit</button>`:''}
-            </div>
+        const prof = price - cost; const mg = price>0?prof/price*100:0;
+        const mgc = mg>=60?'text-green-600':mg>=40?'text-yellow-600':'text-red-600';
+        return `<div class="bg-white rounded-2xl border ${!avail?'border-red-200 opacity-70':'border-coffee-100'} shadow-sm p-4 flex flex-col">
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.source==='central'?'bg-blue-100 text-blue-800':'bg-coffee-100 text-coffee-800'} w-fit">${m.source==='central'?'🚚 CK':'👨‍🍳 In-House'}</span>
+          <h3 class="font-bold text-coffee-800 mt-1.5">${esc(m.name)}</h3>
+          <p class="text-[11px] text-coffee-400">${esc(m.category)}${avail?'':' · ❌ Not available here'}</p>
+          <div class="mt-3 flex items-center justify-between text-xs"><span class="text-coffee-500">Cost: <strong>QAR ${cost.toFixed(2)}</strong></span><span class="font-bold">QAR ${price}</span></div>
+          <div class="text-xs font-semibold ${mgc}">Profit QAR ${prof.toFixed(2)} (${mg.toFixed(0)}%)</div>
+          ${!isAllBranches() && canEdit?`<button onclick="openOverrideForm('${m.id}')" class="mt-2 w-full text-[11px] bg-coffee-50 text-coffee-700 font-semibold py-1.5 rounded-lg">⚙️ Branch Override</button>`:''}
+          <div class="flex gap-2 mt-3">
+            ${can('sales') && !isAllBranches()?`<button onclick="openSaleForm('${m.id}')" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white text-xs font-semibold py-2 rounded-lg">Log Sale</button>`:''}
+            ${canEdit?`<button onclick="openMenuForm('${m.id}')" class="px-3 bg-coffee-100 text-coffee-700 text-xs font-semibold py-2 rounded-lg">Edit</button>`:''}
           </div>
         </div>`;
       }).join('')}
@@ -833,415 +760,317 @@ function menuHTML() {
 }
 function openMenuForm(id) {
   const m = id ? menuById(id) : null;
-  const ing = m ? [...m.ingredients] : [{itemId:state.items[0]?.id||'', qty:0}];
-  window._tmpIng = ing;
-  openModal(`
-    <h3 class="text-lg font-bold text-coffee-800 mb-4">${m?'Edit Recipe':'New Recipe'}</h3>
-    <form onsubmit="saveMenu(event, '${id||''}')" class="space-y-3">
-      <div><label class="text-xs font-semibold text-coffee-600">Name</label><input id="mf_name" required value="${m?esc(m.name):''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-      <div class="grid grid-cols-2 gap-3">
-        <div><label class="text-xs font-semibold text-coffee-600">Category</label><input id="mf_cat" required value="${m?esc(m.category):'Coffee'}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Price (QAR)</label><input id="mf_price" type="number" step="any" required value="${m?.price||0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-      </div>
-      <div><label class="text-xs font-semibold text-coffee-600">Prepared by</label>
-        <select id="mf_source" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none">
-          <option value="in-house" ${(!m||m.source==='in-house')?'selected':''}>👨‍🍳 In-House (Barista makes)</option>
-          <option value="central" ${m?.source==='central'?'selected':''}>🚚 Central Kitchen</option>
-        </select></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Ingredients</label>
-        <div id="mf_ing" class="space-y-2 mt-1"></div>
-        <button type="button" onclick="addMenuIng()" class="mt-2 text-xs font-semibold text-coffee-600">+ Add ingredient</button>
-      </div>
-      <div class="flex gap-2 pt-2">
-        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
-        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button>
-      </div>
-    </form>`);
+  window._tmpIng = m ? [...m.ingredients] : [{itemId:state.items[0]?.id||'', qty:0}];
+  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">${m?'Edit Recipe':'New Recipe'}</h3>
+  <form onsubmit="saveMenu(event,'${id||''}')" class="space-y-3">
+    <div><label class="text-xs font-semibold text-coffee-600">Name</label><input id="mf_name" required value="${m?esc(m.name):''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="text-xs font-semibold text-coffee-600">Category</label><input id="mf_cat" required value="${m?esc(m.category):'Coffee'}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold text-coffee-600">Price (QAR)</label><input id="mf_price" type="number" step="any" required value="${m?.price||0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+    </div>
+    <div><label class="text-xs font-semibold text-coffee-600">Prepared by</label><select id="mf_source" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option value="in-house" ${(!m||m.source==='in-house')?'selected':''}>👨‍🍳 In-House</option><option value="central" ${m?.source==='central'?'selected':''}>🚚 Central Kitchen</option></select></div>
+    <div><label class="text-xs font-semibold text-coffee-600">Ingredients</label><div id="mf_ing" class="space-y-2 mt-1"></div><button type="button" onclick="window._tmpIng.push({itemId:state.items[0].id,qty:0});renderMenuIng()" class="mt-2 text-xs font-semibold text-coffee-600">+ Add ingredient</button></div>
+    <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button></div>
+  </form>`);
   renderMenuIng();
 }
 function renderMenuIng() {
   const box = document.getElementById('mf_ing'); if (!box) return;
-  box.innerHTML = window._tmpIng.map((ing,idx)=>`
-    <div class="flex gap-2 items-center">
-      <select onchange="window._tmpIng[${idx}].itemId=this.value" class="flex-1 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm">
-        ${state.items.map(i=>`<option value="${i.id}" ${i.id===ing.itemId?'selected':''}>${esc(i.name)} (${i.unit})</option>`).join('')}
-      </select>
-      <input type="number" step="any" value="${ing.qty}" onchange="window._tmpIng[${idx}].qty=parseFloat(this.value)||0" class="w-20 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm">
-      <button type="button" onclick="window._tmpIng.splice(${idx},1);renderMenuIng()" class="text-red-400 px-1">✕</button>
-    </div>`).join('');
+  box.innerHTML = window._tmpIng.map((ing,idx)=>`<div class="flex gap-2 items-center">
+    <select onchange="window._tmpIng[${idx}].itemId=this.value" class="flex-1 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm">${state.items.map(i=>`<option value="${i.id}" ${i.id===ing.itemId?'selected':''}>${esc(i.name)}</option>`).join('')}</select>
+    <input type="number" step="any" value="${ing.qty}" onchange="window._tmpIng[${idx}].qty=parseFloat(this.value)||0" class="w-20 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm">
+    <button type="button" onclick="window._tmpIng.splice(${idx},1);renderMenuIng()" class="text-red-400 px-1">✕</button>
+  </div>`).join('');
 }
-function addMenuIng(){ window._tmpIng.push({itemId:state.items[0]?.id||'', qty:0}); renderMenuIng(); }
-function saveMenu(e, id) {
+async function saveMenu(e, id) {
   e.preventDefault();
   const data = {
     name: document.getElementById('mf_name').value.trim(),
     category: document.getElementById('mf_cat').value.trim() || 'Other',
     price: parseFloat(document.getElementById('mf_price').value)||0,
     source: document.getElementById('mf_source').value,
-    ingredients: window._tmpIng.filter(x=>x.itemId&&x.qty>0)
+    ingredients: window._tmpIng.filter(x=>x.itemId&&x.qty>0),
+    updated_at: nowISO()
   };
-  if (id) Object.assign(menuById(id), data);
-  else state.menu.push({id:uid(), ...data});
-  saveAll(); closeModal(); render();
+  if (id) {
+    await sb.from('menu_items').update(data).eq('id', id);
+    Object.assign(menuById(id), data);
+  } else {
+    const { data: ins } = await sb.from('menu_items').insert(data).select().maybeSingle();
+    if (ins) state.menu.push({id:ins.id, ...data, image:null});
+  }
+  closeModal(); render();
 }
 function openOverrideForm(menuId) {
-  const m = menuById(menuId); if (!m) return;
-  const ov = state.menuOverrides[state.currentBranch]?.[menuId] || {};
-  openModal(`
-    <h3 class="text-lg font-bold text-coffee-800 mb-4">Branch Override — ${esc(m.name)}</h3>
-    <p class="text-xs text-coffee-500 mb-3">Branch: ${esc(branchById(state.currentBranch).name)}</p>
-    <form onsubmit="saveOverride(event, '${menuId}')" class="space-y-3">
-      <div><label class="text-xs font-semibold text-coffee-600">Custom Price (leave empty to use central)</label>
-        <input id="of_price" type="number" step="any" value="${ov.price??''}" placeholder="${m.price}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <label class="flex items-center gap-2"><input id="of_avail" type="checkbox" ${ov.available===false?'':'checked'} class="w-4 h-4 accent-coffee-600"><span class="text-sm">Available in this branch</span></label>
-      <div class="flex gap-2 pt-2">
-        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
-        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button>
-      </div>
-    </form>`);
+  const m = menuById(menuId); const ov = state.menuOverrides[state.currentBranch]?.[menuId] || {};
+  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">Branch Override — ${esc(m.name)}</h3>
+  <form onsubmit="saveOverride(event,'${menuId}')" class="space-y-3">
+    <div><label class="text-xs font-semibold text-coffee-600">Custom Price (empty = central)</label><input id="of_price" type="number" step="any" value="${ov.price??''}" placeholder="${m.price}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+    <label class="flex items-center gap-2"><input id="of_avail" type="checkbox" ${ov.available===false?'':'checked'} class="w-4 h-4 accent-coffee-600"><span class="text-sm">Available in this branch</span></label>
+    <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button></div>
+  </form>`);
 }
-function saveOverride(e, menuId) {
+async function saveOverride(e, menuId) {
   e.preventDefault();
-  if (!state.menuOverrides[state.currentBranch]) state.menuOverrides[state.currentBranch] = {};
   const p = document.getElementById('of_price').value;
-  const ov = {};
-  if (p !== '') ov.price = parseFloat(p);
-  if (!document.getElementById('of_avail').checked) ov.available = false;
-  if (Object.keys(ov).length === 0) delete state.menuOverrides[state.currentBranch][menuId];
-  else state.menuOverrides[state.currentBranch][menuId] = ov;
-  saveAll(); closeModal(); render();
+  const avail = document.getElementById('of_avail').checked;
+  const row = {branch_id:state.currentBranch, menu_id:menuId, custom_price: p===''?null:parseFloat(p), is_available:avail};
+  await sb.from('menu_overrides').upsert(row, {onConflict:'branch_id,menu_id'});
+  if (!state.menuOverrides[state.currentBranch]) state.menuOverrides[state.currentBranch] = {};
+  state.menuOverrides[state.currentBranch][menuId] = {price: row.custom_price, available: avail};
+  closeModal(); render();
 }
 
-/* ═══════ SALES ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   SALES
+   ═══════════════════════════════════════════════════════════ */
 function salesHTML() {
-  const list = scope(state.sales).slice().reverse();
+  const list = scope(state.sales);
   return `<div class="space-y-4 fade-in">
     <div class="flex items-center justify-between">
       <div><h2 class="text-xl font-bold text-coffee-800">🧾 Sales ${isAllBranches()?'— All Branches':''}</h2><p class="text-xs text-coffee-500">${list.length} records</p></div>
       ${!isAllBranches()&&can('sales')?`<button onclick="openSaleForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ Log Sale</button>`:''}
     </div>
-    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
-            <th class="text-left px-3 py-2">Date</th>
-            ${isAllBranches()?'<th class="text-left px-3 py-2">Branch</th>':''}
-            <th class="text-left px-3 py-2">Item</th>
-            <th class="text-right px-3 py-2">Qty</th>
-            <th class="text-right px-3 py-2">Total</th>
-            <th class="text-left px-3 py-2">By</th>
-          </tr></thead>
-          <tbody>
-            ${list.length===0?`<tr><td colspan="6" class="text-center py-8 text-coffee-400">No sales yet</td></tr>`:
-              list.slice(0,100).map(s=>{
-                const m = menuById(s.menuId);
-                const b = branchById(s.branchId);
-                return `<tr class="border-t border-coffee-50">
-                  <td class="px-3 py-2 text-xs text-coffee-500">${fmtDT(s.date)}</td>
-                  ${isAllBranches()?`<td class="px-3 py-2 text-xs">${esc(b?.name||'?')}</td>`:''}
-                  <td class="px-3 py-2 font-medium text-coffee-800">${m?esc(m.name):'?'}</td>
-                  <td class="px-3 py-2 text-right">${s.qty}</td>
-                  <td class="px-3 py-2 text-right font-semibold">QAR ${(s.qty*s.price).toFixed(2)}</td>
-                  <td class="px-3 py-2 text-xs text-coffee-400">${esc(s.by||'')}</td>
-                </tr>`;
-              }).join('')}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
+      <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
+        <th class="text-left px-3 py-2">Date</th>${isAllBranches()?'<th class="text-left px-3 py-2">Branch</th>':''}<th class="text-left px-3 py-2">Item</th><th class="text-right px-3 py-2">Qty</th><th class="text-right px-3 py-2">Total</th>
+      </tr></thead>
+      <tbody>${list.length===0?`<tr><td colspan="5" class="text-center py-8 text-coffee-400">No sales yet</td></tr>`:list.slice(0,100).map(s=>{
+        const m = menuById(s.menuId);
+        return `<tr class="border-t border-coffee-50">
+          <td class="px-3 py-2 text-xs text-coffee-500">${fmtDT(s.date)}</td>
+          ${isAllBranches()?`<td class="px-3 py-2 text-xs">${esc(branchById(s.branchId)?.name||'?')}</td>`:''}
+          <td class="px-3 py-2 font-medium">${m?esc(m.name):'?'}</td>
+          <td class="px-3 py-2 text-right">${s.qty}</td>
+          <td class="px-3 py-2 text-right font-semibold">QAR ${(s.qty*s.price).toFixed(2)}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div></div>
   </div>`;
 }
 function openSaleForm(menuId) {
-  if (isAllBranches()) { alert('Select a specific branch'); return; }
-  const availMenu = state.menu.filter(m=>isAvailable(m.id, state.currentBranch));
-  openModal(`
-    <h3 class="text-lg font-bold text-coffee-800 mb-4">Log Sale</h3>
-    <form onsubmit="saveSale(event)" class="space-y-3">
-      <div><label class="text-xs font-semibold text-coffee-600">Menu Item</label>
-        <select id="sf_menu" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">
-          ${availMenu.map(m=>`<option value="${m.id}" ${m.id===menuId?'selected':''}>${esc(m.name)} — QAR ${getPrice(m.id, state.currentBranch)}</option>`).join('')}
-        </select></div>
-      <div class="grid grid-cols-2 gap-3">
-        <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="sf_qty" type="number" min="1" value="1" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Shift</label><select id="sf_shift" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
-      </div>
-      <div><label class="text-xs font-semibold text-coffee-600">Note (optional)</label><input id="sf_note" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div class="flex gap-2 pt-2">
-        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
-        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Log Sale</button>
-      </div>
-    </form>`);
+  if (isAllBranches()) { alert('Select a branch'); return; }
+  const avail = state.menu.filter(m=>isAvailable(m.id, state.currentBranch));
+  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">Log Sale</h3>
+  <form onsubmit="saveSale(event)" class="space-y-3">
+    <div><label class="text-xs font-semibold text-coffee-600">Menu Item</label><select id="sf_menu" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${avail.map(m=>`<option value="${m.id}" ${m.id===menuId?'selected':''}>${esc(m.name)} — QAR ${getPrice(m.id,state.currentBranch)}</option>`).join('')}</select></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="sf_qty" type="number" min="1" value="1" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold text-coffee-600">Shift</label><select id="sf_shift" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
+    </div>
+    <div><label class="text-xs font-semibold text-coffee-600">Note</label><input id="sf_note" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+    <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button></div>
+  </form>`);
 }
-function saveSale(e) {
+async function saveSale(e) {
   e.preventDefault();
-  logSale(state.currentBranch, document.getElementById('sf_menu').value, parseInt(document.getElementById('sf_qty').value)||1, document.getElementById('sf_note').value.trim(), document.getElementById('sf_shift').value);
+  const btn = e.submitter; if (btn) btn.disabled = true;
+  await logSale(state.currentBranch, document.getElementById('sf_menu').value, parseInt(document.getElementById('sf_qty').value)||1, document.getElementById('sf_shift').value, document.getElementById('sf_note').value.trim());
   closeModal(); render();
 }
 
-/* ═══════ ORDER ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   ORDER SUGGESTIONS
+   ═══════════════════════════════════════════════════════════ */
 function orderHTML() {
-  if (isAllBranches()) return `<div class="fade-in"><h2 class="text-xl font-bold text-coffee-800 mb-3">🛒 Order Suggestions</h2><div class="bg-white rounded-2xl p-6 text-center text-sm text-coffee-500 shadow-sm border border-coffee-100">Select a specific branch to see order suggestions.</div></div>`;
+  if (isAllBranches()) return `<div class="fade-in"><h2 class="text-xl font-bold text-coffee-800 mb-3">🛒 Orders</h2><div class="bg-white rounded-2xl p-6 text-center text-sm text-coffee-500 border border-coffee-100">Select a branch to view order suggestions.</div></div>`;
   const b = branchById(state.currentBranch);
-  const weekAgo = Date.now()-7*24*3600*1000;
+  const wk = Date.now()-7*24*3600*1000;
   const usage = {};
-  scope(state.sales).filter(s=>new Date(s.date).getTime()>=weekAgo).forEach(s=>{
-    const m = menuById(s.menuId); if (!m) return;
-    m.ingredients.forEach(ing=>{ usage[ing.itemId]=(usage[ing.itemId]||0)+ing.qty*s.qty; });
+  scope(state.sales).filter(s=>new Date(s.date).getTime()>=wk).forEach(s=>{
+    const m = menuById(s.menuId); if(!m)return;
+    m.ingredients.forEach(ing=>{usage[ing.itemId]=(usage[ing.itemId]||0)+ing.qty*s.qty});
   });
-  scope(state.waste).filter(w=>new Date(w.date).getTime()>=weekAgo).forEach(w=>{ usage[w.itemId]=(usage[w.itemId]||0)+w.qty; });
-  const suggestions = state.items.map(it=>{
+  scope(state.waste).filter(w=>new Date(w.date).getTime()>=wk).forEach(w=>{usage[w.itemId]=(usage[w.itemId]||0)+w.qty});
+  const sugg = state.items.map(it=>{
     const s = getStock(state.currentBranch, it.id);
     const avg = (usage[it.id]||0)/7;
     const sug = Math.max(0, Math.ceil(avg*3 + s.min - s.qty));
-    return {...it, avg, sug, cur:s.qty, min:s.min};
+    return {...it, avg, sug, cur:s.qty};
   }).filter(x=>x.sug>0).sort((a,b)=>b.sug-a.sug);
-
   return `<div class="space-y-4 fade-in">
-    <div><h2 class="text-xl font-bold text-coffee-800">🛒 Order Suggestions — ${esc(b.name)}</h2><p class="text-xs text-coffee-500">Based on 7-day usage (${suggestions.length} items)</p></div>
-    ${suggestions.length===0?`<div class="bg-white rounded-2xl p-10 text-center shadow-sm border border-coffee-100"><p class="text-4xl mb-2">✅</p><p class="font-semibold text-coffee-800">No orders needed</p></div>`:
-      `<div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
-        <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr><th class="text-left px-3 py-2">Item</th><th class="text-right px-3 py-2">Stock</th><th class="text-right px-3 py-2">Daily Avg</th><th class="text-right px-3 py-2">Suggested</th><th class="text-right px-3 py-2">Est Cost</th><th class="text-right px-3 py-2">Action</th></tr></thead>
-        <tbody>${suggestions.map(i=>`<tr class="border-t border-coffee-50">
-          <td class="px-3 py-2 font-medium">${esc(i.name)}</td>
-          <td class="px-3 py-2 text-right">${i.cur} ${i.unit}</td>
-          <td class="px-3 py-2 text-right text-coffee-500">${i.avg.toFixed(1)}</td>
-          <td class="px-3 py-2 text-right"><span class="bg-coffee-100 text-coffee-800 font-bold px-2 py-1 rounded-lg">+${i.sug}</span></td>
-          <td class="px-3 py-2 text-right">QAR ${(i.sug*i.cost).toFixed(0)}</td>
-          <td class="px-3 py-2 text-right"><button onclick="receiveOrder('${i.id}',${i.sug})" class="bg-coffee-600 hover:bg-coffee-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Order</button></td>
-        </tr>`).join('')}</tbody>
-      </table></div></div>`}
+    <div><h2 class="text-xl font-bold text-coffee-800">🛒 Order Suggestions — ${esc(b.name)}</h2><p class="text-xs text-coffee-500">${sugg.length} items</p></div>
+    ${sugg.length===0?`<div class="bg-white rounded-2xl p-10 text-center border border-coffee-100"><p class="text-4xl mb-2">✅</p><p class="font-semibold">No orders needed</p></div>`:
+      `<div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><table class="w-full text-sm">
+        <thead class="bg-coffee-100 text-xs uppercase"><tr><th class="text-left px-3 py-2">Item</th><th class="text-right px-3 py-2">Stock</th><th class="text-right px-3 py-2">Suggested</th><th class="text-right px-3 py-2">Action</th></tr></thead>
+        <tbody>${sugg.map(i=>`<tr class="border-t border-coffee-50"><td class="px-3 py-2 font-medium">${esc(i.name)}</td><td class="px-3 py-2 text-right">${i.cur} ${i.unit}</td><td class="px-3 py-2 text-right font-bold">+${i.sug}</td><td class="px-3 py-2 text-right"><button onclick="receiveOrder('${i.id}',${i.sug})" class="bg-coffee-600 text-white text-xs px-3 py-1.5 rounded-lg">Order</button></td></tr>`).join('')}</tbody>
+      </table></div>`}
   </div>`;
 }
-function receiveOrder(itemId, qty) {
-  const it = itemById(itemId); if (!it) return;
-  if (!confirm(`Add ${qty} ${it.unit} of ${it.name} to ${branchById(state.currentBranch).name}?`)) return;
+async function receiveOrder(itemId, qty) {
+  const it = itemById(itemId);
+  if (!confirm(`Add ${qty} ${it.unit} of ${it.name}?`)) return;
   const s = getStock(state.currentBranch, itemId);
-  setStock(state.currentBranch, itemId, {qty:s.qty+qty});
+  await pushStock(state.currentBranch, itemId, {qty:s.qty+qty});
   render();
 }
 
-/* ═══════ WASTE ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   WASTE
+   ═══════════════════════════════════════════════════════════ */
 function wasteHTML() {
-  const list = scope(state.waste).slice().reverse();
-  const total = list.reduce((s,w)=>s+w.qty*w.cost, 0);
+  const list = scope(state.waste);
+  const tot = list.reduce((s,w)=>s+w.qty*w.cost,0);
   return `<div class="space-y-4 fade-in">
     <div class="flex items-center justify-between">
-      <div><h2 class="text-xl font-bold text-coffee-800">🗑️ Waste ${isAllBranches()?'— All Branches':''}</h2><p class="text-xs text-coffee-500">Total: QAR ${total.toFixed(0)} · ${list.length} events</p></div>
-      ${!isAllBranches()&&can('waste')?`<button onclick="openWasteForm()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ Log Waste</button>`:''}
+      <div><h2 class="text-xl font-bold text-coffee-800">🗑️ Waste ${isAllBranches()?'— All':''}</h2><p class="text-xs text-coffee-500">Total QAR ${tot.toFixed(0)} · ${list.length} events</p></div>
+      ${!isAllBranches()&&can('waste')?`<button onclick="openWasteForm()" class="bg-red-600 text-white text-sm font-semibold px-3 py-2 rounded-xl">➕ Log Waste</button>`:''}
     </div>
-    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
-      <div class="overflow-x-auto"><table class="w-full text-sm">
-        <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
-          <th class="text-left px-3 py-2">Date</th>
-          ${isAllBranches()?'<th class="text-left px-3 py-2">Branch</th>':''}
-          <th class="text-left px-3 py-2">Item</th>
-          <th class="text-right px-3 py-2">Qty</th>
-          <th class="text-left px-3 py-2">Reason</th>
-          <th class="text-right px-3 py-2">Cost</th>
-          <th class="text-left px-3 py-2">By</th>
-        </tr></thead>
-        <tbody>${list.length===0?`<tr><td colspan="7" class="text-center py-8 text-coffee-400">No waste recorded</td></tr>`:list.slice(0,100).map(w=>`
-          <tr class="border-t border-coffee-50">
-            <td class="px-3 py-2 text-xs text-coffee-500">${fmtDT(w.date)}</td>
-            ${isAllBranches()?`<td class="px-3 py-2 text-xs">${esc(branchById(w.branchId)?.name||'?')}</td>`:''}
-            <td class="px-3 py-2 font-medium">${esc(w.itemName)}</td>
-            <td class="px-3 py-2 text-right">${w.qty} ${w.unit}</td>
-            <td class="px-3 py-2"><span class="text-[10px] bg-red-50 text-red-700 px-2 py-1 rounded-full font-semibold">${esc(w.reason)}</span></td>
-            <td class="px-3 py-2 text-right font-semibold text-red-600">QAR ${(w.qty*w.cost).toFixed(2)}</td>
-            <td class="px-3 py-2 text-xs text-coffee-400">${esc(w.by)}</td>
-          </tr>`).join('')}</tbody>
-      </table></div>
-    </div>
+    <div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><table class="w-full text-sm">
+      <thead class="bg-coffee-100 text-xs uppercase"><tr><th class="text-left px-3 py-2">Date</th>${isAllBranches()?'<th class="text-left px-3 py-2">Branch</th>':''}<th class="text-left px-3 py-2">Item</th><th class="text-right px-3 py-2">Qty</th><th class="text-left px-3 py-2">Reason</th><th class="text-right px-3 py-2">Cost</th></tr></thead>
+      <tbody>${list.length===0?`<tr><td colspan="6" class="text-center py-8 text-coffee-400">No waste</td></tr>`:list.slice(0,100).map(w=>`<tr class="border-t border-coffee-50">
+        <td class="px-3 py-2 text-xs text-coffee-500">${fmtDT(w.date)}</td>
+        ${isAllBranches()?`<td class="px-3 py-2 text-xs">${esc(branchById(w.branchId)?.name||'?')}</td>`:''}
+        <td class="px-3 py-2 font-medium">${esc(w.itemName)}</td>
+        <td class="px-3 py-2 text-right">${w.qty}</td>
+        <td class="px-3 py-2"><span class="text-[10px] bg-red-50 text-red-700 px-2 py-1 rounded-full">${esc(w.reason)}</span></td>
+        <td class="px-3 py-2 text-right text-red-600 font-semibold">QAR ${(w.qty*w.cost).toFixed(2)}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
   </div>`;
 }
 function openWasteForm() {
-  if (isAllBranches()) { alert('Select a specific branch'); return; }
-  openModal(`
-    <h3 class="text-lg font-bold text-coffee-800 mb-4">Log Waste</h3>
-    <form onsubmit="saveWaste(event)" class="space-y-3">
-      <div><label class="text-xs font-semibold text-coffee-600">Item</label>
-        <select id="wf_item" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">
-          ${state.items.map(i=>`<option value="${i.id}">${esc(i.name)} (${i.unit})</option>`).join('')}
-        </select></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="wf_qty" type="number" step="any" min="0.01" required value="1" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Reason</label>
-        <select id="wf_reason" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">
-          ${WASTE_REASONS.map(r=>`<option>${r}</option>`).join('')}
-        </select></div>
-      <div class="flex gap-2 pt-2">
-        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
-        <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm py-2.5 rounded-xl">Log Waste</button>
-      </div>
-    </form>`);
+  if (isAllBranches()) { alert('Select a branch'); return; }
+  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">Log Waste</h3>
+  <form onsubmit="saveWaste(event)" class="space-y-3">
+    <div><label class="text-xs font-semibold text-coffee-600">Item</label><select id="wf_item" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${state.items.map(i=>`<option value="${i.id}">${esc(i.name)} (${i.unit})</option>`).join('')}</select></div>
+    <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="wf_qty" type="number" step="any" min="0.01" value="1" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+    <div><label class="text-xs font-semibold text-coffee-600">Reason</label><select id="wf_reason" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${WASTE_REASONS.map(r=>`<option>${r}</option>`).join('')}</select></div>
+    <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-red-600 text-white font-semibold text-sm py-2.5 rounded-xl">Log Waste</button></div>
+  </form>`);
 }
-function saveWaste(e) {
+async function saveWaste(e) {
   e.preventDefault();
-  logWaste(state.currentBranch, document.getElementById('wf_item').value, parseFloat(document.getElementById('wf_qty').value)||0, document.getElementById('wf_reason').value);
+  await logWaste(state.currentBranch, document.getElementById('wf_item').value, parseFloat(document.getElementById('wf_qty').value)||0, document.getElementById('wf_reason').value);
   closeModal(); render();
 }
 
-/* ═══════ TRANSFERS ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   TRANSFERS
+   ═══════════════════════════════════════════════════════════ */
 function transfersHTML() {
-  const list = state.transfers.slice().reverse();
+  const list = state.transfers;
+  const colors = {pending:'bg-yellow-100 text-yellow-800',approved:'bg-blue-100 text-blue-800',dispatched:'bg-purple-100 text-purple-800',received:'bg-green-100 text-green-800',rejected:'bg-red-100 text-red-800'};
   return `<div class="space-y-4 fade-in">
     <div class="flex items-center justify-between flex-wrap gap-2">
-      <div><h2 class="text-xl font-bold text-coffee-800">🔄 Stock Transfers</h2><p class="text-xs text-coffee-500">Between branches · Workflow: pending → approved → dispatched → received</p></div>
-      ${can('transfer')?`<button onclick="openTransferForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ New Transfer</button>`:''}
+      <div><h2 class="text-xl font-bold text-coffee-800">🔄 Stock Transfers</h2><p class="text-xs text-coffee-500">pending → approved → dispatched → received</p></div>
+      ${can('transfer')?`<button onclick="openTransferForm()" class="bg-coffee-600 text-white text-sm font-semibold px-3 py-2 rounded-xl">➕ New Transfer</button>`:''}
     </div>
-    ${list.length===0?`<div class="bg-white rounded-2xl p-8 text-center shadow-sm border border-coffee-100"><p class="text-4xl mb-2">🔄</p><p class="font-semibold text-coffee-800">No transfers yet</p></div>`:
+    ${list.length===0?`<div class="bg-white rounded-2xl p-8 text-center border border-coffee-100"><p class="text-4xl mb-2">🔄</p><p class="font-semibold">No transfers yet</p></div>`:
       `<div class="space-y-3">${list.map(t=>{
         const from = branchById(t.fromId), to = branchById(t.toId);
-        const statusColors = {pending:'bg-yellow-100 text-yellow-800', approved:'bg-blue-100 text-blue-800', dispatched:'bg-purple-100 text-purple-800', received:'bg-green-100 text-green-800', rejected:'bg-red-100 text-red-800'};
-        const canAct = can('transfer') || state.user.branchIds.includes(t.fromId) || state.user.branchIds.includes(t.toId);
-        return `<div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100">
+        const act = can('transfer') && ['pending','approved','dispatched'].includes(t.status);
+        return `<div class="bg-white rounded-2xl p-4 border border-coffee-100">
           <div class="flex items-start justify-between gap-2 flex-wrap">
             <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[10px] font-mono text-coffee-400">${esc(t.id.slice(0,10))}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${statusColors[t.status]}">${t.status.toUpperCase()}</span>
-              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${colors[t.status]}">${t.status.toUpperCase()}</span>
               <p class="text-sm font-bold text-coffee-800 mt-1">${esc(from?.name||'?')} → ${esc(to?.name||'?')}</p>
-              <p class="text-xs text-coffee-500 mt-0.5">${t.items.length} item${t.items.length>1?'s':''} · Reason: ${esc(t.reason||'—')}</p>
-              <p class="text-[10px] text-coffee-400 mt-1">By ${esc(t.createdBy)} · ${fmtDT(t.createdAt)}</p>
+              <p class="text-xs text-coffee-500">${t.items.length} item(s) · ${esc(t.reason||'')}</p>
             </div>
-            ${canAct && ['pending','approved','dispatched'].includes(t.status)?`<div class="flex flex-col gap-1">
-              ${t.status==='pending'?`<button onclick="transferAction('${t.id}','approved')" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg">Approve</button>`:''}
-              ${t.status==='approved'?`<button onclick="transferAction('${t.id}','dispatched')" class="text-xs bg-purple-600 hover:bg-purple-700 text-white font-semibold px-3 py-1.5 rounded-lg">Dispatch</button>`:''}
-              ${t.status==='dispatched'?`<button onclick="transferAction('${t.id}','received')" class="text-xs bg-green-600 hover:bg-green-700 text-white font-semibold px-3 py-1.5 rounded-lg">Mark Received</button>`:''}
-              <button onclick="transferAction('${t.id}','rejected')" class="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-semibold px-3 py-1.5 rounded-lg">Reject</button>
+            ${act?`<div class="flex flex-col gap-1">
+              ${t.status==='pending'?`<button onclick="transferAction('${t.id}','approved')" class="text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg">Approve</button>`:''}
+              ${t.status==='approved'?`<button onclick="transferAction('${t.id}','dispatched')" class="text-xs bg-purple-600 text-white px-3 py-1.5 rounded-lg">Dispatch</button>`:''}
+              ${t.status==='dispatched'?`<button onclick="transferAction('${t.id}','received')" class="text-xs bg-green-600 text-white px-3 py-1.5 rounded-lg">Receive</button>`:''}
+              <button onclick="transferAction('${t.id}','rejected')" class="text-xs bg-red-100 text-red-700 px-3 py-1.5 rounded-lg">Reject</button>
             </div>`:''}
           </div>
-          <div class="mt-3 pt-3 border-t border-coffee-100 space-y-1">
-            ${t.items.map(it=>{
-              const item = itemById(it.itemId);
-              return `<div class="flex justify-between text-xs"><span>${item?esc(item.name):'?'}</span><span class="font-semibold">${it.qty} ${item?.unit||''}</span></div>`;
-            }).join('')}
+          <div class="mt-2 pt-2 border-t border-coffee-100 space-y-1">
+            ${t.items.map(it=>{const i=itemById(it.itemId);return `<div class="flex justify-between text-xs"><span>${i?esc(i.name):'?'}</span><span class="font-semibold">${it.qty} ${i?.unit||''}</span></div>`}).join('')}
           </div>
-          <details class="mt-2"><summary class="text-[10px] text-coffee-400 cursor-pointer">History (${t.log?.length||0})</summary>
-            <div class="mt-1 space-y-0.5">${(t.log||[]).map(l=>`<div class="text-[10px] text-coffee-500">${l.status} · ${esc(l.by)} · ${fmtDT(l.date)}</div>`).join('')}</div>
-          </details>
         </div>`;
       }).join('')}</div>`}
   </div>`;
 }
 function openTransferForm() {
-  const branches = activeBranches();
-  if (branches.length<2) { alert('Need at least 2 branches'); return; }
-  openModal(`
-    <h3 class="text-lg font-bold text-coffee-800 mb-4">New Stock Transfer</h3>
-    <form onsubmit="submitTransfer(event)" class="space-y-3">
-      <div class="grid grid-cols-2 gap-3">
-        <div><label class="text-xs font-semibold text-coffee-600">From</label>
-          <select id="tf_from" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">
-            ${branches.map(b=>`<option value="${b.id}" ${b.id===state.currentBranch?'selected':''}>${b.isMain?'⭐ ':''}${esc(b.name)}</option>`).join('')}
-          </select></div>
-        <div><label class="text-xs font-semibold text-coffee-600">To</label>
-          <select id="tf_to" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">
-            ${branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}
-          </select></div>
-      </div>
-      <div><label class="text-xs font-semibold text-coffee-600">Reason</label><input id="tf_reason" required placeholder="e.g. Stock replenishment" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Items</label>
-        <div id="tf_items" class="space-y-2 mt-1"></div>
-        <button type="button" onclick="window._tfItems.push({itemId:state.items[0].id, qty:1});renderTfItems()" class="mt-2 text-xs font-semibold text-coffee-600">+ Add item</button>
-      </div>
-      <div class="flex gap-2 pt-2">
-        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
-        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Create Transfer</button>
-      </div>
-    </form>`);
+  const bs = accessibleBranches();
+  if (bs.length<2) { alert('Need at least 2 branches'); return; }
+  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">New Transfer</h3>
+  <form onsubmit="submitTransfer(event)" class="space-y-3">
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="text-xs font-semibold">From</label><select id="tf_from" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${bs.map(b=>`<option value="${b.id}" ${b.id===state.currentBranch?'selected':''}>${esc(b.name)}</option>`).join('')}</select></div>
+      <div><label class="text-xs font-semibold">To</label><select id="tf_to" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${bs.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></div>
+    </div>
+    <div><label class="text-xs font-semibold">Reason</label><input id="tf_reason" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+    <div><label class="text-xs font-semibold">Items</label><div id="tf_items" class="space-y-2 mt-1"></div><button type="button" onclick="window._tfItems.push({itemId:state.items[0].id,qty:1});renderTfItems()" class="mt-2 text-xs font-semibold text-coffee-600">+ Add</button></div>
+    <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Create</button></div>
+  </form>`);
   window._tfItems = [{itemId:state.items[0].id, qty:1}];
   renderTfItems();
 }
 function renderTfItems() {
-  const box = document.getElementById('tf_items'); if (!box) return;
-  box.innerHTML = window._tfItems.map((it,idx)=>`
-    <div class="flex gap-2 items-center">
-      <select onchange="window._tfItems[${idx}].itemId=this.value" class="flex-1 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm">
-        ${state.items.map(i=>`<option value="${i.id}" ${i.id===it.itemId?'selected':''}>${esc(i.name)}</option>`).join('')}
-      </select>
-      <input type="number" step="any" min="0.01" value="${it.qty}" onchange="window._tfItems[${idx}].qty=parseFloat(this.value)||0" class="w-20 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm">
-      <button type="button" onclick="window._tfItems.splice(${idx},1);renderTfItems()" class="text-red-400 px-1">✕</button>
-    </div>`).join('');
+  const box = document.getElementById('tf_items'); if(!box)return;
+  box.innerHTML = window._tfItems.map((it,idx)=>`<div class="flex gap-2 items-center">
+    <select onchange="window._tfItems[${idx}].itemId=this.value" class="flex-1 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm">${state.items.map(i=>`<option value="${i.id}" ${i.id===it.itemId?'selected':''}>${esc(i.name)}</option>`).join('')}</select>
+    <input type="number" step="any" min="0.01" value="${it.qty}" onchange="window._tfItems[${idx}].qty=parseFloat(this.value)||0" class="w-20 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm">
+    <button type="button" onclick="window._tfItems.splice(${idx},1);renderTfItems()" class="text-red-400 px-1">✕</button>
+  </div>`).join('');
 }
-function submitTransfer(e) {
+async function submitTransfer(e) {
   e.preventDefault();
-  const from = document.getElementById('tf_from').value;
-  const to = document.getElementById('tf_to').value;
-  if (from === to) { alert('Source and destination must differ'); return; }
-  const items = window._tfItems.filter(x=>x.itemId && x.qty>0);
-  if (!items.length) { alert('Add at least one item'); return; }
-  createTransfer(from, to, items, document.getElementById('tf_reason').value.trim());
+  const from = document.getElementById('tf_from').value, to = document.getElementById('tf_to').value;
+  if (from===to) { alert('Branches must differ'); return; }
+  const items = window._tfItems.filter(x=>x.itemId&&x.qty>0);
+  if (!items.length) { alert('Add items'); return; }
+  await createTransfer(from, to, items, document.getElementById('tf_reason').value.trim());
   closeModal(); render();
 }
-function transferAction(id, newStatus) {
-  if (!confirm(`Mark this transfer as ${newStatus}?`)) return;
-  advanceTransfer(id, newStatus);
+async function transferAction(id, st) {
+  if (!confirm(`Mark as ${st}?`)) return;
+  await advanceTransfer(id, st);
+  await loadAllData();
   render();
 }
 
-/* ═══════ CALIBRATION ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   CALIBRATION
+   ═══════════════════════════════════════════════════════════ */
 function calibrationHTML() {
-  const list = scope(state.calibrations).slice().reverse();
+  const list = scope(state.calibrations);
   return `<div class="space-y-4 fade-in">
-    <div class="flex items-center justify-between flex-wrap gap-2">
-      <div><h2 class="text-xl font-bold text-coffee-800">⚙️ Barista Calibration ${isAllBranches()?'— All Branches':''}</h2><p class="text-xs text-coffee-500">${list.length} records</p></div>
-      ${!isAllBranches()&&can('calibration')?`<button onclick="openCalibForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ New Calibration</button>`:''}
+    <div class="flex items-center justify-between">
+      <div><h2 class="text-xl font-bold text-coffee-800">⚙️ Calibration ${isAllBranches()?'— All':''}</h2><p class="text-xs text-coffee-500">${list.length} records</p></div>
+      ${!isAllBranches()&&can('calibration')?`<button onclick="openCalibForm()" class="bg-coffee-600 text-white text-sm font-semibold px-3 py-2 rounded-xl">➕ New</button>`:''}
     </div>
-    ${list.length===0?`<div class="bg-white rounded-2xl p-8 text-center shadow-sm border border-coffee-100"><p class="text-4xl mb-2">⚙️</p><p class="font-semibold text-coffee-800">No calibrations yet</p></div>`:
-      `<div class="grid md:grid-cols-2 gap-3">${list.slice(0,50).map(c=>{
-        const statusColors = {Optimal:'bg-green-100 text-green-800', 'Needs Adjustment':'bg-yellow-100 text-yellow-800', Adjusted:'bg-blue-100 text-blue-800', Failed:'bg-red-100 text-red-800'};
-        return `<div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${statusColors[c.status]||'bg-gray-100'}">${esc(c.status)}</span>
-              <p class="font-bold text-coffee-800 mt-1.5 text-sm">${esc(c.barista)} · ${esc(c.shift)} shift</p>
-              <p class="text-[11px] text-coffee-500">${isAllBranches()?esc(branchById(c.branchId)?.name||'?'):''} ${isAllBranches()?'·':''} ${fmtDT(c.date)}</p>
-            </div>
-            <span class="text-2xl">⚙️</span>
+    ${list.length===0?`<div class="bg-white rounded-2xl p-8 text-center border border-coffee-100"><p class="text-4xl mb-2">⚙️</p><p class="font-semibold">No calibrations yet</p></div>`:
+      `<div class="grid md:grid-cols-2 gap-3">${list.map(c=>{
+        const sc = {Optimal:'bg-green-100 text-green-800','Needs Adjustment':'bg-yellow-100 text-yellow-800',Adjusted:'bg-blue-100 text-blue-800',Failed:'bg-red-100 text-red-800'};
+        return `<div class="bg-white rounded-2xl p-4 border border-coffee-100">
+          <div class="flex items-start justify-between"><div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${sc[c.status]||'bg-gray-100'}">${esc(c.status)}</span>
+          <p class="font-bold mt-1.5 text-sm">${esc(c.barista)} · ${esc(c.shift)}</p>
+          <p class="text-[10px] text-coffee-400">${isAllBranches()?esc(branchById(c.branchId)?.name||'?'):''} · ${fmtDT(c.date)}</p></div><span class="text-2xl">⚙️</span></div>
+          <div class="mt-3 grid grid-cols-2 gap-1 text-xs">
+            <div>Machine: <b>${esc(c.machine||'—')}</b></div><div>Grinder: <b>${esc(c.grinder||'—')}</b></div>
+            <div>Bean: <b>${esc(c.bean||'—')}</b></div><div>Dose: <b>${c.dose||'—'}g</b></div>
+            <div>Yield: <b>${c.yieldG||'—'}g</b></div><div>Time: <b>${c.time||'—'}s</b></div>
+            <div>Water: <b>${c.waterTemp||'—'}°C</b></div><div>Taste: <b>${esc(c.taste||'—')}</b></div>
           </div>
-          <div class="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-            <div><span class="text-coffee-400">Machine:</span> <span class="font-medium">${esc(c.machine||'—')}</span></div>
-            <div><span class="text-coffee-400">Grinder:</span> <span class="font-medium">${esc(c.grinder||'—')}</span></div>
-            <div><span class="text-coffee-400">Bean:</span> <span class="font-medium">${esc(c.bean||'—')}</span></div>
-            <div><span class="text-coffee-400">Dose:</span> <span class="font-medium">${c.dose||'—'}g</span></div>
-            <div><span class="text-coffee-400">Yield:</span> <span class="font-medium">${c.yieldG||'—'}g</span></div>
-            <div><span class="text-coffee-400">Time:</span> <span class="font-medium">${c.time||'—'}s</span></div>
-            <div><span class="text-coffee-400">Water:</span> <span class="font-medium">${c.waterTemp||'—'}°C</span></div>
-            <div><span class="text-coffee-400">Taste:</span> <span class="font-medium">${esc(c.taste||'—')}</span></div>
-          </div>
-          <p class="text-[10px] text-coffee-400 mt-2">By ${esc(c.by)}</p>
         </div>`;
       }).join('')}</div>`}
   </div>`;
 }
 function openCalibForm() {
-  if (isAllBranches()) { alert('Select a specific branch'); return; }
-  openModal(`
-    <h3 class="text-lg font-bold text-coffee-800 mb-4">New Calibration — ${esc(branchById(state.currentBranch).name)}</h3>
-    <form onsubmit="saveCalib(event)" class="space-y-3">
-      <div class="grid grid-cols-2 gap-3">
-        <div><label class="text-xs font-semibold text-coffee-600">Barista</label><input id="cf_barista" required value="${esc(state.user.name)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Shift</label><select id="cf_shift" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Machine</label><input id="cf_machine" placeholder="e.g. La Marzocco" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Grinder</label><input id="cf_grinder" placeholder="e.g. Mazzer" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-        <div class="col-span-2"><label class="text-xs font-semibold text-coffee-600">Coffee Bean</label><input id="cf_bean" placeholder="e.g. Brazil Santos" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Dose (g)</label><input id="cf_dose" type="number" step="any" value="18" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Yield (g)</label><input id="cf_yield" type="number" step="any" value="36" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Extraction Time (s)</label><input id="cf_time" type="number" step="any" value="28" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Water Temp (°C)</label><input id="cf_temp" type="number" step="any" value="93" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Taste</label><select id="cf_taste" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${CALIB_TASTE.map(t=>`<option>${t}</option>`).join('')}</select></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Status</label><select id="cf_status" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${CALIB_STATUS.map(s=>`<option>${s}</option>`).join('')}</select></div>
-      </div>
-      <div class="flex gap-2 pt-2">
-        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
-        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Save Calibration</button>
-      </div>
-    </form>`);
+  if (isAllBranches()) { alert('Select a branch'); return; }
+  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">New Calibration</h3>
+  <form onsubmit="saveCalib(event)" class="space-y-3">
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="text-xs font-semibold">Barista</label><input id="cf_barista" required value="${esc(state.profile.name)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Shift</label><select id="cf_shift" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
+      <div><label class="text-xs font-semibold">Machine</label><input id="cf_machine" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Grinder</label><input id="cf_grinder" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div class="col-span-2"><label class="text-xs font-semibold">Bean</label><input id="cf_bean" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Dose (g)</label><input id="cf_dose" type="number" step="any" value="18" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Yield (g)</label><input id="cf_yield" type="number" step="any" value="36" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Time (s)</label><input id="cf_time" type="number" step="any" value="28" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Water Temp (°C)</label><input id="cf_temp" type="number" step="any" value="93" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Taste</label><select id="cf_taste" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${CALIB_TASTE.map(t=>`<option>${t}</option>`).join('')}</select></div>
+      <div><label class="text-xs font-semibold">Status</label><select id="cf_status" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${CALIB_STATUS.map(s=>`<option>${s}</option>`).join('')}</select></div>
+    </div>
+    <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button></div>
+  </form>`);
 }
-function saveCalib(e) {
+async function saveCalib(e) {
   e.preventDefault();
-  logCalibration(state.currentBranch, {
+  await logCalibration(state.currentBranch, {
     barista: document.getElementById('cf_barista').value.trim(),
     shift: document.getElementById('cf_shift').value,
     machine: document.getElementById('cf_machine').value.trim(),
@@ -1257,393 +1086,216 @@ function saveCalib(e) {
   closeModal(); render();
 }
 
-/* ═══════ CHECKLIST ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   CHECKLIST
+   ═══════════════════════════════════════════════════════════ */
 function checklistHTML() {
   if (isAllBranches()) {
     return `<div class="space-y-4 fade-in">
-      <div><h2 class="text-xl font-bold text-coffee-800">✅ Checklists — All Branches</h2><p class="text-xs text-coffee-500">Today: ${todayISO()}</p></div>
-      <div class="space-y-3">
-        ${activeBranches().map(b=>{
-          const opens = state.checklists.filter(c=>c.branchId===b.id && c.date===todayISO());
-          return `<div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100">
-            <div class="flex items-center justify-between mb-2">
-              <p class="font-bold text-coffee-800">${b.isMain?'⭐ ':''}${esc(b.name)}</p>
-              <button onclick="switchBranch('${b.id}');setTab('checklist')" class="text-xs text-coffee-600 font-semibold">Open →</button>
-            </div>
-            ${opens.length===0?`<p class="text-xs text-coffee-400">No checklists</p>`:opens.map(cl=>{
-              const done = cl.tasks.filter(t=>t.done).length;
-              return `<div class="flex items-center justify-between text-xs border-t border-coffee-50 pt-2 mt-2">
-                <span class="font-semibold">${cl.type==='open'?'🌅 Opening':'🌙 Closing'}</span>
-                <span class="text-coffee-500">${done}/${cl.tasks.length} done</span>
-              </div>`;
-            }).join('')}
-          </div>`;
-        }).join('')}
-      </div>
+      <div><h2 class="text-xl font-bold text-coffee-800">✅ Checklists — All</h2></div>
+      <div class="space-y-3">${accessibleBranches().map(b=>{
+        const opens = state.checklists.filter(c=>c.branchId===b.id && c.date===todayISO());
+        return `<div class="bg-white rounded-2xl p-4 border border-coffee-100">
+          <div class="flex items-center justify-between"><p class="font-bold">${b.isMain?'⭐ ':''}${esc(b.name)}</p><button onclick="switchBranch('${b.id}');setTab('checklist')" class="text-xs text-coffee-600 font-semibold">Open →</button></div>
+          ${opens.map(cl=>`<div class="flex justify-between text-xs mt-2 pt-2 border-t border-coffee-50"><span>${cl.type==='open'?'🌅 Opening':'🌙 Closing'}</span><span>${cl.tasks.filter(t=>t.done).length}/${cl.tasks.length}</span></div>`).join('')}
+        </div>`;
+      }).join('')}</div>
     </div>`;
   }
   const b = branchById(state.currentBranch);
-  const types = [
-    {type:'open', label:'🌅 Opening Checklist', seed:CHECK_OPEN_SEED},
-    {type:'close', label:'🌙 Closing Checklist', seed:CHECK_CLOSE_SEED}
-  ];
-  return `<div class="space-y-4 fade-in">
-    <div><h2 class="text-xl font-bold text-coffee-800">✅ Checklist — ${esc(b.name)}</h2><p class="text-xs text-coffee-500">${todayISO()}</p></div>
-    ${types.map(({type,label,seed})=>{
-      let cl = state.checklists.find(c=>c.branchId===state.currentBranch && c.date===todayISO() && c.type===type);
-      if (!cl) {
-        cl = {id:uid(), branchId:state.currentBranch, type, date:todayISO(), tasks:seed.map(t=>({id:uid(),text:t,done:false})), by:'system'};
-        state.checklists.push(cl); saveAll();
-      }
-      const done = cl.tasks.filter(t=>t.done).length;
-      const pct = cl.tasks.length ? Math.round(done/cl.tasks.length*100) : 0;
-      return `<div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="font-bold text-coffee-800">${label}</h3>
-          <span class="text-sm font-bold">${done}/${cl.tasks.length}</span>
-        </div>
-        <div class="w-full h-2 bg-coffee-100 rounded-full overflow-hidden mb-3">
-          <div class="h-full bg-gradient-to-r from-coffee-400 to-coffee-600" style="width:${pct}%"></div>
-        </div>
-        <div class="space-y-1">
-          ${cl.tasks.map(t=>`<div class="flex items-center gap-2 py-1.5">
-            <button onclick="toggleCheck('${cl.id}','${t.id}')" class="w-5 h-5 rounded border-2 flex items-center justify-center text-xs ${t.done?'bg-coffee-600 border-coffee-600 text-white':'border-coffee-300'}">${t.done?'✓':''}</button>
-            <span class="flex-1 text-sm ${t.done?'line-through text-coffee-400':''}">${esc(t.text)}</span>
-          </div>`).join('')}
-        </div>
-        ${pct===100?`<p class="text-xs text-green-600 font-semibold mt-2">🎉 Complete!</p>`:''}
-      </div>`;
-    }).join('')}
-  </div>`;
+  const list = ['open','close'].map(type=>{
+    const label = type==='open'?'🌅 Opening Checklist':'🌙 Closing Checklist';
+    const cl = state.checklists.find(c=>c.branchId===state.currentBranch && c.date===todayISO() && c.type===type);
+    if (!cl) return '';
+    const done = cl.tasks.filter(t=>t.done).length;
+    const pct = cl.tasks.length ? Math.round(done/cl.tasks.length*100) : 0;
+    return `<div class="bg-white rounded-2xl p-5 border border-coffee-100">
+      <div class="flex justify-between mb-2"><h3 class="font-bold">${label}</h3><span class="font-bold text-sm">${done}/${cl.tasks.length}</span></div>
+      <div class="w-full h-2 bg-coffee-100 rounded-full overflow-hidden mb-3"><div class="h-full bg-coffee-600" style="width:${pct}%"></div></div>
+      ${cl.tasks.map(t=>`<div class="flex items-center gap-2 py-1.5">
+        <button onclick="toggleCheck('${cl.id}','${t.id}')" class="w-5 h-5 rounded border-2 flex items-center justify-center text-xs ${t.done?'bg-coffee-600 border-coffee-600 text-white':'border-coffee-300'}">${t.done?'✓':''}</button>
+        <span class="text-sm ${t.done?'line-through text-coffee-400':''}">${esc(t.text)}</span>
+      </div>`).join('')}
+      ${pct===100?`<p class="text-xs text-green-600 font-semibold mt-2">🎉 Complete!</p>`:''}
+    </div>`;
+  }).join('');
+  return `<div class="space-y-4 fade-in"><div><h2 class="text-xl font-bold text-coffee-800">✅ Checklist — ${esc(b.name)}</h2><p class="text-xs text-coffee-500">${todayISO()}</p></div>${list}</div>`;
 }
-function toggleCheck(clId, taskId) {
-  const cl = state.checklists.find(c=>c.id===clId);
-  if (!cl) return;
-  const t = cl.tasks.find(x=>x.id===taskId);
-  if (t) { t.done = !t.done; saveAll(); render(); }
+async function toggleCheck(clId, taskId) {
+  const cl = state.checklists.find(c=>c.id===clId); if(!cl)return;
+  const t = cl.tasks.find(x=>x.id===taskId); if(!t)return;
+  t.done = !t.done;
+  await sb.from('checklists').update({tasks: cl.tasks, updated_by: state.user.id, updated_at: nowISO()}).eq('id', clId);
+  render();
 }
 
-/* ═══════ COST ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   COST
+   ═══════════════════════════════════════════════════════════ */
 function costHTML() {
   const sales = scope(state.sales);
   const waste = scope(state.waste);
-  const expenses = scope(state.expenses);
-  const revenue = sales.reduce((s,x)=>s+x.qty*x.price, 0);
-  const cogs = sales.reduce((s,x)=>s+x.qty*x.cost, 0);
-  const wasteCost = waste.reduce((s,w)=>s+w.qty*w.cost, 0);
-  const expCost = expenses.reduce((s,e)=>s+e.amount, 0);
-  const profit = revenue - cogs - wasteCost - expCost;
-
+  const exp = scope(state.expenses);
+  const rev = sales.reduce((s,x)=>s+x.qty*x.price,0);
+  const cogs = sales.reduce((s,x)=>s+x.qty*x.cost,0);
+  const wc = waste.reduce((s,w)=>s+w.qty*w.cost,0);
+  const ec = exp.reduce((s,e)=>s+e.amount,0);
+  const prof = rev-cogs-wc-ec;
   return `<div class="space-y-4 fade-in">
-    <div><h2 class="text-xl font-bold text-coffee-800">💰 Cost & Profit ${isAllBranches()?'— All Branches':''}</h2></div>
+    <h2 class="text-xl font-bold text-coffee-800">💰 Cost & Profit ${isAllBranches()?'— All':''}</h2>
     <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
-      <div class="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-2xl p-4"><p class="text-xs opacity-90">Revenue</p><p class="text-2xl font-bold mt-1">QAR ${revenue.toFixed(0)}</p></div>
+      <div class="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-2xl p-4"><p class="text-xs opacity-90">Revenue</p><p class="text-2xl font-bold mt-1">QAR ${rev.toFixed(0)}</p></div>
       <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-2xl p-4"><p class="text-xs opacity-90">COGS</p><p class="text-2xl font-bold mt-1">QAR ${cogs.toFixed(0)}</p></div>
-      <div class="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-2xl p-4"><p class="text-xs opacity-90">Waste</p><p class="text-2xl font-bold mt-1">QAR ${wasteCost.toFixed(0)}</p></div>
-      <div class="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-2xl p-4"><p class="text-xs opacity-90">Expenses</p><p class="text-2xl font-bold mt-1">QAR ${expCost.toFixed(0)}</p></div>
-      <div class="bg-gradient-to-br from-coffee-600 to-coffee-800 text-white rounded-2xl p-4"><p class="text-xs opacity-90">Net Profit</p><p class="text-2xl font-bold mt-1">QAR ${profit.toFixed(0)}</p></div>
+      <div class="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-2xl p-4"><p class="text-xs opacity-90">Waste</p><p class="text-2xl font-bold mt-1">QAR ${wc.toFixed(0)}</p></div>
+      <div class="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-2xl p-4"><p class="text-xs opacity-90">Expenses</p><p class="text-2xl font-bold mt-1">QAR ${ec.toFixed(0)}</p></div>
+      <div class="bg-gradient-to-br from-coffee-600 to-coffee-800 text-white rounded-2xl p-4"><p class="text-xs opacity-90">Profit</p><p class="text-2xl font-bold mt-1">QAR ${prof.toFixed(0)}</p></div>
     </div>
-    ${isAllBranches()?`<div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
-      <h3 class="font-bold text-coffee-800 mb-3">📊 Branch Comparison</h3>
-      <div class="overflow-x-auto"><table class="w-full text-sm">
-        <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
-          <th class="text-left px-3 py-2">Branch</th>
-          <th class="text-right px-3 py-2">Revenue</th>
-          <th class="text-right px-3 py-2">COGS</th>
-          <th class="text-right px-3 py-2">Waste</th>
-          <th class="text-right px-3 py-2">Expenses</th>
-          <th class="text-right px-3 py-2">Profit</th>
-        </tr></thead>
-        <tbody>
-          ${activeBranches().map(b=>{
-            const s = state.sales.filter(x=>x.branchId===b.id);
-            const w = state.waste.filter(x=>x.branchId===b.id);
-            const e = state.expenses.filter(x=>x.branchId===b.id);
-            const rev = s.reduce((a,x)=>a+x.qty*x.price,0);
-            const cg = s.reduce((a,x)=>a+x.qty*x.cost,0);
-            const wc = w.reduce((a,x)=>a+x.qty*x.cost,0);
-            const ec = e.reduce((a,x)=>a+x.amount,0);
-            return `<tr class="border-t border-coffee-50">
-              <td class="px-3 py-2 font-medium">${b.isMain?'⭐ ':''}${esc(b.name)}</td>
-              <td class="px-3 py-2 text-right text-green-700">QAR ${rev.toFixed(0)}</td>
-              <td class="px-3 py-2 text-right">QAR ${cg.toFixed(0)}</td>
-              <td class="px-3 py-2 text-right text-red-600">QAR ${wc.toFixed(0)}</td>
-              <td class="px-3 py-2 text-right text-orange-600">QAR ${ec.toFixed(0)}</td>
-              <td class="px-3 py-2 text-right font-bold ${(rev-cg-wc-ec)>=0?'text-coffee-800':'text-red-600'}">QAR ${(rev-cg-wc-ec).toFixed(0)}</td>
-            </tr>`;
-          }).join('')}
-        </tbody>
-      </table></div>
-    </div>`:''}
   </div>`;
 }
 
-/* ═══════ EXPENSES ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   EXPENSES
+   ═══════════════════════════════════════════════════════════ */
 function expensesHTML() {
-  const list = scope(state.expenses).slice().reverse();
-  const total = list.reduce((s,e)=>s+e.amount, 0);
+  const list = scope(state.expenses);
+  const tot = list.reduce((s,e)=>s+e.amount,0);
   return `<div class="space-y-4 fade-in">
     <div class="flex items-center justify-between">
-      <div><h2 class="text-xl font-bold text-coffee-800">💵 Expenses ${isAllBranches()?'— All Branches':''}</h2><p class="text-xs text-coffee-500">Total: QAR ${total.toFixed(2)} · ${list.length} records</p></div>
-      ${!isAllBranches()&&can('expenses')?`<button onclick="openExpenseForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ Add Expense</button>`:''}
+      <div><h2 class="text-xl font-bold text-coffee-800">💵 Expenses</h2><p class="text-xs text-coffee-500">Total QAR ${tot.toFixed(2)} · ${list.length}</p></div>
+      ${!isAllBranches()&&can('expenses')?`<button onclick="openExpenseForm()" class="bg-coffee-600 text-white text-sm font-semibold px-3 py-2 rounded-xl">➕ Add</button>`:''}
     </div>
-    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
-      <div class="overflow-x-auto"><table class="w-full text-sm">
-        <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
-          <th class="text-left px-3 py-2">Date</th>
-          ${isAllBranches()?'<th class="text-left px-3 py-2">Branch</th>':''}
-          <th class="text-left px-3 py-2">Category</th>
-          <th class="text-left px-3 py-2">Description</th>
-          <th class="text-right px-3 py-2">Amount</th>
-          <th class="text-left px-3 py-2">By</th>
-        </tr></thead>
-        <tbody>${list.length===0?`<tr><td colspan="6" class="text-center py-8 text-coffee-400">No expenses</td></tr>`:list.map(e=>`
-          <tr class="border-t border-coffee-50">
-            <td class="px-3 py-2 text-xs text-coffee-500">${fmtDT(e.date)}</td>
-            ${isAllBranches()?`<td class="px-3 py-2 text-xs">${esc(branchById(e.branchId)?.name||'?')}</td>`:''}
-            <td class="px-3 py-2"><span class="text-[10px] bg-coffee-100 text-coffee-800 px-2 py-1 rounded-full font-semibold">${esc(e.category)}</span></td>
-            <td class="px-3 py-2">${esc(e.desc||'—')}</td>
-            <td class="px-3 py-2 text-right font-semibold text-orange-600">QAR ${e.amount.toFixed(2)}</td>
-            <td class="px-3 py-2 text-xs text-coffee-400">${esc(e.by)}</td>
-          </tr>`).join('')}</tbody>
-      </table></div>
-    </div>
+    <div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><table class="w-full text-sm">
+      <thead class="bg-coffee-100 text-xs uppercase"><tr><th class="text-left px-3 py-2">Date</th>${isAllBranches()?'<th class="text-left px-3 py-2">Branch</th>':''}<th class="text-left px-3 py-2">Category</th><th class="text-left px-3 py-2">Description</th><th class="text-right px-3 py-2">Amount</th></tr></thead>
+      <tbody>${list.length===0?`<tr><td colspan="5" class="text-center py-8 text-coffee-400">No expenses</td></tr>`:list.map(e=>`<tr class="border-t border-coffee-50">
+        <td class="px-3 py-2 text-xs text-coffee-500">${fmtDT(e.date)}</td>
+        ${isAllBranches()?`<td class="px-3 py-2 text-xs">${esc(branchById(e.branchId)?.name||'?')}</td>`:''}
+        <td class="px-3 py-2"><span class="text-[10px] bg-coffee-100 px-2 py-1 rounded-full">${esc(e.category)}</span></td>
+        <td class="px-3 py-2">${esc(e.desc||'—')}</td>
+        <td class="px-3 py-2 text-right font-semibold text-orange-600">QAR ${e.amount.toFixed(2)}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
   </div>`;
 }
 function openExpenseForm() {
-  openModal(`
-    <h3 class="text-lg font-bold text-coffee-800 mb-4">Add Expense</h3>
-    <form onsubmit="saveExpense(event)" class="space-y-3">
-      <div><label class="text-xs font-semibold text-coffee-600">Category</label><select id="ef_cat" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${EXPENSE_CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Amount (QAR)</label><input id="ef_amount" type="number" step="any" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Description</label><input id="ef_desc" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div class="flex gap-2 pt-2">
-        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
-        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button>
-      </div>
-    </form>`);
+  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">Add Expense</h3>
+  <form onsubmit="saveExpense(event)" class="space-y-3">
+    <div><label class="text-xs font-semibold">Category</label><select id="ef_cat" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${EXPENSE_CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div><label class="text-xs font-semibold">Amount (QAR)</label><input id="ef_amount" type="number" step="any" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+    <div><label class="text-xs font-semibold">Description</label><input id="ef_desc" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+    <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button></div>
+  </form>`);
 }
-function saveExpense(e) {
+async function saveExpense(e) {
   e.preventDefault();
-  logExpense(state.currentBranch, document.getElementById('ef_cat').value, parseFloat(document.getElementById('ef_amount').value)||0, document.getElementById('ef_desc').value.trim());
+  await logExpense(state.currentBranch, document.getElementById('ef_cat').value, parseFloat(document.getElementById('ef_amount').value)||0, document.getElementById('ef_desc').value.trim());
   closeModal(); render();
 }
 
-/* ═══════ ATTENDANCE ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   ATTENDANCE
+   ═══════════════════════════════════════════════════════════ */
 function attendanceHTML() {
-  const list = scope(state.attendance).slice().reverse();
+  const list = scope(state.attendance);
   return `<div class="space-y-4 fade-in">
     <div class="flex items-center justify-between">
-      <div><h2 class="text-xl font-bold text-coffee-800">🧑 Attendance ${isAllBranches()?'— All Branches':''}</h2><p class="text-xs text-coffee-500">${list.length} records</p></div>
-      ${!isAllBranches()?`<button onclick="openAttendanceForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ Check In/Out</button>`:''}
+      <div><h2 class="text-xl font-bold text-coffee-800">🧑 Attendance</h2><p class="text-xs text-coffee-500">${list.length} records</p></div>
+      ${!isAllBranches()?`<button onclick="openAttendanceForm()" class="bg-coffee-600 text-white text-sm font-semibold px-3 py-2 rounded-xl">➕ Check In/Out</button>`:''}
     </div>
-    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
-      <div class="overflow-x-auto"><table class="w-full text-sm">
-        <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
-          <th class="text-left px-3 py-2">Date</th>
-          ${isAllBranches()?'<th class="text-left px-3 py-2">Branch</th>':''}
-          <th class="text-left px-3 py-2">Staff</th>
-          <th class="text-left px-3 py-2">Status</th>
-          <th class="text-left px-3 py-2">Time</th>
-        </tr></thead>
-        <tbody>${list.length===0?`<tr><td colspan="5" class="text-center py-8 text-coffee-400">No attendance records</td></tr>`:list.slice(0,100).map(a=>`
-          <tr class="border-t border-coffee-50">
-            <td class="px-3 py-2 text-xs text-coffee-500">${a.date}</td>
-            ${isAllBranches()?`<td class="px-3 py-2 text-xs">${esc(branchById(a.branchId)?.name||'?')}</td>`:''}
-            <td class="px-3 py-2 font-medium">${esc(a.userName)}</td>
-            <td class="px-3 py-2"><span class="text-[10px] font-bold px-2 py-1 rounded-full ${a.status==='in'?'bg-green-100 text-green-800':'bg-gray-100 text-gray-700'}">${a.status==='in'?'IN':'OUT'}</span></td>
-            <td class="px-3 py-2 text-xs text-coffee-500">${fmtDT(a.date)}</td>
-          </tr>`).join('')}</tbody>
-      </table></div>
-    </div>
+    <div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><table class="w-full text-sm">
+      <thead class="bg-coffee-100 text-xs uppercase"><tr><th class="text-left px-3 py-2">Date</th>${isAllBranches()?'<th class="text-left px-3 py-2">Branch</th>':''}<th class="text-left px-3 py-2">Staff</th><th class="text-left px-3 py-2">Status</th></tr></thead>
+      <tbody>${list.length===0?`<tr><td colspan="4" class="text-center py-8 text-coffee-400">No attendance</td></tr>`:list.map(a=>`<tr class="border-t border-coffee-50">
+        <td class="px-3 py-2 text-xs text-coffee-500">${fmtDT(a.date)}</td>
+        ${isAllBranches()?`<td class="px-3 py-2 text-xs">${esc(branchById(a.branchId)?.name||'?')}</td>`:''}
+        <td class="px-3 py-2 font-medium">${esc(a.userName)}</td>
+        <td class="px-3 py-2"><span class="text-[10px] font-bold px-2 py-1 rounded-full ${a.status==='in'?'bg-green-100 text-green-800':'bg-gray-100 text-gray-700'}">${a.status==='in'?'IN':'OUT'}</span></td>
+      </tr>`).join('')}</tbody>
+    </table></div>
   </div>`;
 }
 function openAttendanceForm() {
-  if (isAllBranches()) { alert('Select a specific branch'); return; }
-  openModal(`
-    <h3 class="text-lg font-bold text-coffee-800 mb-4">Check In/Out</h3>
-    <form onsubmit="saveAttendance(event)" class="space-y-3">
-      <div><label class="text-xs font-semibold text-coffee-600">Staff</label><input id="af_name" required value="${esc(state.user.name)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Status</label><select id="af_status" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option value="in">Check In</option><option value="out">Check Out</option></select></div>
-      <div class="flex gap-2 pt-2">
-        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
-        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button>
-      </div>
-    </form>`);
+  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">Check In/Out</h3>
+  <form onsubmit="saveAttendance(event)" class="space-y-3">
+    <div><label class="text-xs font-semibold">Staff</label><input id="af_name" required value="${esc(state.profile.name)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+    <div><label class="text-xs font-semibold">Status</label><select id="af_status" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option value="in">Check In</option><option value="out">Check Out</option></select></div>
+    <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button></div>
+  </form>`);
 }
-function saveAttendance(e) {
+async function saveAttendance(e) {
   e.preventDefault();
-  state.attendance.push({
-    id:uid(), branchId:state.currentBranch,
-    userId:state.user.id, userName:document.getElementById('af_name').value.trim(),
-    status:document.getElementById('af_status').value,
-    date:nowISO()
-  });
-  saveAll(); closeModal(); render();
+  const row = {branch_id:state.currentBranch, user_id:state.user.id, user_name:document.getElementById('af_name').value.trim(), status:document.getElementById('af_status').value, client_uuid:uid()};
+  const { data } = await sb.from('attendance').insert(row).select().maybeSingle();
+  if (data) state.attendance.unshift({id:data.id, branchId:state.currentBranch, userId:state.user.id, userName:row.user_name, status:row.status, date:data.created_at});
+  closeModal(); render();
 }
 
-/* ═══════ ADMIN (branches + users) ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   ADMIN (Branches + Profiles + Users Info)
+   ═══════════════════════════════════════════════════════════ */
 function adminHTML() {
   return `<div class="space-y-5 fade-in">
-    <div><h2 class="text-xl font-bold text-coffee-800">👥 Admin Panel</h2><p class="text-xs text-coffee-500">Manage branches and users</p></div>
-
+    <div><h2 class="text-xl font-bold text-coffee-800">👥 Admin Panel</h2><p class="text-xs text-coffee-500">Branches & Staff Profiles</p></div>
     <div>
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="font-bold text-coffee-800 text-sm">🏢 Branches (${state.branches.length})</h3>
-        ${state.user.role==='super_admin'?`<button onclick="openBranchForm()" class="text-xs bg-coffee-600 hover:bg-coffee-700 text-white font-semibold px-3 py-1.5 rounded-lg">➕ New Branch</button>`:''}
-      </div>
-      <div class="grid sm:grid-cols-2 gap-2">
-        ${state.branches.map(b=>`<div class="bg-white rounded-2xl p-3 shadow-sm border border-coffee-100 flex items-center justify-between">
-          <div>
-            <p class="font-bold text-coffee-800 text-sm">${b.isMain?'⭐ ':''}${esc(b.name)}</p>
-            <p class="text-[10px] text-coffee-400">${esc(b.code)} · ${esc(b.address||'')}</p>
-            <p class="text-[10px] ${b.status==='active'?'text-green-600':'text-red-600'} font-semibold">${b.status.toUpperCase()}</p>
-          </div>
-          ${state.user.role==='super_admin'?`<button onclick="openBranchForm('${b.id}')" class="text-xs bg-coffee-50 text-coffee-700 font-semibold px-2 py-1 rounded-lg">Edit</button>`:''}
-        </div>`).join('')}
-      </div>
+      <h3 class="font-bold text-coffee-800 text-sm mb-2">🏢 Branches (${state.branches.length})</h3>
+      <div class="grid sm:grid-cols-2 gap-2">${state.branches.map(b=>`<div class="bg-white rounded-2xl p-3 border border-coffee-100">
+        <p class="font-bold text-sm">${b.isMain?'⭐ ':''}${esc(b.name)}</p>
+        <p class="text-[10px] text-coffee-400">${esc(b.code)} · ${esc(b.address||'')}</p>
+        <p class="text-[10px] font-semibold ${b.status==='active'?'text-green-600':'text-red-600'}">${b.status.toUpperCase()}</p>
+      </div>`).join('')}</div>
     </div>
-
-    <div>
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="font-bold text-coffee-800 text-sm">👤 Users (${state.users.length})</h3>
-        ${['super_admin','ho_manager'].includes(state.user.role)?`<button onclick="openUserForm()" class="text-xs bg-coffee-600 hover:bg-coffee-700 text-white font-semibold px-3 py-1.5 rounded-lg">➕ New User</button>`:''}
-      </div>
-      <div class="grid sm:grid-cols-2 gap-2">
-        ${state.users.map(u=>`<div class="bg-white rounded-2xl p-3 shadow-sm border border-coffee-100">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <p class="font-bold text-coffee-800 text-sm">${esc(u.name)}</p>
-              <p class="text-[10px] text-coffee-400">${esc(ROLE_LABELS[u.role])} · ${u.branchIds.length>1?'All':u.branchIds.length} branch${u.branchIds.length>1?'es':''}</p>
-              <p class="text-[10px] text-coffee-400">${u.isActive?'✅ Active':'❌ Inactive'}</p>
-            </div>
-            ${['super_admin','ho_manager'].includes(state.user.role)?`<button onclick="openUserForm('${u.id}')" class="text-xs bg-coffee-50 text-coffee-700 font-semibold px-2 py-1 rounded-lg">Edit</button>`:''}
-          </div>
-        </div>`).join('')}
-      </div>
+    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs text-blue-900">
+      💡 <strong>User Management:</strong> নতুন ইউজার তৈরি, পাসওয়ার্ড রিসেট ও রোল পরিবর্তন করতে Supabase Dashboard → <b>Authentication → Users</b> এবং <b>Table Editor → profiles / user_branches</b> ব্যবহার করুন। (নিরাপত্তার কারণে ব্রাউজার থেকে সরাসরি Auth ইউজার তৈরি করা হয় না)।
+    </div>
+    <div class="bg-white rounded-2xl p-4 border border-coffee-100">
+      <h3 class="font-bold text-sm mb-2">🔗 Connected Database</h3>
+      <p class="text-[10px] text-coffee-400 break-all">${SUPABASE_URL}</p>
+      <p class="text-[10px] text-green-600 font-semibold mt-1">✓ Supabase connected · RLS enabled</p>
     </div>
   </div>`;
 }
-function openBranchForm(id) {
-  const b = id ? branchById(id) : null;
-  openModal(`
-    <h3 class="text-lg font-bold text-coffee-800 mb-4">${b?'Edit Branch':'New Branch'}</h3>
-    <form onsubmit="saveBranch(event, '${id||''}')" class="space-y-3">
-      <div><label class="text-xs font-semibold text-coffee-600">Name</label><input id="bf_name" required value="${b?esc(b.name):''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div class="grid grid-cols-2 gap-3">
-        <div><label class="text-xs font-semibold text-coffee-600">Code</label><input id="bf_code" required value="${b?esc(b.code):''}" maxlength="4" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm uppercase"></div>
-        <div><label class="text-xs font-semibold text-coffee-600">Status</label><select id="bf_status" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option value="active" ${b?.status==='active'?'selected':''}>Active</option><option value="inactive" ${b?.status==='inactive'?'selected':''}>Inactive</option></select></div>
-      </div>
-      <div><label class="text-xs font-semibold text-coffee-600">Address</label><input id="bf_addr" value="${b?esc(b.address):''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <label class="flex items-center gap-2"><input id="bf_main" type="checkbox" ${b?.isMain?'checked':''} class="w-4 h-4 accent-coffee-600"><span class="text-sm">⭐ Main Branch</span></label>
-      <div class="flex gap-2 pt-2">
-        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
-        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button>
-      </div>
-    </form>`);
-}
-function saveBranch(e, id) {
-  e.preventDefault();
-  const data = {
-    name: document.getElementById('bf_name').value.trim(),
-    code: document.getElementById('bf_code').value.trim().toUpperCase(),
-    address: document.getElementById('bf_addr').value.trim(),
-    status: document.getElementById('bf_status').value,
-    isMain: document.getElementById('bf_main').checked,
-    updatedAt: nowISO()
-  };
-  if (id) {
-    if (data.isMain) state.branches.forEach(b=>{ if (b.id!==id) b.isMain = false; });
-    Object.assign(branchById(id), data);
-  } else {
-    if (data.isMain) state.branches.forEach(b=>b.isMain = false);
-    const newId = uid();
-    state.branches.push({id:newId, ...data, createdAt:nowISO()});
-    // seed stock for new branch
-    state.stock[newId] = {};
-    state.items.forEach(it=>{ state.stock[newId][it.id] = {qty:it.defaultStock, min:it.min, cost:it.cost, expiry:null}; });
-  }
-  saveAll(); closeModal(); render();
-}
-function openUserForm(id) {
-  const u = id ? userById(id) : null;
-  openModal(`
-    <h3 class="text-lg font-bold text-coffee-800 mb-4">${u?'Edit User':'New User'}</h3>
-    <form onsubmit="saveUser(event, '${id||''}')" class="space-y-3">
-      <div><label class="text-xs font-semibold text-coffee-600">Name</label><input id="uf_name" required value="${u?esc(u.name):''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Password</label><input id="uf_pass" required minlength="4" value="${u?esc(u.password):''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Role</label>
-        <select id="uf_role" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">
-          ${Object.entries(ROLE_LABELS).map(([k,v])=>`<option value="${k}" ${u?.role===k?'selected':''}>${v}</option>`).join('')}
-        </select></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Accessible Branches</label>
-        <div id="uf_branches" class="mt-1 space-y-1">
-          ${state.branches.map(b=>`<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="uf_branch_cb w-4 h-4 accent-coffee-600" value="${b.id}" ${u?.branchIds.includes(b.id)?'checked':''}><span>${b.isMain?'⭐ ':''}${esc(b.name)}</span></label>`).join('')}
-        </div></div>
-      <label class="flex items-center gap-2"><input id="uf_active" type="checkbox" ${!u||u.isActive?'checked':''} class="w-4 h-4 accent-coffee-600"><span class="text-sm">Active</span></label>
-      <div class="flex gap-2 pt-2">
-        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
-        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button>
-      </div>
-    </form>`);
-}
-function saveUser(e, id) {
-  e.preventDefault();
-  const branchIds = Array.from(document.querySelectorAll('.uf_branch_cb:checked')).map(x=>x.value);
-  if (!branchIds.length) { alert('Select at least one branch'); return; }
-  const data = {
-    name: document.getElementById('uf_name').value.trim(),
-    password: document.getElementById('uf_pass').value.trim(),
-    role: document.getElementById('uf_role').value,
-    branchIds,
-    isActive: document.getElementById('uf_active').checked
-  };
-  if (data.password.length < 4) { alert('Password too short'); return; }
-  const dup = state.users.find(x=>x.password===data.password && x.id!==id);
-  if (dup) { alert('Password already in use'); return; }
-  if (id) {
-    Object.assign(userById(id), data);
-    if (state.user && state.user.id===id) state.user = userById(id);
-  } else state.users.push({id:uid(), ...data});
-  saveAll(); closeModal(); render();
-}
 
-/* ═══════ MODAL ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   MODAL
+   ═══════════════════════════════════════════════════════════ */
 const modal = document.getElementById('modal');
 const modalContent = document.getElementById('modalContent');
 function openModal(html) { modalContent.innerHTML = html; modal.style.display = 'flex'; }
 function closeModal() { modal.style.display = 'none'; }
 
-/* ═══════ RENDER ═══════ */
+/* ═══════════════════════════════════════════════════════════
+   RENDER
+   ═══════════════════════════════════════════════════════════ */
 function render() {
-  if (!state.user) return;
-  document.getElementById('userLabel').textContent = `${state.user.name} · ${ROLE_LABELS[state.user.role]}`;
+  if (!state.user || !state.profile) return;
+  document.getElementById('userLabel').textContent = `${state.profile.name} · ${ROLE_LABELS[state.profile.role]}`;
   renderBranchSwitcher();
   renderNav();
   const main = document.getElementById('main');
-  if (state.tab === 'dashboard')     main.innerHTML = dashboardHTML();
-  else if (state.tab === 'stock')    main.innerHTML = stockHTML();
-  else if (state.tab === 'menu')     main.innerHTML = menuHTML();
-  else if (state.tab === 'sales')    main.innerHTML = salesHTML();
-  else if (state.tab === 'order')    main.innerHTML = orderHTML();
-  else if (state.tab === 'waste')    main.innerHTML = wasteHTML();
-  else if (state.tab === 'transfers')main.innerHTML = transfersHTML();
+  if (state.tab === 'dashboard') main.innerHTML = dashboardHTML();
+  else if (state.tab === 'stock') main.innerHTML = stockHTML();
+  else if (state.tab === 'menu') main.innerHTML = menuHTML();
+  else if (state.tab === 'sales') main.innerHTML = salesHTML();
+  else if (state.tab === 'order') main.innerHTML = orderHTML();
+  else if (state.tab === 'waste') main.innerHTML = wasteHTML();
+  else if (state.tab === 'transfers') main.innerHTML = transfersHTML();
   else if (state.tab === 'calibration') main.innerHTML = calibrationHTML();
   else if (state.tab === 'checklist') main.innerHTML = checklistHTML();
-  else if (state.tab === 'cost')     main.innerHTML = costHTML();
+  else if (state.tab === 'cost') main.innerHTML = costHTML();
   else if (state.tab === 'expenses') main.innerHTML = expensesHTML();
   else if (state.tab === 'attendance') main.innerHTML = attendanceHTML();
-  else if (state.tab === 'admin' && ['super_admin','ho_manager'].includes(state.user.role)) main.innerHTML = adminHTML();
+  else if (state.tab === 'admin') main.innerHTML = adminHTML();
   else { state.tab='dashboard'; main.innerHTML = dashboardHTML(); }
 }
 
-/* ═══════ BOOT ═══════ */
-seed();
-if (checkSession()) {
-  document.getElementById('loginScreen').style.display = 'none';
-  document.getElementById('appScreen').style.display = 'block';
-  render();
-}
+/* ═══════════════════════════════════════════════════════════
+   BOOT
+   ═══════════════════════════════════════════════════════════ */
+(async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && session.user) {
+    state.user = session.user;
+    await ensureProfileAndLoad();
+  }
+})();
 </script>
 </body>
 </html>
