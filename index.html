@@ -36,7 +36,7 @@ tailwind.config = {
 </head>
 <body class="bg-coffee-50 text-coffee-900 min-h-screen">
 
-<!-- LOGIN SCREEN -->
+<!-- LOGIN -->
 <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-coffee-800 via-coffee-700 to-coffee-900 relative overflow-hidden">
   <div class="absolute inset-0 opacity-10 select-none pointer-events-none flex items-center justify-center">
     <span class="text-[300px]">☕</span>
@@ -71,7 +71,7 @@ tailwind.config = {
   </div>
 </div>
 
-<!-- APP SCREEN -->
+<!-- APP -->
 <div id="appScreen" style="display:none">
   <header class="bg-coffee-800 text-coffee-50 sticky top-0 z-40 shadow-lg">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2">
@@ -97,8 +97,10 @@ tailwind.config = {
   <div id="modalContent" class="bg-white rounded-2xl p-5 sm:p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl"></div>
 </div>
 
+<input type="file" id="hiddenPhotoInput" accept="image/*" style="display:none">
+
 <script>
-const MENU_VERSION = 'v4_wrapandgo_qar';
+const MENU_VERSION = 'v5_wrapandgo_photos';
 
 const LS = {
   get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -119,9 +121,8 @@ const DEFAULT_LATTE = [
   'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=1200&q=80'
 ];
 
-/* ================= INVENTORY SEED (QAR costs) ================= */
+/* ================= INVENTORY ================= */
 const ITEM_SEED = [
-  // Coffee & Matcha
   {id:'beans',        name:'Espresso Beans',          unit:'g',   stock:5000,  min:1000, cost:0.08},
   {id:'milk',         name:'Fresh Milk',              unit:'ml',  stock:30000, min:6000, cost:0.006},
   {id:'condensed',    name:'Condensed Milk (Spanish)',unit:'ml',  stock:6000,  min:1500, cost:0.015},
@@ -132,29 +133,21 @@ const ITEM_SEED = [
   {id:'choc_syrup',   name:'Chocolate Powder/Syrup',  unit:'g',   stock:2000,  min:400,  cost:0.03},
   {id:'matcha',       name:'Matcha Powder',           unit:'g',   stock:800,   min:200,  cost:0.45},
   {id:'pink_puree',   name:'Strawberry Pink Puree',   unit:'ml',  stock:1500,  min:300,  cost:0.03},
-
-  // Smoothies & Shakes
   {id:'banana',       name:'Frozen Banana',           unit:'g',   stock:5000,  min:1000, cost:0.008},
   {id:'berries',      name:'Frozen Mixed Berries',    unit:'g',   stock:3000,  min:600,  cost:0.025},
   {id:'cocoberry',    name:'Cocoberry Puree',         unit:'g',   stock:2500,  min:500,  cost:0.025},
   {id:'protein',      name:'Protein Powder',          unit:'g',   stock:1500,  min:300,  cost:0.12},
   {id:'peanut',       name:'Peanut Butter',           unit:'g',   stock:1500,  min:300,  cost:0.03},
   {id:'collagen',     name:'Berry Collagen Mix',      unit:'g',   stock:1000,  min:200,  cost:0.08},
-
-  // Frozen Yogurt & In-house Laban
   {id:'yogurt_base',  name:'Frozen Yogurt Mix',       unit:'g',   stock:15000, min:3000, cost:0.015},
   {id:'mango',        name:'Mango Puree',             unit:'g',   stock:2500,  min:500,  cost:0.02},
   {id:'laban',        name:'Laban / Yogurt Base',     unit:'ml',  stock:10000, min:2000, cost:0.008},
   {id:'mint',         name:'Fresh Mint',              unit:'g',   stock:500,   min:100,  cost:0.02},
-
-  // Central Kitchen Ready Bottles (Barista does NOT make these)
   {id:'ck_carrot',    name:'[CK] Fresh Carrot Juice Bottle',   unit:'pcs', stock:40, min:10, cost:9.0},
   {id:'ck_lemon',     name:'[CK] Lemon Juice & Mint Bottle',   unit:'pcs', stock:40, min:10, cost:7.0},
   {id:'ck_orange',    name:'[CK] Fresh Orange Juice Bottle',   unit:'pcs', stock:40, min:10, cost:8.5},
   {id:'ck_earthy',    name:'[CK] Earthy Shot Bottle',          unit:'pcs', stock:30, min:8,  cost:6.0},
   {id:'ck_pomegranate',name:'[CK] Pomegranate Juice Bottle',   unit:'pcs', stock:30, min:8,  cost:12.0},
-
-  // Packaging
   {id:'hot_cup',      name:'Hot Paper Cup',           unit:'pcs', stock:500, min:100, cost:0.40},
   {id:'hot_lid',      name:'Hot Cup Lid',             unit:'pcs', stock:500, min:100, cost:0.15},
   {id:'cold_cup',     name:'Cold PET Cup',            unit:'pcs', stock:600, min:120, cost:0.45},
@@ -166,84 +159,111 @@ const ITEM_SEED = [
   {id:'fy_box12',     name:'12-Piece FY Box Packaging',unit:'pcs',stock:30,  min:8,   cost:7.00}
 ];
 
-/* ================= RECIPES SEED (Menu exact items) ================= */
-/*
-  source: 'in-house' -> made by Barista (deducts raw ingredients)
-  source: 'central'  -> comes from Central Kitchen (deducts ready bottle stock)
-*/
+/* ================= RECIPES WITH IMAGES ================= */
 const RECIPE_SEED = [
-  // ---------- COFFEE (In-house) ----------
+  // COFFEE
   {name:'Hot Spanish Latte', category:'Coffee', source:'in-house', price:22,
+    image:'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:110},{itemId:'condensed',qty:60},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
   {name:'Cappuccino', category:'Coffee', source:'in-house', price:16,
+    image:'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:150},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
   {name:'Americano', category:'Coffee', source:'in-house', price:15,
+    image:'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:180},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
   {name:'Café Latte', category:'Coffee', source:'in-house', price:19,
+    image:'https://images.unsplash.com/photo-1561882468-9110e03e0f78?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:180},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
   {name:'Flat White', category:'Coffee', source:'in-house', price:17,
+    image:'https://images.unsplash.com/photo-1579892482400-4a9c77d481a8?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:140},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
   {name:'Cortado', category:'Coffee', source:'in-house', price:16,
+    image:'https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:60},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
   {name:'Iced Café Latte', category:'Coffee', source:'in-house', price:19,
+    image:'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:150},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
   {name:'Iced Flat White', category:'Coffee', source:'in-house', price:17,
+    image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:130},{itemId:'ice',qty:130},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
   {name:'Iced Spanish Latte', category:'Coffee', source:'in-house', price:22,
+    image:'https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:100},{itemId:'condensed',qty:60},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
   {name:'Iced Americano', category:'Coffee', source:'in-house', price:15,
+    image:'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:150},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
   {name:'Iced Cappuccino', category:'Coffee', source:'in-house', price:16,
+    image:'https://images.unsplash.com/photo-1517959105821-eaf2591984ca?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:130},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
   {name:'Pink Matcha', category:'Coffee', source:'in-house', price:29,
+    image:'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:150},{itemId:'pink_puree',qty:40},{itemId:'ice',qty:120},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
   {name:'Hot Matcha', category:'Coffee', source:'in-house', price:27,
+    image:'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:200},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
   {name:'Iced Matcha', category:'Coffee', source:'in-house', price:27,
+    image:'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:160},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
 
-  // ---------- SMOOTHIES (In-house) ----------
+  // SMOOTHIES
   {name:'Blue Banana Smoothie', category:'Smoothies', source:'in-house', price:26,
+    image:'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'banana',qty:150},{itemId:'berries',qty:40},{itemId:'milk',qty:100},{itemId:'ice',qty:80},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
   {name:'Cocoberry Smoothie', category:'Smoothies', source:'in-house', price:26,
+    image:'https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'cocoberry',qty:120},{itemId:'banana',qty:100},{itemId:'milk',qty:100},{itemId:'ice',qty:80},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
 
-  // ---------- PROTEIN SHAKES (In-house) ----------
+  // PROTEIN SHAKES
   {name:'Chocolate Boost', category:'Protein Shakes', source:'in-house', price:32,
+    image:'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'peanut',qty:25},{itemId:'choc_syrup',qty:15},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
   {name:'Pink Power Blend', category:'Protein Shakes', source:'in-house', price:32,
+    image:'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'pink_puree',qty:40},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
   {name:'Golden Fuel', category:'Protein Shakes', source:'in-house', price:32,
+    image:'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'peanut',qty:30},{itemId:'mango',qty:30},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
   {name:'Berry Collagen', category:'Protein Shakes', source:'in-house', price:32,
+    image:'https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'protein',qty:20},{itemId:'collagen',qty:15},{itemId:'banana',qty:100},{itemId:'berries',qty:50},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
 
-  // ---------- FROZEN YOGURT (In-house) ----------
+  // FROZEN YOGURT
   {name:'Frozen Yogurt Box - 12 Pieces', category:'Frozen Yogurt', source:'in-house', price:250,
+    image:'https://images.unsplash.com/photo-1488900128323-21503983a07e?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'yogurt_base',qty:1080},{itemId:'fy_cup',qty:12},{itemId:'fy_box12',qty:1}]},
   {name:'Frozen Yogurt Box - 6 Pieces', category:'Frozen Yogurt', source:'in-house', price:130,
+    image:'https://images.unsplash.com/photo-1488900128323-21503983a07e?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'yogurt_base',qty:540},{itemId:'fy_cup',qty:6},{itemId:'fy_box6',qty:1}]},
   {name:'Mango Frozen Yogurt', category:'Frozen Yogurt', source:'in-house', price:24,
+    image:'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'yogurt_base',qty:180},{itemId:'mango',qty:50},{itemId:'fy_cup',qty:1}]},
   {name:'Frozen Yogurt - Plain', category:'Frozen Yogurt', source:'in-house', price:22,
+    image:'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'yogurt_base',qty:200},{itemId:'fy_cup',qty:1}]},
 
-  // ---------- IN-HOUSE LABAN (Bottle drinks made in-house by barista) ----------
+  // IN-HOUSE LABAN
   {name:'Fresh Laban (In-House)', category:'In-House Laban', source:'in-house', price:12,
+    image:'https://images.unsplash.com/photo-1571212515416-fef01fc43637?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'laban',qty:250},{itemId:'bottle',qty:1},{itemId:'bottle_cap',qty:1}]},
   {name:'Fresh Laban & Mint (In-House)', category:'In-House Laban', source:'in-house', price:14,
+    image:'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'laban',qty:250},{itemId:'mint',qty:5},{itemId:'bottle',qty:1},{itemId:'bottle_cap',qty:1}]},
 
-  // ---------- CENTRAL KITCHEN BOTTLED DRINKS (Only delivered, NOT made by barista) ----------
+  // CENTRAL KITCHEN
   {name:'Fresh Carrot Juice (Central Kitchen)', category:'Central Kitchen', source:'central', price:20,
+    image:'https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'ck_carrot',qty:1}]},
   {name:'Fresh Lemon Juice & Mint (Central Kitchen)', category:'Central Kitchen', source:'central', price:15,
+    image:'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'ck_lemon',qty:1}]},
   {name:'Fresh Orange Juice (Central Kitchen)', category:'Central Kitchen', source:'central', price:18,
+    image:'https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'ck_orange',qty:1}]},
   {name:'Earthy Shot (Central Kitchen)', category:'Central Kitchen', source:'central', price:12,
+    image:'https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'ck_earthy',qty:1}]},
   {name:'Fresh Pomegranate Juice (Central Kitchen)', category:'Central Kitchen', source:'central', price:26,
+    image:'https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=500&q=80',
     ingredients:[{itemId:'ck_pomegranate',qty:1}]}
 ];
 
@@ -259,7 +279,6 @@ const CHECK_SEED = [
 ];
 
 const WASTE_REASONS = ['Spilled','Burnt shot','Expired','Wrong order','Equipment issue','Customer return','Other'];
-
 const CATEGORIES = ['All','Coffee','Smoothies','Protein Shakes','Frozen Yogurt','In-House Laban','Central Kitchen'];
 
 /* ================= State ================= */
@@ -283,13 +302,28 @@ function seed() {
   if (!state.latteImages) state.latteImages = [...DEFAULT_LATTE];
 
   if (savedVersion !== MENU_VERSION) {
-    // Upgrade to new Wrap & Go QAR menu, keep baristas & latte photos
-    state.items = ITEM_SEED.map(x => ({...x}));
-    state.recipes = RECIPE_SEED.map(r => ({...r, id: uid()}));
-    state.logs = [];
-    state.waste = [];
-    state.checklist = CHECK_SEED.map(t => ({id: uid(), text:t, done:false}));
-    state.checklistDate = new Date().toDateString();
+    // preserve existing items if any, else seed
+    if (!state.items || savedVersion === '') state.items = ITEM_SEED.map(x => ({...x}));
+
+    // merge recipe images into existing recipes by name; add missing ones
+    const existing = state.recipes || [];
+    const byName = {};
+    existing.forEach(r => byName[r.name] = r);
+
+    state.recipes = RECIPE_SEED.map(seedR => {
+      const prev = byName[seedR.name];
+      if (prev) {
+        return { ...prev, image: prev.image || seedR.image, category: seedR.category, source: seedR.source, price: prev.price || seedR.price };
+      }
+      return { ...seedR, id: uid() };
+    });
+    // keep any custom recipes user added that aren't in seed
+    existing.forEach(r => {
+      if (!state.recipes.find(x => x.name === r.name)) state.recipes.push(r);
+    });
+
+    if (!state.checklist) state.checklist = CHECK_SEED.map(t => ({id: uid(), text:t, done:false}));
+    if (!state.checklistDate) state.checklistDate = new Date().toDateString();
     LS.set('bm_menu_version', MENU_VERSION);
   } else {
     if (!state.items)     state.items     = ITEM_SEED.map(x => ({...x}));
@@ -310,7 +344,7 @@ function save() {
     LS.set('bm_checklist', state.checklist),
     LS.set('bm_checklistDate', state.checklistDate)
   ];
-  if (!results.every(x => x)) alert('⚠️ Storage is full! Please delete some photos.');
+  if (!results.every(x => x)) alert('⚠️ Storage is full! Delete some custom photos.');
 }
 
 function resetChecklistIfNewDay() {
@@ -424,7 +458,6 @@ function getSuggestions() {
     if (!r) return;
     r.ingredients.forEach(ing => { usage[ing.itemId] = (usage[ing.itemId] || 0) + ing.qty * l.qty; });
   });
-  // include waste consumption in usage
   state.waste.filter(w => new Date(w.date).getTime() >= weekAgo).forEach(w => {
     usage[w.itemId] = (usage[w.itemId] || 0) + (w.qty || 0);
   });
@@ -462,6 +495,52 @@ function logWaste(itemId, qty, reason) {
   });
   save();
 }
+
+/* ================= Image resize ================= */
+function resizeImage(file, maxW = 500, quality = 0.76) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ================= Recipe Photo Change ================= */
+let photoTargetRecipeId = null;
+function changeRecipePhoto(recipeId) {
+  photoTargetRecipeId = recipeId;
+  const input = document.getElementById('hiddenPhotoInput');
+  input.value = '';
+  input.click();
+}
+document.getElementById('hiddenPhotoInput').addEventListener('change', async function(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file || !photoTargetRecipeId) return;
+  try {
+    if (!file.type.startsWith('image/')) { alert('Please select an image file'); return; }
+    const dataUrl = await resizeImage(file, 500, 0.76);
+    const r = recipeById(photoTargetRecipeId);
+    if (r) { r.image = dataUrl; save(); render(); }
+  } catch(err) {
+    alert('Photo update failed');
+  } finally {
+    photoTargetRecipeId = null;
+  }
+});
 
 /* ================= Slideshow ================= */
 let slideTimer = null;
@@ -653,27 +732,6 @@ function openLatteManager() {
     </div>
   `);
 }
-function resizeImage(file, maxW = 1200) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = e => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let w = img.width, h = img.height;
-        if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
-        canvas.width = w; canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', 0.78));
-      };
-      img.onerror = reject;
-      img.src = e.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
 async function uploadLatte() {
   const input = document.getElementById('latteFiles');
   if (!input.files.length) { alert('Please select photos'); return; }
@@ -682,7 +740,7 @@ async function uploadLatte() {
   for (const file of files) {
     try {
       if (!file.type.startsWith('image/')) continue;
-      const data = await resizeImage(file, 1200);
+      const data = await resizeImage(file, 1200, 0.78);
       newImages.push(data);
     } catch(e) { console.error(e); }
   }
@@ -746,7 +804,7 @@ function stockHTML() {
     </div>
 
     <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs text-blue-900">
-      🚚 <strong>Central Kitchen Bottles:</strong> Carrot, Lemon & Mint, Orange, Earthy Shot, Pomegranate — only delivered by Central Kitchen. Barista does <strong>not</strong> prepare these; Barista only stocks/sells them.
+      🚚 <strong>Central Kitchen Bottles:</strong> Carrot, Lemon & Mint, Orange, Earthy Shot, Pomegranate — only delivered by Central Kitchen. Barista does <strong>not</strong> prepare these.
     </div>
 
     <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
@@ -800,13 +858,9 @@ function recipesHTML() {
     <div class="flex items-center justify-between">
       <div>
         <h2 class="text-xl font-bold text-coffee-800">📖 Wrap & Go Menu Recipes</h2>
-        <p class="text-xs text-coffee-500">All ${state.recipes.length} menu items (prices in QAR) — placeholder recipes ready to update</p>
+        <p class="text-xs text-coffee-500">All ${state.recipes.length} menu items — tap 📷 on any card to set your own photo</p>
       </div>
       <button onclick="openRecipeForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition">➕ New Recipe</button>
-    </div>
-
-    <div class="bg-yellow-50 border border-yellow-200 rounded-2xl p-3 text-xs text-yellow-900">
-      💡 <strong>Note:</strong> Exact gram/ml recipes will be updated when you send them. Right now realistic default quantities are set so stock, waste & cost calculations work immediately.
     </div>
 
     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -816,7 +870,7 @@ function recipesHTML() {
         </button>`).join('')}
     </div>
 
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
       ${filtered.length === 0
         ? `<p class="text-coffee-400 col-span-full text-center py-8">No recipes in this category</p>`
         : filtered.map(r => {
@@ -826,34 +880,47 @@ function recipesHTML() {
             const mgColor = margin >= 60 ? 'text-green-600' : margin >= 40 ? 'text-yellow-600' : 'text-red-600';
             const isCentral = r.source === 'central';
             return `
-          <div class="bg-white rounded-2xl p-4 shadow-sm border ${isCentral ? 'border-blue-200' : 'border-coffee-100'} hover:shadow-md transition">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isCentral ? 'bg-blue-100 text-blue-800' : 'bg-coffee-100 text-coffee-800'}">
-                  ${isCentral ? '🚚 Central Kitchen' : '👨‍🍳 In-House (Barista)'}
-                </span>
-                <h3 class="font-bold text-coffee-800 mt-1.5">${esc(r.name)}</h3>
-                <p class="text-xs text-coffee-500 mt-0.5">Category: ${esc(r.category||'Other')} · Price: <strong>${r.price} QAR</strong></p>
+          <div class="bg-white rounded-2xl shadow-sm border ${isCentral ? 'border-blue-200' : 'border-coffee-100'} hover:shadow-md transition overflow-hidden flex flex-col">
+            <div class="relative h-40 bg-coffee-100">
+              ${r.image
+                ? `<img src="${r.image}" alt="${esc(r.name)}" class="w-full h-full object-cover">`
+                : `<div class="w-full h-full flex items-center justify-center text-5xl opacity-30">${isCentral ? '🧃' : '☕'}</div>`}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
+              <span class="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full ${isCentral ? 'bg-blue-600 text-white' : 'bg-coffee-700/90 text-white'}">
+                ${isCentral ? '🚚 Central Kitchen' : '👨‍🍳 In-House'}
+              </span>
+              <button onclick="changeRecipePhoto('${r.id}')" class="absolute top-2 right-2 bg-white/90 hover:bg-white text-coffee-800 text-[11px] font-bold px-2.5 py-1 rounded-lg shadow transition">
+                📷 Photo
+              </button>
+              <span class="absolute bottom-2 right-2 bg-white/95 text-coffee-900 text-xs font-bold px-2.5 py-1 rounded-lg shadow">
+                ${r.price} QAR
+              </span>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col">
+              <h3 class="font-bold text-coffee-800 leading-tight">${esc(r.name)}</h3>
+              <p class="text-[11px] text-coffee-400 mt-0.5">${esc(r.category||'Other')}</p>
+
+              <div class="mt-3 space-y-1 bg-coffee-50/70 rounded-xl p-2.5">
+                ${r.ingredients.map(ing => {
+                  const it = itemById(ing.itemId);
+                  return `<div class="flex justify-between text-xs">
+                    <span class="text-coffee-600">${it ? esc(it.name) : '?'}</span>
+                    <span class="text-coffee-500 font-medium">${ing.qty} ${it ? it.unit : ''}</span>
+                  </div>`;
+                }).join('')}
               </div>
-              <span class="text-2xl">${isCentral ? '🧃' : '☕'}</span>
-            </div>
-            <div class="mt-3 space-y-1 bg-coffee-50/70 rounded-xl p-2.5">
-              ${r.ingredients.map(ing => {
-                const it = itemById(ing.itemId);
-                return `<div class="flex justify-between text-xs">
-                  <span class="text-coffee-600">${it ? esc(it.name) : '?'}</span>
-                  <span class="text-coffee-500 font-medium">${ing.qty} ${it ? it.unit : ''}</span>
-                </div>`;
-              }).join('')}
-            </div>
-            <div class="mt-3 pt-2 border-t border-coffee-100 flex items-center justify-between text-xs">
-              <span class="text-coffee-500">Cost: <strong>QAR ${cost.toFixed(2)}</strong></span>
-              <span class="font-semibold ${mgColor}">Profit ${profit.toFixed(2)} (${margin.toFixed(0)}%)</span>
-            </div>
-            <div class="flex gap-2 mt-3">
-              <button onclick="openLogForm('${r.id}')" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-800 text-xs font-semibold py-2 rounded-lg transition">Log Sale</button>
-              <button onclick="openRecipeForm('${r.id}')" class="px-3 bg-coffee-50 hover:bg-coffee-100 text-coffee-600 text-xs font-semibold py-2 rounded-lg transition">Edit</button>
-              <button onclick="deleteRecipe('${r.id}')" class="px-3 bg-red-50 hover:bg-red-100 text-red-500 text-xs font-semibold py-2 rounded-lg transition">🗑</button>
+
+              <div class="mt-3 pt-2 border-t border-coffee-100 flex items-center justify-between text-xs">
+                <span class="text-coffee-500">Cost: <strong>QAR ${cost.toFixed(2)}</strong></span>
+                <span class="font-semibold ${mgColor}">Profit ${profit.toFixed(2)} (${margin.toFixed(0)}%)</span>
+              </div>
+
+              <div class="flex gap-2 mt-3">
+                <button onclick="openLogForm('${r.id}')" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white text-xs font-semibold py-2 rounded-lg transition">Log Sale</button>
+                <button onclick="openRecipeForm('${r.id}')" class="px-3 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 text-xs font-semibold py-2 rounded-lg transition">Edit</button>
+                <button onclick="deleteRecipe('${r.id}')" class="px-2.5 bg-red-50 hover:bg-red-100 text-red-500 text-xs font-semibold py-2 rounded-lg transition">🗑</button>
+              </div>
             </div>
           </div>`;
           }).join('')}
@@ -1308,12 +1375,26 @@ function openRecipeForm(id) {
   tempIngredients = r ? r.ingredients.map(x => ({...x})) : [{itemId: state.items[0]?.id || '', qty: 0}];
   const curCat = r?.category || 'Coffee';
   const curSource = r?.source || 'in-house';
+  const curImage = r?.image || '';
+
   openModal(`
     <div class="flex items-center justify-between mb-4">
       <h3 class="text-lg font-bold text-coffee-800">${r ? 'Edit Recipe' : 'New Recipe'}</h3>
       <button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button>
     </div>
     <form onsubmit="saveRecipe(event, '${id||''}')" class="space-y-3">
+      <div class="flex items-center gap-3 bg-coffee-50 rounded-xl p-3">
+        <div class="w-20 h-20 rounded-xl overflow-hidden bg-coffee-200 flex-shrink-0 flex items-center justify-center">
+          ${curImage ? `<img id="rf_img_preview" src="${curImage}" class="w-full h-full object-cover">` : `<span id="rf_img_preview" class="text-3xl">☕</span>`}
+        </div>
+        <div class="flex-1">
+          <p class="text-xs font-bold text-coffee-700">Recipe Photo</p>
+          <p class="text-[10px] text-coffee-400 mb-2">Upload your own Wrap & Go photo</p>
+          <input type="file" id="rf_img_file" accept="image/*" onchange="handleRecipeFormImage(event)"
+            class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-coffee-600 file:text-white file:text-[11px] file:font-semibold">
+        </div>
+      </div>
+
       <div>
         <label class="text-xs font-semibold text-coffee-600">Name</label>
         <input id="r_name" required value="${r ? esc(r.name) : ''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
@@ -1349,6 +1430,19 @@ function openRecipeForm(id) {
     </form>
   `);
   renderIngredients();
+  window._formRecipeImage = curImage;
+}
+async function handleRecipeFormImage(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const data = await resizeImage(file, 500, 0.76);
+    window._formRecipeImage = data;
+    const prev = document.getElementById('rf_img_preview');
+    if (prev) {
+      prev.outerHTML = `<img id="rf_img_preview" src="${data}" class="w-full h-full object-cover">`;
+    }
+  } catch(err) { alert('Image failed'); }
 }
 function renderIngredients() {
   const list = document.getElementById('ing_list');
@@ -1372,6 +1466,7 @@ function saveRecipe(e, id) {
     price: parseFloat(document.getElementById('r_price').value) || 0,
     category: document.getElementById('r_cat').value,
     source: document.getElementById('r_source').value,
+    image: window._formRecipeImage || '',
     ingredients: tempIngredients.filter(x => x.itemId && x.qty > 0)
   };
   if (id) Object.assign(recipeById(id), data);
