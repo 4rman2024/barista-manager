@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barista Manager ☕</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        coffee: {
+          50:'#faf6f0',100:'#f2e8da',200:'#e3cfb3',300:'#cfa87f',400:'#b8875a',
+          500:'#9c6b3f',600:'#7f5230',700:'#654027',800:'#4a2f1d',900:'#2d1d12'
+        }
+      }
+    }
+  }
+}
+</script>
+<style>
+  body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .fade-in { animation: fade .25s ease; }
+  @keyframes fade { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform:none; } }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: #cfa87f; border-radius: 4px; }
+  .latte-slide {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; opacity: 0; transition: opacity 1.4s ease-in-out;
+    pointer-events: none;
+  }
+  .latte-slide.active { opacity: 1; }
+</style>
+</head>
+<body class="bg-coffee-50 text-coffee-900 min-h-screen">
+
+<!-- =============== LOGIN SCREEN =============== -->
+<div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-coffee-800 via-coffee-700 to-coffee-900 relative overflow-hidden">
+  <div class="absolute inset-0 opacity-10 select-none pointer-events-none flex items-center justify-center">
+    <span class="text-[300px]">☕</span>
+  </div>
+  <div class="w-full max-w-sm relative fade-in">
+    <div class="text-center mb-6">
+      <div class="w-20 h-20 mx-auto rounded-3xl bg-coffee-600 flex items-center justify-center text-5xl shadow-2xl">☕</div>
+      <h1 class="text-3xl font-bold text-white mt-4">Barista Manager</h1>
+      <p class="text-coffee-300 text-sm mt-1">Password দিয়ে প্রবেশ করুন</p>
+    </div>
+    <div class="bg-white rounded-3xl p-6 shadow-2xl">
+      <label class="text-xs font-semibold text-coffee-600">Password</label>
+      <div class="relative mt-1">
+        <input id="loginPass" type="password" placeholder="আপনার password দিন"
+          class="w-full px-4 py-3 pr-12 rounded-xl border-2 border-coffee-200 focus:border-coffee-500 outline-none text-sm"
+          onkeydown="if(event.key==='Enter')doLogin()">
+        <button type="button" onclick="togglePass('loginPass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-coffee-400 hover:text-coffee-700 text-lg">👁</button>
+      </div>
+      <p id="loginError" class="text-red-500 text-xs mt-2 hidden">❌ ভুল password, আবার চেষ্টা করুন</p>
+      <button onclick="doLogin()" class="w-full mt-4 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold py-3 rounded-xl shadow transition">
+        প্রবেশ করুন →
+      </button>
+      <div class="mt-4 pt-4 border-t border-coffee-100">
+        <p class="text-[11px] text-coffee-400 text-center leading-relaxed">
+          ডিফল্ট password:<br>
+          <code class="text-coffee-600 font-bold">admin123</code> ·
+          <code class="text-coffee-600 font-bold">barista1</code> ·
+          <code class="text-coffee-600 font-bold">barista2</code>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =============== APP SCREEN =============== -->
+<div id="appScreen" style="display:none">
+  <header class="bg-coffee-800 text-coffee-50 sticky top-0 z-40 shadow-lg">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-xl bg-coffee-600 flex items-center justify-center text-xl">☕</div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">Barista Manager</h1>
+          <p id="userLabel" class="text-[10px] text-coffee-300 leading-tight">👤</p>
+        </div>
+      </div>
+      <nav id="nav" class="flex gap-1 text-xs sm:text-sm overflow-x-auto"></nav>
+      <button onclick="logout()" class="text-xs bg-coffee-700 hover:bg-red-600 text-coffee-100 px-3 py-1.5 rounded-lg transition">🚪 লগআউট</button>
+    </div>
+  </header>
+  <main id="main" class="max-w-6xl mx-auto px-3 sm:px-4 py-6"></main>
+  <footer class="text-center text-xs text-coffee-400 py-6">
+    ☕ Barista Manager — সব ডেটা আপনার ব্রাউজারেই সেভ থাকে
+  </footer>
+</div>
+
+<!-- =============== MODAL =============== -->
+<div id="modal" style="display:none" class="fixed inset-0 bg-black/50 items-center justify-center z-50 p-4">
+  <div id="modalContent" class="bg-white rounded-2xl p-5 sm:p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl"></div>
+</div>
+
+<script>
+/* ================= Storage ================= */
+const LS = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e) { return false; } }
+};
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+
+/* ================= Defaults ================= */
+const DEFAULT_BARISTAS = [
+  { id:'admin', name:'Admin',      password:'admin123',  isAdmin:true  },
+  { id:'b1',    name:'Barista 1',  password:'barista1',  isAdmin:false },
+  { id:'b2',    name:'Barista 2',  password:'barista2',  isAdmin:false }
+];
+
+const DEFAULT_LATTE = [
+  'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=1200&q=80'
+];
+
+const ITEM_SEED = [
+  {id:'beans',  name:'Espresso Beans',  unit:'g',  stock:2000, min:500,  cost:0.02},
+  {id:'milk',   name:'Milk',            unit:'ml', stock:10000,min:2000, cost:0.001},
+  {id:'water',  name:'Filtered Water',  unit:'ml', stock:50000,min:10000,cost:0},
+  {id:'sugar',  name:'Sugar',           unit:'g',  stock:1000, min:200,  cost:0.002},
+  {id:'choc',   name:'Chocolate Syrup', unit:'ml', stock:1500, min:300,  cost:0.01},
+  {id:'vanilla',name:'Vanilla Syrup',   unit:'ml', stock:1000, min:200,  cost:0.012},
+  {id:'caramel',name:'Caramel Syrup',   unit:'ml', stock:1000, min:200,  cost:0.012},
+  {id:'cream',  name:'Whipped Cream',   unit:'ml', stock:800,  min:200,  cost:0.008},
+  {id:'cups',   name:'Paper Cups',      unit:'pcs',stock:300,  min:100,  cost:0.15},
+  {id:'lids',   name:'Cup Lids',        unit:'pcs',stock:300,  min:100,  cost:0.05},
+  {id:'ice',    name:'Ice',             unit:'g',  stock:5000, min:1000, cost:0.0005},
+  {id:'matcha', name:'Matcha Powder',   unit:'g',  stock:300,  min:100,  cost:0.08}
+];
+
+const RECIPE_SEED = [
+  {name:'Espresso',          price:120, ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:30},{itemId:'cups',qty:1}]},
+  {name:'Americano',         price:150, ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:180},{itemId:'cups',qty:1}]},
+  {name:'Latte',             price:180, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:180},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]},
+  {name:'Cappuccino',        price:180, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:150},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]},
+  {name:'Mocha',             price:200, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:160},{itemId:'choc',qty:30},{itemId:'cream',qty:20},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]},
+  {name:'Vanilla Latte',     price:200, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:180},{itemId:'vanilla',qty:20},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]},
+  {name:'Caramel Macchiato', price:210, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:170},{itemId:'caramel',qty:25},{itemId:'cream',qty:15},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]},
+  {name:'Iced Coffee',       price:160, ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:150},{itemId:'ice',qty:150},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]},
+  {name:'Hot Chocolate',     price:170, ingredients:[{itemId:'milk',qty:200},{itemId:'choc',qty:40},{itemId:'cream',qty:20},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]},
+  {name:'Matcha Latte',      price:220, ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:200},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]}
+];
+
+const CHECK_SEED = [
+  'Espresso মেশিন ও পোর্টাফিল্টার পরিষ্কার করুন',
+  'গ্রাইন্ডার চেক ও ডোজ ক্যালিব্রেট করুন',
+  'মিল্ক স্টিমার ও ফ্রিজ তাপমাত্রা চেক করুন',
+  'কাপ, লিড, সিরাপ রিস্টক করুন',
+  'কাউন্টার ও ডিসপ্লে মুছে পরিষ্কার করুন',
+  'ক্যাশ রেজিস্টার কাউন্ট করুন (ক্লোজিং)',
+  'বিন খালি ও ফ্লোর মপ করুন'
+];
+
+/* ================= State ================= */
+const state = {
+  tab: 'dashboard',
+  user: null,
+  baristas: LS.get('bm_baristas', null),
+  latteImages: LS.get('bm_latte', null),
+  items: LS.get('bm_items', null),
+  recipes: LS.get('bm_recipes', null),
+  logs: LS.get('bm_logs', []),
+  checklist: LS.get('bm_checklist', null),
+  checklistDate: LS.get('bm_checklistDate', '')
+};
+
+function seed() {
+  if (!state.baristas)   state.baristas   = DEFAULT_BARISTAS.map(b => ({...b}));
+  if (!state.latteImages)state.latteImages= [...DEFAULT_LATTE];
+  if (!state.items)      state.items      = ITEM_SEED.map(x => ({...x}));
+  if (!state.recipes)    state.recipes    = RECIPE_SEED.map(r => ({...r, id: uid()}));
+  if (!state.checklist)  state.checklist  = CHECK_SEED.map(t => ({id: uid(), text:t, done:false}));
+  save();
+}
+function save() {
+  const results = [
+    LS.set('bm_baristas', state.baristas),
+    LS.set('bm_latte', state.latteImages),
+    LS.set('bm_items', state.items),
+    LS.set('bm_recipes', state.recipes),
+    LS.set('bm_logs', state.logs),
+    LS.set('bm_checklist', state.checklist),
+    LS.set('bm_checklistDate', state.checklistDate)
+  ];
+  if (!results.every(x => x)) alert('⚠️ স্টোরেজ ফুল! কিছু ছবি মুছে ফেলুন।');
+}
+function resetChecklistIfNewDay() {
+  const today = new Date().toDateString();
+  if (state.checklistDate !== today) {
+    state.checklist.forEach(t => t.done = false);
+    state.checklistDate = today;
+    save();
+  }
+}
+
+/* ================= Helpers ================= */
+const itemById = id => state.items.find(i => i.id === id);
+const recipeById = id => state.recipes.find(r => r.id === id);
+const fmtDate = d => { const dt = new Date(d); return dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ================= Auth ================= */
+function togglePass(id) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+function doLogin() {
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+  const user = state.baristas.find(b => b.password === pass);
+  if (user) {
+    state.user = user;
+    sessionStorage.setItem('bm_session', user.id);
+    err.classList.add('hidden');
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'block';
+    state.tab = 'dashboard';
+    render();
+  } else {
+    err.classList.remove('hidden');
+    document.getElementById('loginPass').value = '';
+  }
+}
+function logout() {
+  if (!confirm('লগআউট করবেন?')) return;
+  sessionStorage.removeItem('bm_session');
+  state.user = null;
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').classList.add('hidden');
+}
+function checkSession() {
+  const savedId = sessionStorage.getItem('bm_session');
+  if (savedId) {
+    const u = state.baristas.find(b => b.id === savedId);
+    if (u) { state.user = u; return true; }
+    sessionStorage.removeItem('bm_session');
+  }
+  return false;
+}
+
+/* ================= Nav ================= */
+const TABS = [
+  {id:'dashboard', label:'Home',      icon:'🏠'},
+  {id:'stock',     label:'Stock',     icon:'📦'},
+  {id:'recipes',   label:'Recipes',   icon:'📖'},
+  {id:'order',     label:'Order',     icon:'🛒'},
+  {id:'checklist', label:'Checklist', icon:'✅'},
+  {id:'admin',     label:'Admin',     icon:'👥', adminOnly:true}
+];
+function renderNav() {
+  const tabs = TABS.filter(t => !t.adminOnly || state.user.isAdmin);
+  document.getElementById('nav').innerHTML = tabs.map(t => `
+    <button onclick="setTab('${t.id}')" class="px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition ${state.tab===t.id ? 'bg-coffee-500 text-white shadow' : 'hover:bg-coffee-700 text-coffee-200'}">
+      ${t.icon} ${t.label}
+    </button>`).join('');
+}
+function setTab(t) { state.tab = t; render(); }
+
+/* ================= Suggestions ================= */
+function getSuggestions() {
+  const weekAgo = Date.now() - 7*24*3600*1000;
+  const usage = {};
+  state.logs.filter(l => new Date(l.date).getTime() >= weekAgo).forEach(l => {
+    const r = recipeById(l.recipeId);
+    if (!r) return;
+    r.ingredients.forEach(ing => { usage[ing.itemId] = (usage[ing.itemId] || 0) + ing.qty * l.qty; });
+  });
+  return state.items.map(item => {
+    const avgDaily = (usage[item.id] || 0) / 7;
+    const suggested = Math.max(0, Math.ceil(avgDaily * 3 + item.min - item.stock));
+    return { ...item, avgDaily, suggested };
+  }).filter(x => x.suggested > 0).sort((a,b) => b.suggested - a.suggested);
+}
+function logConsumption(recipeId, qty) {
+  const r = recipeById(recipeId);
+  if (!r) return;
+  r.ingredients.forEach(ing => {
+    const item = itemById(ing.itemId);
+    if (item) item.stock = Math.max(0, item.stock - ing.qty * qty);
+  });
+  state.logs.push({ id: uid(), date: new Date().toISOString(), recipeId, qty, by: state.user.name });
+  save();
+}
+
+/* ================= Slideshow ================= */
+let slideTimer = null;
+function startSlideshow() {
+  if (slideTimer) clearInterval(slideTimer);
+  let idx = 0;
+  slideTimer = setInterval(() => {
+    const slides = document.querySelectorAll('.latte-slide');
+    if (slides.length <= 1) return;
+    slides[idx].classList.remove('active');
+    idx = (idx + 1) % slides.length;
+    slides[idx].classList.add('active');
+  }, 4500);
+}
+function stopSlideshow() { if (slideTimer) { clearInterval(slideTimer); slideTimer = null; } }
+
+/* ================= Dashboard ================= */
+function dashboardHTML() {
+  const lowStock = state.items.filter(i => i.stock <= i.min);
+  const today = new Date().toDateString();
+  const todayDrinks = state.logs.filter(l => new Date(l.date).toDateString() === today).reduce((s,l) => s + l.qty, 0);
+  const suggestions = getSuggestions();
+  const stat = (label, value, sub, color) => `
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100">
+      <p class="text-xs text-coffee-500 font-medium">${label}</p>
+      <p class="text-2xl font-bold mt-1 ${color||'text-coffee-800'}">${value}</p>
+      <p class="text-[11px] text-coffee-400 mt-0.5">${sub||''}</p>
+    </div>`;
+
+  return `
+  <div class="space-y-6 fade-in">
+    <div class="relative rounded-3xl overflow-hidden shadow-2xl h-64 sm:h-80 bg-gradient-to-br from-coffee-600 via-coffee-500 to-coffee-800">
+      ${state.latteImages.length === 0
+        ? `<div class="absolute inset-0 flex items-center justify-center text-7xl opacity-30">☕</div>`
+        : state.latteImages.map((src, i) => `
+            <img src="${src}" alt="Latte art ${i+1}" class="latte-slide ${i === 0 ? 'active' : ''}">
+          `).join('')}
+      <div class="absolute inset-0 bg-gradient-to-t from-coffee-900/85 via-coffee-900/20 to-transparent pointer-events-none"></div>
+      <div class="absolute top-4 left-4">
+        <span class="bg-white/20 backdrop-blur-sm border border-white/30 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">🎨 Latte Art</span>
+      </div>
+      <button onclick="openLatteManager()" class="absolute top-4 right-4 bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+        📷 ছবি ম্যানেজ
+      </button>
+      <div class="absolute bottom-4 left-4 right-4 text-white">
+        <p class="text-xs text-coffee-200">স্বাগতম,</p>
+        <h2 class="text-2xl sm:text-3xl font-bold mt-0.5">${esc(state.user.name)} ${state.user.isAdmin ? '<span class="text-xs align-middle bg-yellow-400 text-coffee-900 px-2 py-0.5 rounded-full">⭐ Admin</span>' : ''}</h2>
+        <p class="text-coffee-200 text-xs sm:text-sm mt-1">${new Date().toLocaleDateString('bn-BD', {weekday:'long', day:'numeric', month:'long', year:'numeric'})}</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      ${stat('মোট আইটেম', state.items.length, 'স্টকে আছে')}
+      ${stat('লো স্টক', lowStock.length, 'রিস্টক দরকার', lowStock.length ? 'text-red-600' : 'text-green-600')}
+      ${stat('আজকের ড্রিংক', todayDrinks, 'সেল হয়েছে')}
+      ${stat('রেসিপি', state.recipes.length, 'মেনুতে আছে')}
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <button onclick="setTab('order')" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left">
+        <div class="text-2xl mb-1">🛒</div>
+        <p class="font-bold text-coffee-800 text-sm">অর্ডার দেখুন</p>
+        <p class="text-[11px] text-coffee-400">${suggestions.length} টি আইটেম দরকার</p>
+      </button>
+      <button onclick="openLogForm()" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left">
+        <div class="text-2xl mb-1">➕</div>
+        <p class="font-bold text-coffee-800 text-sm">সেল লগ</p>
+        <p class="text-[11px] text-coffee-400">ড্রিংক সেল যোগ করুন</p>
+      </button>
+      <button onclick="setTab('checklist')" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left">
+        <div class="text-2xl mb-1">✅</div>
+        <p class="font-bold text-coffee-800 text-sm">চেকলিস্ট</p>
+        <p class="text-[11px] text-coffee-400">${state.checklist.filter(t => t.done).length}/${state.checklist.length} সম্পন্ন</p>
+      </button>
+      <button onclick="setTab('stock')" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left">
+        <div class="text-2xl mb-1">📦</div>
+        <p class="font-bold text-coffee-800 text-sm">স্টক</p>
+        <p class="text-[11px] text-coffee-400">${lowStock.length ? lowStock.length + ' টি লো' : 'সব ঠিক আছে'}</p>
+      </button>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-coffee-800">⚠️ লো স্টক এলার্ট</h3>
+          <button onclick="setTab('stock')" class="text-xs text-coffee-500 hover:text-coffee-700">সব দেখুন →</button>
+        </div>
+        ${lowStock.length === 0
+          ? `<p class="text-sm text-coffee-400 py-6 text-center">সব স্টক ঠিক আছে ✅</p>`
+          : `<ul class="space-y-2">${lowStock.slice(0,5).map(i => `
+              <li class="flex items-center justify-between bg-red-50 rounded-xl px-3 py-2">
+                <span class="text-sm font-medium text-coffee-800">${esc(i.name)}</span>
+                <span class="text-xs font-bold text-red-600">${i.stock} ${i.unit} <span class="text-coffee-400 font-normal">/ min ${i.min}</span></span>
+              </li>`).join('')}</ul>`}
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-coffee-800">🛒 অর্ডার সাজেশন</h3>
+          <button onclick="setTab('order')" class="text-xs text-coffee-500 hover:text-coffee-700">বিস্তারিত →</button>
+        </div>
+        ${suggestions.length === 0
+          ? `<p class="text-sm text-coffee-400 py-6 text-center">এখনই অর্ডারের দরকার নেই ✅</p>`
+          : `<ul class="space-y-2">${suggestions.slice(0,5).map(i => `
+              <li class="flex items-center justify-between bg-coffee-50 rounded-xl px-3 py-2">
+                <span class="text-sm font-medium text-coffee-800">${esc(i.name)}</span>
+                <span class="text-xs font-bold text-coffee-600">+${i.suggested} ${i.unit}</span>
+              </li>`).join('')}</ul>`}
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
+      <h3 class="font-bold text-coffee-800 mb-3">🕒 সাম্প্রতিক কনজাম্পশন</h3>
+      ${state.logs.length === 0
+        ? `<p class="text-sm text-coffee-400 py-6 text-center">এখনো কোনো লগ নেই</p>`
+        : `<div class="space-y-2">${state.logs.slice(-6).reverse().map(l => {
+            const r = recipeById(l.recipeId);
+            return `<div class="flex items-center justify-between text-sm border-b border-coffee-50 pb-2">
+              <span class="text-coffee-800">${r ? esc(r.name) : 'অজানা'} <span class="text-coffee-400">×${l.qty}</span> ${l.by ? '<span class="text-[10px] text-coffee-400">· ' + esc(l.by) + '</span>' : ''}</span>
+              <span class="text-xs text-coffee-400">${fmtDate(l.date)}</span>
+            </div>`;
+          }).join('')}</div>`}
+    </div>
+  </div>`;
+}
+
+/* ================= Latte Manager ================= */
+function openLatteManager() {
+  openModal(`
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-coffee-800">🎨 Latte Art ছবি</h3>
+      <button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button>
+    </div>
+    <p class="text-xs text-coffee-500 mb-3">এই ছবিগুলো হোম পেজে অটো স্লাইড হবে। সর্বোচ্চ ১০টি ছবি রাখা যাবে।</p>
+
+    <div class="grid grid-cols-3 gap-2 mb-4">
+      ${state.latteImages.length === 0
+        ? `<p class="col-span-3 text-coffee-400 text-sm text-center py-6">কোনো ছবি নেই</p>`
+        : state.latteImages.map((src, i) => `
+          <div class="relative aspect-square rounded-lg overflow-hidden bg-coffee-100 group">
+            <img src="${src}" class="w-full h-full object-cover">
+            <button onclick="removeLatte(${i})" class="absolute top-1 right-1 w-6 h-6 bg-red-500 hover:bg-red-600 text-white text-xs rounded-full shadow">✕</button>
+          </div>
+        `).join('')}
+    </div>
+
+    <label class="block mb-3">
+      <span class="text-xs font-semibold text-coffee-600">নতুন ছবি যোগ করুন (একসাথে একাধিক সিলেক্ট করা যাবে)</span>
+      <input type="file" id="latteFiles" accept="image/*" multiple
+        class="w-full mt-1 text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-coffee-600 file:text-white file:text-xs file:font-semibold hover:file:bg-coffee-700">
+    </label>
+
+    <div class="flex gap-2">
+      <button onclick="uploadLatte()" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">⬆ আপলোড করুন</button>
+      <button onclick="resetLatte()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">🔄 ডিফল্টে ফিরুন</button>
+    </div>
+  `);
+}
+function resizeImage(file, maxW = 1200) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+async function uploadLatte() {
+  const input = document.getElementById('latteFiles');
+  if (!input.files.length) { alert('ছবি সিলেক্ট করুন'); return; }
+  const files = Array.from(input.files);
+  const newImages = [];
+  for (const file of files) {
+    try {
+      if (!file.type.startsWith('image/')) continue;
+      const data = await resizeImage(file, 1200);
+      newImages.push(data);
+    } catch(e) { console.error(e); }
+  }
+  if (newImages.length === 0) { alert('ছবি আপলোড ব্যর্থ'); return; }
+  const room = 10 - state.latteImages.length;
+  if (newImages.length > room) {
+    alert(`সর্বোচ্চ ১০টি ছবি রাখা যাবে। শুধু প্রথম ${room}টি যোগ হচ্ছে।`);
+    newImages.splice(room);
+  }
+  state.latteImages = [...newImages, ...state.latteImages];
+  save();
+  render();
+  openLatteManager();
+}
+function removeLatte(i) {
+  state.latteImages.splice(i, 1);
+  save();
+  render();
+  openLatteManager();
+}
+function resetLatte() {
+  if (!confirm('সব ছবি মুছে ডিফল্ট ছবি ফিরিয়ে আনবেন?')) return;
+  state.latteImages = [...DEFAULT_LATTE];
+  save();
+  render();
+  openLatteManager();
+}
+
+/* ================= Stock ================= */
+function stockHTML() {
+  return `
+  <div class="space-y-4 fade-in">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-coffee-800">📦 স্টক ম্যানেজমেন্ট</h2>
+        <p class="text-xs text-coffee-500">আইটেম যোগ, এডিট ও স্টক আপডেট করুন</p>
+      </div>
+      <button onclick="openItemForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition">➕ নতুন আইটেম</button>
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase tracking-wide">
+            <tr>
+              <th class="text-left px-4 py-3">আইটেম</th>
+              <th class="text-left px-4 py-3">স্টক</th>
+              <th class="text-left px-4 py-3">মিনিমাম</th>
+              <th class="text-left px-4 py-3">স্ট্যাটাস</th>
+              <th class="text-right px-4 py-3">অ্যাকশন</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.items.length === 0
+              ? `<tr><td colspan="5" class="text-center py-8 text-coffee-400">কোনো আইটেম নেই</td></tr>`
+              : state.items.map(i => {
+                  const low = i.stock <= i.min;
+                  const pct = Math.min(100, Math.round((i.stock / Math.max(i.min*2, 1)) * 100));
+                  return `<tr class="border-t border-coffee-50 hover:bg-coffee-50/50">
+                    <td class="px-4 py-3">
+                      <p class="font-medium text-coffee-800">${esc(i.name)}</p>
+                      <p class="text-[11px] text-coffee-400">${i.unit}</p>
+                    </td>
+                    <td class="px-4 py-3">
+                      <p class="font-semibold ${low ? 'text-red-600' : 'text-coffee-800'}">${i.stock} ${i.unit}</p>
+                      <div class="w-24 h-1.5 bg-coffee-100 rounded-full mt-1 overflow-hidden">
+                        <div class="h-full ${low ? 'bg-red-400' : 'bg-coffee-500'}" style="width:${pct}%"></div>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3 text-coffee-500">${i.min} ${i.unit}</td>
+                    <td class="px-4 py-3">
+                      ${low
+                        ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-full">● লো</span>`
+                        : `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">● ঠিক আছে</span>`}
+                    </td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                      <button onclick="openItemForm('${i.id}')" class="text-coffee-500 hover:text-coffee-800 text-xs font-semibold px-2 py-1">এডিট</button>
+                      <button onclick="deleteItem('${i.id}')" class="text-red-400 hover:text-red-600 text-xs font-semibold px-2 py-1">ডিলিট</button>
+                    </td>
+                  </tr>`;
+                }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= Recipes ================= */
+function recipesHTML() {
+  return `
+  <div class="space-y-4 fade-in">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-coffee-800">📖 রেসিপি</h2>
+        <p class="text-xs text-coffee-500">প্রতিটি ড্রিংকের ইনগ্রেডিয়েন্ট ও দাম</p>
+      </div>
+      <button onclick="openRecipeForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition">➕ নতুন রেসিপি</button>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      ${state.recipes.length === 0
+        ? `<p class="text-coffee-400 col-span-full text-center py-8">কোনো রেসিপি নেই</p>`
+        : state.recipes.map(r => `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md transition">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="font-bold text-coffee-800">${esc(r.name)}</h3>
+                <p class="text-xs text-coffee-500 mt-0.5">৳${r.price}</p>
+              </div>
+              <span class="text-2xl">☕</span>
+            </div>
+            <div class="mt-3 space-y-1">
+              ${r.ingredients.map(ing => {
+                const it = itemById(ing.itemId);
+                return `<div class="flex justify-between text-xs">
+                  <span class="text-coffee-600">${it ? esc(it.name) : '?'}</span>
+                  <span class="text-coffee-400 font-medium">${ing.qty} ${it ? it.unit : ''}</span>
+                </div>`;
+              }).join('')}
+            </div>
+            <div class="flex gap-2 mt-4">
+              <button onclick="openLogForm('${r.id}')" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-800 text-xs font-semibold py-2 rounded-lg transition">সেল লগ</button>
+              <button onclick="openRecipeForm('${r.id}')" class="px-3 bg-coffee-50 hover:bg-coffee-100 text-coffee-600 text-xs font-semibold py-2 rounded-lg transition">এডিট</button>
+              <button onclick="deleteRecipe('${r.id}')" class="px-3 bg-red-50 hover:bg-red-100 text-red-500 text-xs font-semibold py-2 rounded-lg transition">🗑</button>
+            </div>
+          </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ================= Order ================= */
+function orderHTML() {
+  const suggestions = getSuggestions();
+  return `
+  <div class="space-y-4 fade-in">
+    <div>
+      <h2 class="text-xl font-bold text-coffee-800">🛒 অর্ডার সাজেশন</h2>
+      <p class="text-xs text-coffee-500">গত ৭ দিনের কনজাম্পশন + মিনিমাম স্টকের ভিত্তিতে (৩ দিনের লিড টাইম)</p>
+    </div>
+    ${suggestions.length === 0
+      ? `<div class="bg-white rounded-2xl p-10 text-center shadow-sm border border-coffee-100">
+          <p class="text-4xl mb-2">✅</p>
+          <p class="font-semibold text-coffee-800">এখনই কিছু অর্ডার করার দরকার নেই</p>
+          <p class="text-sm text-coffee-400 mt-1">সব আইটেম যথেষ্ট পরিমাণে আছে</p>
+        </div>`
+      : `<div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase tracking-wide">
+                <tr>
+                  <th class="text-left px-4 py-3">আইটেম</th>
+                  <th class="text-left px-4 py-3">বর্তমান স্টক</th>
+                  <th class="text-left px-4 py-3">দৈনিক গড়</th>
+                  <th class="text-left px-4 py-3">সাজেশন</th>
+                  <th class="text-right px-4 py-3">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${suggestions.map(i => `
+                  <tr class="border-t border-coffee-50 hover:bg-coffee-50/50">
+                    <td class="px-4 py-3 font-medium text-coffee-800">${esc(i.name)}</td>
+                    <td class="px-4 py-3 text-coffee-600">${i.stock} ${i.unit}</td>
+                    <td class="px-4 py-3 text-coffee-500">${i.avgDaily.toFixed(1)} ${i.unit}/দিন</td>
+                    <td class="px-4 py-3">
+                      <span class="font-bold text-coffee-700 bg-coffee-100 px-2 py-1 rounded-lg">+${i.suggested} ${i.unit}</span>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                      <button onclick="placeOrder('${i.id}', ${i.suggested})" class="bg-coffee-600 hover:bg-coffee-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">অর্ডার করুন</button>
+                    </td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`}
+  </div>`;
+}
+
+/* ================= Checklist ================= */
+function checklistHTML() {
+  const done = state.checklist.filter(t => t.done).length;
+  const total = state.checklist.length;
+  const pct = total ? Math.round((done/total)*100) : 0;
+  return `
+  <div class="space-y-4 fade-in">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-coffee-800">✅ ডেইলি চেকলিস্ট</h2>
+        <p class="text-xs text-coffee-500">প্রতিদিন নতুন করে রিসেট হবে</p>
+      </div>
+      <button onclick="openChecklistForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition">➕ টাস্ক</button>
+    </div>
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm font-semibold text-coffee-700">অগ্রগতি</span>
+        <span class="text-sm font-bold text-coffee-800">${done}/${total}</span>
+      </div>
+      <div class="w-full h-2.5 bg-coffee-100 rounded-full overflow-hidden">
+        <div class="h-full bg-gradient-to-r from-coffee-400 to-coffee-600 rounded-full transition-all" style="width:${pct}%"></div>
+      </div>
+      ${pct === 100 && total > 0 ? `<p class="text-sm text-green-600 font-semibold mt-3">🎉 সব টাস্ক সম্পন্ন! দুর্দান্ত কাজ!</p>` : ''}
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 divide-y divide-coffee-50">
+      ${state.checklist.length === 0
+        ? `<p class="text-center py-8 text-coffee-400 text-sm">কোনো টাস্ক নেই</p>`
+        : state.checklist.map(t => `
+          <div class="flex items-center gap-3 px-4 py-3 hover:bg-coffee-50/50">
+            <button onclick="toggleCheck('${t.id}')" class="w-6 h-6 rounded-lg border-2 flex items-center justify-center transition ${t.done ? 'bg-coffee-600 border-coffee-600 text-white' : 'border-coffee-300 hover:border-coffee-500'}">
+              ${t.done ? '✓' : ''}
+            </button>
+            <span class="flex-1 text-sm ${t.done ? 'line-through text-coffee-400' : 'text-coffee-800'}">${esc(t.text)}</span>
+            <button onclick="deleteCheck('${t.id}')" class="text-red-400 hover:text-red-600 text-xs px-2">✕</button>
+          </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ================= Admin (Barista Management) ================= */
+function adminHTML() {
+  return `
+  <div class="space-y-4 fade-in">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-coffee-800">👥 Barista ম্যানেজমেন্ট</h2>
+        <p class="text-xs text-coffee-500">প্রতিটি barista-র আলাদা password সেট করুন</p>
+      </div>
+      <button onclick="openBaristaForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition">➕ নতুন Barista</button>
+    </div>
+    <div class="grid gap-3 sm:grid-cols-2">
+      ${state.baristas.map(b => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-coffee-100 flex items-center justify-center text-xl">${b.isAdmin ? '⭐' : '☕'}</div>
+            <div>
+              <p class="font-bold text-coffee-800">${esc(b.name)}</p>
+              <p class="text-xs text-coffee-400">Password: ${'•'.repeat(Math.min(b.password.length, 12))}</p>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <button onclick="openBaristaForm('${b.id}')" class="text-xs bg-coffee-50 hover:bg-coffee-100 text-coffee-700 font-semibold px-3 py-1.5 rounded-lg">এডিট</button>
+            <button onclick="deleteBarista('${b.id}')" class="text-xs bg-red-50 hover:bg-red-100 text-red-500 font-semibold px-3 py-1.5 rounded-lg">ডিলিট</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="bg-yellow-50 border border-yellow-200 rounded-2xl p-4 text-xs text-yellow-900">
+      💡 <strong>টিপস:</strong> কমপক্ষে একজন Admin থাকা উচিত। Admin না থাকলে কেউ নতুন barista যোগ করতে পারবে না।
+    </div>
+  </div>`;
+}
+
+/* ================= Modal ================= */
+const modal = document.getElementById('modal');
+const modalContent = document.getElementById('modalContent');
+function openModal(html) { modalContent.innerHTML = html; modal.style.display = 'flex'; }
+function closeModal() { modal.style.display = 'none'; }
+
+/* ================= Barista Form ================= */
+function openBaristaForm(id) {
+  const b = id ? state.baristas.find(x => x.id === id) : null;
+  openModal(`
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-coffee-800">${b ? 'Barista এডিট' : 'নতুন Barista'}</h3>
+      <button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button>
+    </div>
+    <form onsubmit="saveBarista(event, '${id||''}')" class="space-y-3">
+      <div>
+        <label class="text-xs font-semibold text-coffee-600">নাম</label>
+        <input id="b_name" required value="${b ? esc(b.name) : ''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-coffee-600">Password</label>
+        <input id="b_pass" required minlength="4" value="${b ? esc(b.password) : ''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+        <p class="text-[10px] text-coffee-400 mt-1">কমপক্ষে ৪ অক্ষর</p>
+      </div>
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input id="b_admin" type="checkbox" ${b?.isAdmin ? 'checked' : ''} class="w-4 h-4 accent-coffee-600">
+        <span class="text-sm text-coffee-700">⭐ Admin বানান (Barista ম্যানেজ করতে পারবে)</span>
+      </label>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">বাতিল</button>
+        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">সেভ করুন</button>
+      </div>
+    </form>
+  `);
+}
+function saveBarista(e, id) {
+  e.preventDefault();
+  const name = document.getElementById('b_name').value.trim();
+  const password = document.getElementById('b_pass').value.trim();
+  const isAdmin = document.getElementById('b_admin').checked;
+  if (!name || password.length < 4) { alert('নাম দিন ও password কমপক্ষে ৪ অক্ষরের দিন'); return; }
+  const dup = state.baristas.find(b => b.password === password && b.id !== id);
+  if (dup) { alert('এই password অন্য একজন ব্যবহার করছে। আলাদা password দিন।'); return; }
+  if (id) {
+    const target = state.baristas.find(b => b.id === id);
+    if (target && target.isAdmin && !isAdmin) {
+      const adminCount = state.baristas.filter(b => b.isAdmin).length;
+      if (adminCount <= 1) { alert('কমপক্ষে একজন Admin থাকতে হবে!'); return; }
+    }
+    Object.assign(target, { name, password, isAdmin });
+    if (state.user && state.user.id === id) {
+      state.user = target;
+      sessionStorage.setItem('bm_session', target.id);
+    }
+  } else {
+    state.baristas.push({ id: uid(), name, password, isAdmin });
+  }
+  save(); closeModal(); render();
+}
+function deleteBarista(id) {
+  if (state.baristas.length <= 1) { alert('শেষ barista ডিলিট করা যাবে না'); return; }
+  const target = state.baristas.find(b => b.id === id);
+  if (target && target.isAdmin) {
+    const adminCount = state.baristas.filter(b => b.isAdmin).length;
+    if (adminCount <= 1) { alert('কমপক্ষে একজন Admin থাকতে হবে!'); return; }
+  }
+  if (!confirm(`${target.name} কে ডিলিট করবেন?`)) return;
+  state.baristas = state.baristas.filter(b => b.id !== id);
+  save(); render();
+}
+
+/* ================= Item Form ================= */
+function openItemForm(id) {
+  const it = id ? itemById(id) : null;
+  openModal(`
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-coffee-800">${it ? 'আইটেম এডিট' : 'নতুন আইটেম'}</h3>
+      <button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button>
+    </div>
+    <form onsubmit="saveItem(event, '${id||''}')" class="space-y-3">
+      <div>
+        <label class="text-xs font-semibold text-coffee-600">নাম</label>
+        <input id="f_name" required value="${it ? esc(it.name) : ''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-coffee-600">স্টক</label>
+          <input id="f_stock" type="number" step="any" required value="${it?.stock??0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-coffee-600">ইউনিট</label>
+          <input id="f_unit" required value="${it?.unit||'g'}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-coffee-600">মিনিমাম স্টক</label>
+          <input id="f_min" type="number" step="any" required value="${it?.min??0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-coffee-600">দাম/ইউনিট (৳)</label>
+          <input id="f_cost" type="number" step="any" value="${it?.cost??0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">বাতিল</button>
+        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">সেভ করুন</button>
+      </div>
+    </form>
+  `);
+}
+function saveItem(e, id) {
+  e.preventDefault();
+  const data = {
+    name: document.getElementById('f_name').value.trim(),
+    stock: parseFloat(document.getElementById('f_stock').value) || 0,
+    unit: document.getElementById('f_unit').value.trim() || 'pcs',
+    min: parseFloat(document.getElementById('f_min').value) || 0,
+    cost: parseFloat(document.getElementById('f_cost').value) || 0
+  };
+  if (id) Object.assign(itemById(id), data);
+  else state.items.push({ id: uid(), ...data });
+  save(); closeModal(); render();
+}
+function deleteItem(id) {
+  if (!confirm('আইটেম ডিলিট করবেন?')) return;
+  state.items = state.items.filter(i => i.id !== id);
+  save(); render();
+}
+
+/* ================= Recipe Form ================= */
+let tempIngredients = [];
+function openRecipeForm(id) {
+  const r = id ? recipeById(id) : null;
+  tempIngredients = r ? r.ingredients.map(x => ({...x})) : [{itemId: state.items[0]?.id || '', qty: 0}];
+  openModal(`
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-coffee-800">${r ? 'রেসিপি এডিট' : 'নতুন রেসিপি'}</h3>
+      <button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button>
+    </div>
+    <form onsubmit="saveRecipe(event, '${id||''}')" class="space-y-3">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-coffee-600">নাম</label>
+          <input id="r_name" required value="${r ? esc(r.name) : ''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-coffee-600">দাম (৳)</label>
+          <input id="r_price" type="number" step="any" required value="${r?.price||0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-coffee-600">ইনগ্রেডিয়েন্ট</label>
+        <div id="ing_list" class="space-y-2 mt-1"></div>
+        <button type="button" onclick="addIngredient()" class="mt-2 text-xs font-semibold text-coffee-600 hover:text-coffee-800">+ ইনগ্রেডিয়েন্ট যোগ করুন</button>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">বাতিল</button>
+        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">সেভ করুন</button>
+      </div>
+    </form>
+  `);
+  renderIngredients();
+}
+function renderIngredients() {
+  const list = document.getElementById('ing_list');
+  if (!list) return;
+  list.innerHTML = tempIngredients.map((ing, idx) => `
+    <div class="flex gap-2 items-center">
+      <select onchange="tempIngredients[${idx}].itemId=this.value" class="flex-1 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm outline-none">
+        ${state.items.map(i => `<option value="${i.id}" ${i.id===ing.itemId?'selected':''}>${esc(i.name)}</option>`).join('')}
+      </select>
+      <input type="number" step="any" value="${ing.qty}" onchange="tempIngredients[${idx}].qty=parseFloat(this.value)||0" class="w-20 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm outline-none">
+      <button type="button" onclick="removeIngredient(${idx})" class="text-red-400 hover:text-red-600 px-1">✕</button>
+    </div>
+  `).join('');
+}
+function addIngredient() { tempIngredients.push({ itemId: state.items[0]?.id || '', qty: 0 }); renderIngredients(); }
+function removeIngredient(idx) { tempIngredients.splice(idx, 1); renderIngredients(); }
+function saveRecipe(e, id) {
+  e.preventDefault();
+  const data = {
+    name: document.getElementById('r_name').value.trim(),
+    price: parseFloat(document.getElementById('r_price').value) || 0,
+    ingredients: tempIngredients.filter(x => x.itemId && x.qty > 0)
+  };
+  if (id) Object.assign(recipeById(id), data);
+  else state.recipes.push({ id: uid(), ...data });
+  save(); closeModal(); render();
+}
+function deleteRecipe(id) {
+  if (!confirm('রেসিপি ডিলিট করবেন?')) return;
+  state.recipes = state.recipes.filter(r => r.id !== id);
+  save(); render();
+}
+
+/* ================= Log Form ================= */
+function openLogForm(recipeId) {
+  openModal(`
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-coffee-800">ড্রিংক সেল লগ</h3>
+      <button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button>
+    </div>
+    <form onsubmit="saveLog(event)" class="space-y-3">
+      <div>
+        <label class="text-xs font-semibold text-coffee-600">রেসিপি</label>
+        <select id="l_recipe" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+          ${state.recipes.map(r => `<option value="${r.id}" ${r.id===recipeId?'selected':''}>${esc(r.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-coffee-600">কতটি</label>
+        <input id="l_qty" type="number" min="1" required value="1" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+      </div>
+      <p class="text-[11px] text-coffee-400">সেভ করলে স্টক থেকে ইনগ্রেডিয়েন্ট অটো মাইনাস হবে। লগ হবে: ${esc(state.user.name)}</p>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">বাতিল</button>
+        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">লগ করুন</button>
+      </div>
+    </form>
+  `);
+}
+function saveLog(e) {
+  e.preventDefault();
+  const recipeId = document.getElementById('l_recipe').value;
+  const qty = parseInt(document.getElementById('l_qty').value) || 1;
+  logConsumption(recipeId, qty);
+  closeModal(); render();
+}
+
+/* ================= Order ================= */
+function placeOrder(id, qty) {
+  const item = itemById(id);
+  if (!item) return;
+  if (!confirm(`${item.name} এর ${qty} ${item.unit} অর্ডার কনফার্ম করবেন?`)) return;
+  item.stock += qty;
+  save(); render();
+}
+
+/* ================= Checklist ================= */
+function toggleCheck(id) {
+  const t = state.checklist.find(x => x.id === id);
+  if (t) { t.done = !t.done; save(); render(); }
+}
+function deleteCheck(id) {
+  state.checklist = state.checklist.filter(x => x.id !== id);
+  save(); render();
+}
+function openChecklistForm() {
+  openModal(`
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-coffee-800">নতুন টাস্ক</h3>
+      <button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button>
+    </div>
+    <form onsubmit="saveCheck(event)" class="space-y-3">
+      <div>
+        <label class="text-xs font-semibold text-coffee-600">টাস্কের নাম</label>
+        <input id="c_text" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm" placeholder="যেমন: মেশিন পরিষ্কার করুন">
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">বাতিল</button>
+        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">যোগ করুন</button>
+      </div>
+    </form>
+  `);
+}
+function saveCheck(e) {
+  e.preventDefault();
+  const text = document.getElementById('c_text').value.trim();
+  if (text) state.checklist.push({ id: uid(), text, done: false });
+  save(); closeModal(); render();
+}
+
+/* ================= Render ================= */
+function render() {
+  stopSlideshow();
+  if (!state.user) return;
+  document.getElementById('userLabel').textContent = `👤 ${state.user.name}${state.user.isAdmin ? ' ⭐' : ''}`;
+  renderNav();
+  const main = document.getElementById('main');
+  if (state.tab === 'dashboard') { main.innerHTML = dashboardHTML(); startSlideshow(); }
+  else if (state.tab === 'stock')     main.innerHTML = stockHTML();
+  else if (state.tab === 'recipes')   main.innerHTML = recipesHTML();
+  else if (state.tab === 'order')     main.innerHTML = orderHTML();
+  else if (state.tab === 'checklist') main.innerHTML = checklistHTML();
+  else if (state.tab === 'admin' && state.user.isAdmin) main.innerHTML = adminHTML();
+  else { state.tab = 'dashboard'; main.innerHTML = dashboardHTML(); startSlideshow(); }
+}
+
+/* ================= Boot ================= */
+seed();
+resetChecklistIfNewDay();
+if (checkSession()) {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  render();
+}
+</script>
+</body>
+</html>
