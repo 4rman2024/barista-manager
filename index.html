@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Barista Manager ☕</title>
+<title>Wrap & Go — Barista Manager ☕</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config = {
@@ -31,6 +31,7 @@ tailwind.config = {
     pointer-events: none;
   }
   .latte-slide.active { opacity: 1; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 </style>
 </head>
 <body class="bg-coffee-50 text-coffee-900 min-h-screen">
@@ -43,8 +44,8 @@ tailwind.config = {
   <div class="w-full max-w-sm relative fade-in">
     <div class="text-center mb-6">
       <div class="w-20 h-20 mx-auto rounded-3xl bg-coffee-600 flex items-center justify-center text-5xl shadow-2xl">☕</div>
-      <h1 class="text-3xl font-bold text-white mt-4">Barista Manager</h1>
-      <p class="text-coffee-300 text-sm mt-1">Sign in with your password</p>
+      <h1 class="text-3xl font-bold text-white mt-4">Wrap & Go</h1>
+      <p class="text-coffee-300 text-sm mt-1">Barista Manager — Sign in</p>
     </div>
     <div class="bg-white rounded-3xl p-6 shadow-2xl">
       <label class="text-xs font-semibold text-coffee-600">Password</label>
@@ -77,26 +78,28 @@ tailwind.config = {
       <div class="flex items-center gap-2">
         <div class="w-9 h-9 rounded-xl bg-coffee-600 flex items-center justify-center text-xl">☕</div>
         <div>
-          <h1 class="font-bold text-base leading-tight">Barista Manager</h1>
+          <h1 class="font-bold text-base leading-tight">Wrap & Go</h1>
           <p id="userLabel" class="text-[10px] text-coffee-300 leading-tight">👤</p>
         </div>
       </div>
-      <nav id="nav" class="flex gap-1 text-xs sm:text-sm overflow-x-auto"></nav>
+      <nav id="nav" class="flex gap-1 text-xs sm:text-sm overflow-x-auto no-scrollbar"></nav>
       <button onclick="logout()" class="text-xs bg-coffee-700 hover:bg-red-600 text-coffee-100 px-3 py-1.5 rounded-lg transition">🚪 Logout</button>
     </div>
   </header>
   <main id="main" class="max-w-6xl mx-auto px-3 sm:px-4 py-6"></main>
   <footer class="text-center text-xs text-coffee-400 py-6">
-    ☕ Barista Manager — All data is saved in your browser
+    ☕ Wrap & Go Barista Manager — All data saved in your browser
   </footer>
 </div>
 
 <!-- MODAL -->
 <div id="modal" style="display:none" class="fixed inset-0 bg-black/50 items-center justify-center z-50 p-4">
-  <div id="modalContent" class="bg-white rounded-2xl p-5 sm:p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl"></div>
+  <div id="modalContent" class="bg-white rounded-2xl p-5 sm:p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl"></div>
 </div>
 
 <script>
+const MENU_VERSION = 'v4_wrapandgo_qar';
+
 const LS = {
   get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e) { return false; } }
@@ -116,49 +119,154 @@ const DEFAULT_LATTE = [
   'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=1200&q=80'
 ];
 
+/* ================= INVENTORY SEED (QAR costs) ================= */
 const ITEM_SEED = [
-  {id:'beans',  name:'Espresso Beans',  unit:'g',  stock:2000, min:500,  cost:0.02},
-  {id:'milk',   name:'Milk',            unit:'ml', stock:10000,min:2000, cost:0.001},
-  {id:'water',  name:'Filtered Water',  unit:'ml', stock:50000,min:10000,cost:0},
-  {id:'sugar',  name:'Sugar',           unit:'g',  stock:1000, min:200,  cost:0.002},
-  {id:'choc',   name:'Chocolate Syrup', unit:'ml', stock:1500, min:300,  cost:0.01},
-  {id:'vanilla',name:'Vanilla Syrup',   unit:'ml', stock:1000, min:200,  cost:0.012},
-  {id:'caramel',name:'Caramel Syrup',   unit:'ml', stock:1000, min:200,  cost:0.012},
-  {id:'cream',  name:'Whipped Cream',   unit:'ml', stock:800,  min:200,  cost:0.008},
-  {id:'cups',   name:'Paper Cups',      unit:'pcs',stock:300,  min:100,  cost:0.15},
-  {id:'lids',   name:'Cup Lids',        unit:'pcs',stock:300,  min:100,  cost:0.05},
-  {id:'ice',    name:'Ice',             unit:'g',  stock:5000, min:1000, cost:0.0005},
-  {id:'matcha', name:'Matcha Powder',   unit:'g',  stock:300,  min:100,  cost:0.08}
+  // Coffee & Matcha
+  {id:'beans',        name:'Espresso Beans',          unit:'g',   stock:5000,  min:1000, cost:0.08},
+  {id:'milk',         name:'Fresh Milk',              unit:'ml',  stock:30000, min:6000, cost:0.006},
+  {id:'condensed',    name:'Condensed Milk (Spanish)',unit:'ml',  stock:6000,  min:1500, cost:0.015},
+  {id:'water',        name:'Filtered Water',          unit:'ml',  stock:99999, min:10000,cost:0},
+  {id:'ice',          name:'Ice',                     unit:'g',   stock:20000, min:4000, cost:0.001},
+  {id:'sugar',        name:'Sugar',                   unit:'g',   stock:3000,  min:500,  cost:0.004},
+  {id:'vanilla',      name:'Vanilla Syrup',           unit:'ml',  stock:2000,  min:400,  cost:0.025},
+  {id:'choc_syrup',   name:'Chocolate Powder/Syrup',  unit:'g',   stock:2000,  min:400,  cost:0.03},
+  {id:'matcha',       name:'Matcha Powder',           unit:'g',   stock:800,   min:200,  cost:0.45},
+  {id:'pink_puree',   name:'Strawberry Pink Puree',   unit:'ml',  stock:1500,  min:300,  cost:0.03},
+
+  // Smoothies & Shakes
+  {id:'banana',       name:'Frozen Banana',           unit:'g',   stock:5000,  min:1000, cost:0.008},
+  {id:'berries',      name:'Frozen Mixed Berries',    unit:'g',   stock:3000,  min:600,  cost:0.025},
+  {id:'cocoberry',    name:'Cocoberry Puree',         unit:'g',   stock:2500,  min:500,  cost:0.025},
+  {id:'protein',      name:'Protein Powder',          unit:'g',   stock:1500,  min:300,  cost:0.12},
+  {id:'peanut',       name:'Peanut Butter',           unit:'g',   stock:1500,  min:300,  cost:0.03},
+  {id:'collagen',     name:'Berry Collagen Mix',      unit:'g',   stock:1000,  min:200,  cost:0.08},
+
+  // Frozen Yogurt & In-house Laban
+  {id:'yogurt_base',  name:'Frozen Yogurt Mix',       unit:'g',   stock:15000, min:3000, cost:0.015},
+  {id:'mango',        name:'Mango Puree',             unit:'g',   stock:2500,  min:500,  cost:0.02},
+  {id:'laban',        name:'Laban / Yogurt Base',     unit:'ml',  stock:10000, min:2000, cost:0.008},
+  {id:'mint',         name:'Fresh Mint',              unit:'g',   stock:500,   min:100,  cost:0.02},
+
+  // Central Kitchen Ready Bottles (Barista does NOT make these)
+  {id:'ck_carrot',    name:'[CK] Fresh Carrot Juice Bottle',   unit:'pcs', stock:40, min:10, cost:9.0},
+  {id:'ck_lemon',     name:'[CK] Lemon Juice & Mint Bottle',   unit:'pcs', stock:40, min:10, cost:7.0},
+  {id:'ck_orange',    name:'[CK] Fresh Orange Juice Bottle',   unit:'pcs', stock:40, min:10, cost:8.5},
+  {id:'ck_earthy',    name:'[CK] Earthy Shot Bottle',          unit:'pcs', stock:30, min:8,  cost:6.0},
+  {id:'ck_pomegranate',name:'[CK] Pomegranate Juice Bottle',   unit:'pcs', stock:30, min:8,  cost:12.0},
+
+  // Packaging
+  {id:'hot_cup',      name:'Hot Paper Cup',           unit:'pcs', stock:500, min:100, cost:0.40},
+  {id:'hot_lid',      name:'Hot Cup Lid',             unit:'pcs', stock:500, min:100, cost:0.15},
+  {id:'cold_cup',     name:'Cold PET Cup',            unit:'pcs', stock:600, min:120, cost:0.45},
+  {id:'cold_lid',     name:'Cold Cup Lid',            unit:'pcs', stock:600, min:120, cost:0.15},
+  {id:'bottle',       name:'Empty Laban Bottle',      unit:'pcs', stock:300, min:80,  cost:0.50},
+  {id:'bottle_cap',   name:'Bottle Cap & Label',      unit:'pcs', stock:300, min:80,  cost:0.20},
+  {id:'fy_cup',       name:'Frozen Yogurt Cup',       unit:'pcs', stock:400, min:100, cost:0.40},
+  {id:'fy_box6',      name:'6-Piece FY Box Packaging',unit:'pcs', stock:50,  min:10,  cost:4.00},
+  {id:'fy_box12',     name:'12-Piece FY Box Packaging',unit:'pcs',stock:30,  min:8,   cost:7.00}
 ];
 
+/* ================= RECIPES SEED (Menu exact items) ================= */
+/*
+  source: 'in-house' -> made by Barista (deducts raw ingredients)
+  source: 'central'  -> comes from Central Kitchen (deducts ready bottle stock)
+*/
 const RECIPE_SEED = [
-  {name:'Espresso',          price:120, ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:30},{itemId:'cups',qty:1}]},
-  {name:'Americano',         price:150, ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:180},{itemId:'cups',qty:1}]},
-  {name:'Latte',             price:180, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:180},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]},
-  {name:'Cappuccino',        price:180, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:150},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]},
-  {name:'Mocha',             price:200, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:160},{itemId:'choc',qty:30},{itemId:'cream',qty:20},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]},
-  {name:'Vanilla Latte',     price:200, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:180},{itemId:'vanilla',qty:20},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]},
-  {name:'Caramel Macchiato', price:210, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:170},{itemId:'caramel',qty:25},{itemId:'cream',qty:15},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]},
-  {name:'Iced Coffee',       price:160, ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:150},{itemId:'ice',qty:150},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]},
-  {name:'Hot Chocolate',     price:170, ingredients:[{itemId:'milk',qty:200},{itemId:'choc',qty:40},{itemId:'cream',qty:20},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]},
-  {name:'Matcha Latte',      price:220, ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:200},{itemId:'cups',qty:1},{itemId:'lids',qty:1}]}
+  // ---------- COFFEE (In-house) ----------
+  {name:'Hot Spanish Latte', category:'Coffee', source:'in-house', price:22,
+    ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:110},{itemId:'condensed',qty:60},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {name:'Cappuccino', category:'Coffee', source:'in-house', price:16,
+    ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:150},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {name:'Americano', category:'Coffee', source:'in-house', price:15,
+    ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:180},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {name:'Café Latte', category:'Coffee', source:'in-house', price:19,
+    ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:180},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {name:'Flat White', category:'Coffee', source:'in-house', price:17,
+    ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:140},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {name:'Cortado', category:'Coffee', source:'in-house', price:16,
+    ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:60},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {name:'Iced Café Latte', category:'Coffee', source:'in-house', price:19,
+    ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:150},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {name:'Iced Flat White', category:'Coffee', source:'in-house', price:17,
+    ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:130},{itemId:'ice',qty:130},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {name:'Iced Spanish Latte', category:'Coffee', source:'in-house', price:22,
+    ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:100},{itemId:'condensed',qty:60},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {name:'Iced Americano', category:'Coffee', source:'in-house', price:15,
+    ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:150},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {name:'Iced Cappuccino', category:'Coffee', source:'in-house', price:16,
+    ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:130},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {name:'Pink Matcha', category:'Coffee', source:'in-house', price:29,
+    ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:150},{itemId:'pink_puree',qty:40},{itemId:'ice',qty:120},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {name:'Hot Matcha', category:'Coffee', source:'in-house', price:27,
+    ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:200},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {name:'Iced Matcha', category:'Coffee', source:'in-house', price:27,
+    ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:160},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+
+  // ---------- SMOOTHIES (In-house) ----------
+  {name:'Blue Banana Smoothie', category:'Smoothies', source:'in-house', price:26,
+    ingredients:[{itemId:'banana',qty:150},{itemId:'berries',qty:40},{itemId:'milk',qty:100},{itemId:'ice',qty:80},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {name:'Cocoberry Smoothie', category:'Smoothies', source:'in-house', price:26,
+    ingredients:[{itemId:'cocoberry',qty:120},{itemId:'banana',qty:100},{itemId:'milk',qty:100},{itemId:'ice',qty:80},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+
+  // ---------- PROTEIN SHAKES (In-house) ----------
+  {name:'Chocolate Boost', category:'Protein Shakes', source:'in-house', price:32,
+    ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'peanut',qty:25},{itemId:'choc_syrup',qty:15},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {name:'Pink Power Blend', category:'Protein Shakes', source:'in-house', price:32,
+    ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'pink_puree',qty:40},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {name:'Golden Fuel', category:'Protein Shakes', source:'in-house', price:32,
+    ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'peanut',qty:30},{itemId:'mango',qty:30},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {name:'Berry Collagen', category:'Protein Shakes', source:'in-house', price:32,
+    ingredients:[{itemId:'protein',qty:20},{itemId:'collagen',qty:15},{itemId:'banana',qty:100},{itemId:'berries',qty:50},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+
+  // ---------- FROZEN YOGURT (In-house) ----------
+  {name:'Frozen Yogurt Box - 12 Pieces', category:'Frozen Yogurt', source:'in-house', price:250,
+    ingredients:[{itemId:'yogurt_base',qty:1080},{itemId:'fy_cup',qty:12},{itemId:'fy_box12',qty:1}]},
+  {name:'Frozen Yogurt Box - 6 Pieces', category:'Frozen Yogurt', source:'in-house', price:130,
+    ingredients:[{itemId:'yogurt_base',qty:540},{itemId:'fy_cup',qty:6},{itemId:'fy_box6',qty:1}]},
+  {name:'Mango Frozen Yogurt', category:'Frozen Yogurt', source:'in-house', price:24,
+    ingredients:[{itemId:'yogurt_base',qty:180},{itemId:'mango',qty:50},{itemId:'fy_cup',qty:1}]},
+  {name:'Frozen Yogurt - Plain', category:'Frozen Yogurt', source:'in-house', price:22,
+    ingredients:[{itemId:'yogurt_base',qty:200},{itemId:'fy_cup',qty:1}]},
+
+  // ---------- IN-HOUSE LABAN (Bottle drinks made in-house by barista) ----------
+  {name:'Fresh Laban (In-House)', category:'In-House Laban', source:'in-house', price:12,
+    ingredients:[{itemId:'laban',qty:250},{itemId:'bottle',qty:1},{itemId:'bottle_cap',qty:1}]},
+  {name:'Fresh Laban & Mint (In-House)', category:'In-House Laban', source:'in-house', price:14,
+    ingredients:[{itemId:'laban',qty:250},{itemId:'mint',qty:5},{itemId:'bottle',qty:1},{itemId:'bottle_cap',qty:1}]},
+
+  // ---------- CENTRAL KITCHEN BOTTLED DRINKS (Only delivered, NOT made by barista) ----------
+  {name:'Fresh Carrot Juice (Central Kitchen)', category:'Central Kitchen', source:'central', price:20,
+    ingredients:[{itemId:'ck_carrot',qty:1}]},
+  {name:'Fresh Lemon Juice & Mint (Central Kitchen)', category:'Central Kitchen', source:'central', price:15,
+    ingredients:[{itemId:'ck_lemon',qty:1}]},
+  {name:'Fresh Orange Juice (Central Kitchen)', category:'Central Kitchen', source:'central', price:18,
+    ingredients:[{itemId:'ck_orange',qty:1}]},
+  {name:'Earthy Shot (Central Kitchen)', category:'Central Kitchen', source:'central', price:12,
+    ingredients:[{itemId:'ck_earthy',qty:1}]},
+  {name:'Fresh Pomegranate Juice (Central Kitchen)', category:'Central Kitchen', source:'central', price:26,
+    ingredients:[{itemId:'ck_pomegranate',qty:1}]}
 ];
 
 const CHECK_SEED = [
-  'Clean espresso machine and portafilter',
-  'Check grinder and calibrate dose',
-  'Check milk steamer and fridge temperature',
-  'Restock cups, lids, and syrups',
-  'Wipe and clean counter and display',
-  'Count cash register (closing)',
-  'Empty bean hopper and mop floor'
+  'Check Central Kitchen bottled drinks delivery & stock',
+  'Prepare fresh Laban & Laban Mint batch (In-house)',
+  'Calibrate espresso grinder and check dose',
+  'Clean espresso machine and steam wand',
+  'Check milk fridge temperature and milk stock',
+  'Restock cups, lids, bottles and FY boxes',
+  'Clean frozen yogurt machine & display counter',
+  'Count cash register (closing)'
 ];
 
 const WASTE_REASONS = ['Spilled','Burnt shot','Expired','Wrong order','Equipment issue','Customer return','Other'];
 
+const CATEGORIES = ['All','Coffee','Smoothies','Protein Shakes','Frozen Yogurt','In-House Laban','Central Kitchen'];
+
+/* ================= State ================= */
 const state = {
   tab: 'dashboard',
   user: null,
+  recipeFilter: 'All',
   baristas: LS.get('bm_baristas', null),
   latteImages: LS.get('bm_latte', null),
   items: LS.get('bm_items', null),
@@ -170,13 +278,27 @@ const state = {
 };
 
 function seed() {
-  if (!state.baristas)   state.baristas   = DEFAULT_BARISTAS.map(b => ({...b}));
-  if (!state.latteImages)state.latteImages= [...DEFAULT_LATTE];
-  if (!state.items)      state.items      = ITEM_SEED.map(x => ({...x}));
-  if (!state.recipes)    state.recipes    = RECIPE_SEED.map(r => ({...r, id: uid()}));
-  if (!state.checklist)  state.checklist  = CHECK_SEED.map(t => ({id: uid(), text:t, done:false}));
+  const savedVersion = LS.get('bm_menu_version', '');
+  if (!state.baristas)    state.baristas    = DEFAULT_BARISTAS.map(b => ({...b}));
+  if (!state.latteImages) state.latteImages = [...DEFAULT_LATTE];
+
+  if (savedVersion !== MENU_VERSION) {
+    // Upgrade to new Wrap & Go QAR menu, keep baristas & latte photos
+    state.items = ITEM_SEED.map(x => ({...x}));
+    state.recipes = RECIPE_SEED.map(r => ({...r, id: uid()}));
+    state.logs = [];
+    state.waste = [];
+    state.checklist = CHECK_SEED.map(t => ({id: uid(), text:t, done:false}));
+    state.checklistDate = new Date().toDateString();
+    LS.set('bm_menu_version', MENU_VERSION);
+  } else {
+    if (!state.items)     state.items     = ITEM_SEED.map(x => ({...x}));
+    if (!state.recipes)   state.recipes   = RECIPE_SEED.map(r => ({...r, id: uid()}));
+    if (!state.checklist) state.checklist = CHECK_SEED.map(t => ({id: uid(), text:t, done:false}));
+  }
   save();
 }
+
 function save() {
   const results = [
     LS.set('bm_baristas', state.baristas),
@@ -190,6 +312,7 @@ function save() {
   ];
   if (!results.every(x => x)) alert('⚠️ Storage is full! Please delete some photos.');
 }
+
 function resetChecklistIfNewDay() {
   const today = new Date().toDateString();
   if (state.checklistDate !== today) {
@@ -199,12 +322,12 @@ function resetChecklistIfNewDay() {
   }
 }
 
+/* ================= Helpers ================= */
 const itemById = id => state.items.find(i => i.id === id);
 const recipeById = id => state.recipes.find(r => r.id === id);
 const fmtDate = d => { const dt = new Date(d); return dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* Cost helpers */
 function recipeCost(r) {
   return r.ingredients.reduce((s, ing) => {
     const it = itemById(ing.itemId);
@@ -230,7 +353,7 @@ function getCostSummary() {
   return { revenue, cogs, waste, profit: revenue - cogs - waste, stockValue };
 }
 
-/* Auth */
+/* ================= Auth ================= */
 function togglePass(id) {
   const el = document.getElementById(id);
   el.type = el.type === 'password' ? 'text' : 'password';
@@ -271,7 +394,7 @@ function checkSession() {
   return false;
 }
 
-/* Nav */
+/* ================= Nav ================= */
 const TABS = [
   {id:'dashboard', label:'Home',      icon:'🏠'},
   {id:'stock',     label:'Stock',     icon:'📦'},
@@ -290,8 +413,9 @@ function renderNav() {
     </button>`).join('');
 }
 function setTab(t) { state.tab = t; render(); }
+function setRecipeFilter(c) { state.recipeFilter = c; render(); }
 
-/* Suggestions */
+/* ================= Suggestions ================= */
 function getSuggestions() {
   const weekAgo = Date.now() - 7*24*3600*1000;
   const usage = {};
@@ -300,12 +424,17 @@ function getSuggestions() {
     if (!r) return;
     r.ingredients.forEach(ing => { usage[ing.itemId] = (usage[ing.itemId] || 0) + ing.qty * l.qty; });
   });
+  // include waste consumption in usage
+  state.waste.filter(w => new Date(w.date).getTime() >= weekAgo).forEach(w => {
+    usage[w.itemId] = (usage[w.itemId] || 0) + (w.qty || 0);
+  });
   return state.items.map(item => {
     const avgDaily = (usage[item.id] || 0) / 7;
     const suggested = Math.max(0, Math.ceil(avgDaily * 3 + item.min - item.stock));
     return { ...item, avgDaily, suggested };
   }).filter(x => x.suggested > 0).sort((a,b) => b.suggested - a.suggested);
 }
+
 function logConsumption(recipeId, qty) {
   const r = recipeById(recipeId);
   if (!r) return;
@@ -314,9 +443,14 @@ function logConsumption(recipeId, qty) {
     const item = itemById(ing.itemId);
     if (item) item.stock = Math.max(0, item.stock - ing.qty * qty);
   });
-  state.logs.push({ id: uid(), date: new Date().toISOString(), recipeId, qty, by: state.user.name, price: r.price, cost: costPer });
+  state.logs.push({
+    id: uid(), date: new Date().toISOString(), recipeId, qty,
+    by: state.user.name, price: r.price, cost: costPer,
+    source: r.source || 'in-house'
+  });
   save();
 }
+
 function logWaste(itemId, qty, reason) {
   const item = itemById(itemId);
   if (!item) return;
@@ -329,7 +463,7 @@ function logWaste(itemId, qty, reason) {
   save();
 }
 
-/* Slideshow */
+/* ================= Slideshow ================= */
 let slideTimer = null;
 function startSlideshow() {
   if (slideTimer) clearInterval(slideTimer);
@@ -344,9 +478,11 @@ function startSlideshow() {
 }
 function stopSlideshow() { if (slideTimer) { clearInterval(slideTimer); slideTimer = null; } }
 
-/* Dashboard */
+/* ================= Dashboard ================= */
 function dashboardHTML() {
   const lowStock = state.items.filter(i => i.stock <= i.min);
+  const ckLow = lowStock.filter(i => i.id.startsWith('ck_'));
+  const ingLow = lowStock.filter(i => !i.id.startsWith('ck_'));
   const today = new Date().toDateString();
   const todayDrinks = state.logs.filter(l => new Date(l.date).toDateString() === today).reduce((s,l) => s + l.qty, 0);
   const suggestions = getSuggestions();
@@ -379,62 +515,62 @@ function dashboardHTML() {
     </div>
 
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-      ${stat('Total Items', state.items.length, 'in stock')}
-      ${stat('Low Stock', lowStock.length, 'needs restock', lowStock.length ? 'text-red-600' : 'text-green-600')}
+      ${stat('Menu Recipes', state.recipes.length, 'Wrap & Go menu')}
+      ${stat('Low Stock', lowStock.length, `${ingLow.length} in-house · ${ckLow.length} CK`, lowStock.length ? 'text-red-600' : 'text-green-600')}
       ${stat("Today's Drinks", todayDrinks, 'sold')}
-      ${stat('Recipes', state.recipes.length, 'on menu')}
+      ${stat('Stock Value', 'QAR ' + costs.stockValue.toFixed(0), 'current inventory')}
     </div>
 
     <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="font-bold text-coffee-800">💰 Financial Summary</h3>
+        <h3 class="font-bold text-coffee-800">💰 Financial Summary (QAR)</h3>
         <button onclick="setTab('cost')" class="text-xs text-coffee-500 hover:text-coffee-700">Details →</button>
       </div>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div class="bg-green-50 rounded-xl p-3">
           <p class="text-xs text-green-700 font-medium">Revenue</p>
-          <p class="text-lg font-bold text-green-700">৳${costs.revenue.toFixed(0)}</p>
+          <p class="text-lg font-bold text-green-700">QAR ${costs.revenue.toFixed(0)}</p>
         </div>
         <div class="bg-blue-50 rounded-xl p-3">
           <p class="text-xs text-blue-700 font-medium">COGS</p>
-          <p class="text-lg font-bold text-blue-700">৳${costs.cogs.toFixed(0)}</p>
+          <p class="text-lg font-bold text-blue-700">QAR ${costs.cogs.toFixed(0)}</p>
         </div>
         <div class="bg-red-50 rounded-xl p-3">
           <p class="text-xs text-red-700 font-medium">Waste</p>
-          <p class="text-lg font-bold text-red-700">৳${costs.waste.toFixed(0)}</p>
+          <p class="text-lg font-bold text-red-700">QAR ${costs.waste.toFixed(0)}</p>
         </div>
         <div class="bg-coffee-100 rounded-xl p-3">
           <p class="text-xs text-coffee-700 font-medium">Net Profit</p>
-          <p class="text-lg font-bold text-coffee-800">৳${costs.profit.toFixed(0)}</p>
+          <p class="text-lg font-bold text-coffee-800">QAR ${costs.profit.toFixed(0)}</p>
         </div>
       </div>
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <button onclick="setTab('recipes')" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left">
+        <div class="text-2xl mb-1">📖</div>
+        <p class="font-bold text-coffee-800 text-sm">Menu Recipes</p>
+        <p class="text-[11px] text-coffee-400">${state.recipes.length} items</p>
+      </button>
+      <button onclick="openLogForm()" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left">
+        <div class="text-2xl mb-1">➕</div>
+        <p class="font-bold text-coffee-800 text-sm">Log Sale</p>
+        <p class="text-[11px] text-coffee-400">Deducts stock</p>
+      </button>
       <button onclick="setTab('order')" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left">
         <div class="text-2xl mb-1">🛒</div>
         <p class="font-bold text-coffee-800 text-sm">Orders</p>
         <p class="text-[11px] text-coffee-400">${suggestions.length} needed</p>
       </button>
-      <button onclick="openLogForm()" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left">
-        <div class="text-2xl mb-1">➕</div>
-        <p class="font-bold text-coffee-800 text-sm">Log Sale</p>
-        <p class="text-[11px] text-coffee-400">Record sale</p>
-      </button>
       <button onclick="openWasteForm()" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left">
         <div class="text-2xl mb-1">🗑️</div>
         <p class="font-bold text-coffee-800 text-sm">Log Waste</p>
-        <p class="text-[11px] text-coffee-400">Record waste</p>
+        <p class="text-[11px] text-coffee-400">Track loss</p>
       </button>
       <button onclick="setTab('checklist')" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left">
         <div class="text-2xl mb-1">✅</div>
         <p class="font-bold text-coffee-800 text-sm">Checklist</p>
         <p class="text-[11px] text-coffee-400">${state.checklist.filter(t => t.done).length}/${state.checklist.length} done</p>
-      </button>
-      <button onclick="setTab('stock')" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left">
-        <div class="text-2xl mb-1">📦</div>
-        <p class="font-bold text-coffee-800 text-sm">Stock</p>
-        <p class="text-[11px] text-coffee-400">${lowStock.length ? lowStock.length + ' low' : 'All good'}</p>
       </button>
     </div>
 
@@ -455,16 +591,21 @@ function dashboardHTML() {
 
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="font-bold text-coffee-800">🛒 Order Suggestions</h3>
-          <button onclick="setTab('order')" class="text-xs text-coffee-500 hover:text-coffee-700">Details →</button>
+          <h3 class="font-bold text-coffee-800">🚚 Central Kitchen vs In-House</h3>
+          <button onclick="setTab('order')" class="text-xs text-coffee-500 hover:text-coffee-700">Order →</button>
         </div>
-        ${suggestions.length === 0
-          ? `<p class="text-sm text-coffee-400 py-6 text-center">No orders needed right now ✅</p>`
-          : `<ul class="space-y-2">${suggestions.slice(0,5).map(i => `
-              <li class="flex items-center justify-between bg-coffee-50 rounded-xl px-3 py-2">
-                <span class="text-sm font-medium text-coffee-800">${esc(i.name)}</span>
-                <span class="text-xs font-bold text-coffee-600">+${i.suggested} ${i.unit}</span>
-              </li>`).join('')}</ul>`}
+        <div class="space-y-2 text-xs">
+          <div class="bg-blue-50 rounded-xl p-3">
+            <p class="font-bold text-blue-800">🚚 Central Kitchen Bottles (Delivered)</p>
+            <p class="text-blue-600 mt-1">Carrot, Lemon & Mint, Orange, Earthy Shot, Pomegranate</p>
+            ${ckLow.length ? `<p class="text-red-600 font-bold mt-1">⚠️ ${ckLow.length} bottle types low</p>` : `<p class="text-green-700 mt-1">✓ Stock OK</p>`}
+          </div>
+          <div class="bg-coffee-50 rounded-xl p-3">
+            <p class="font-bold text-coffee-800">👨‍🍳 Barista In-House</p>
+            <p class="text-coffee-600 mt-1">All Coffee, Matcha, Smoothies, Protein Shakes, Frozen Yogurt, Fresh Laban & Laban Mint</p>
+            ${ingLow.length ? `<p class="text-red-600 font-bold mt-1">⚠️ ${ingLow.length} ingredients low</p>` : `<p class="text-green-700 mt-1">✓ Stock OK</p>`}
+          </div>
+        </div>
       </div>
     </div>
 
@@ -483,7 +624,7 @@ function dashboardHTML() {
   </div>`;
 }
 
-/* Latte Manager */
+/* ================= Latte Manager ================= */
 function openLatteManager() {
   openModal(`
     <div class="flex items-center justify-between mb-4">
@@ -508,7 +649,7 @@ function openLatteManager() {
     </label>
     <div class="flex gap-2">
       <button onclick="uploadLatte()" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">⬆ Upload</button>
-      <button onclick="resetLatte()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">🔄 Reset to Defaults</button>
+      <button onclick="resetLatte()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">🔄 Reset</button>
     </div>
   `);
 }
@@ -561,18 +702,74 @@ function resetLatte() {
   save(); render(); openLatteManager();
 }
 
-/* Stock */
+/* ================= Stock ================= */
 function stockHTML() {
+  const ckItems = state.items.filter(i => i.id.startsWith('ck_'));
+  const otherItems = state.items.filter(i => !i.id.startsWith('ck_'));
+
+  const renderRows = (list) => list.map(i => {
+    const low = i.stock <= i.min;
+    const pct = Math.min(100, Math.round((i.stock / Math.max(i.min*2, 1)) * 100));
+    return `<tr class="border-t border-coffee-50 hover:bg-coffee-50/50">
+      <td class="px-4 py-3">
+        <p class="font-medium text-coffee-800">${esc(i.name)}</p>
+        <p class="text-[11px] text-coffee-400">min: ${i.min} ${i.unit}</p>
+      </td>
+      <td class="px-4 py-3">
+        <p class="font-semibold ${low ? 'text-red-600' : 'text-coffee-800'}">${i.stock} ${i.unit}</p>
+        <div class="w-24 h-1.5 bg-coffee-100 rounded-full mt-1 overflow-hidden">
+          <div class="h-full ${low ? 'bg-red-400' : 'bg-coffee-500'}" style="width:${pct}%"></div>
+        </div>
+      </td>
+      <td class="px-4 py-3 text-coffee-500">QAR ${(i.cost||0).toFixed(3)}</td>
+      <td class="px-4 py-3 text-coffee-700 font-semibold">QAR ${((i.stock||0)*(i.cost||0)).toFixed(2)}</td>
+      <td class="px-4 py-3">
+        ${low
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-full">● Low</span>`
+          : `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">● OK</span>`}
+      </td>
+      <td class="px-4 py-3 text-right whitespace-nowrap">
+        <button onclick="openItemForm('${i.id}')" class="text-coffee-500 hover:text-coffee-800 text-xs font-semibold px-2 py-1">Edit</button>
+        <button onclick="deleteItem('${i.id}')" class="text-red-400 hover:text-red-600 text-xs font-semibold px-2 py-1">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+
   return `
   <div class="space-y-4 fade-in">
     <div class="flex items-center justify-between">
       <div>
-        <h2 class="text-xl font-bold text-coffee-800">📦 Stock Management</h2>
-        <p class="text-xs text-coffee-500">Add, edit items and update stock</p>
+        <h2 class="text-xl font-bold text-coffee-800">📦 Stock Management (QAR)</h2>
+        <p class="text-xs text-coffee-500">Barista ingredients, packaging & Central Kitchen bottles</p>
       </div>
       <button onclick="openItemForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition">➕ New Item</button>
     </div>
+
+    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs text-blue-900">
+      🚚 <strong>Central Kitchen Bottles:</strong> Carrot, Lemon & Mint, Orange, Earthy Shot, Pomegranate — only delivered by Central Kitchen. Barista does <strong>not</strong> prepare these; Barista only stocks/sells them.
+    </div>
+
     <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
+      <div class="px-4 py-3 bg-blue-100/60 font-bold text-sm text-blue-900">🚚 Central Kitchen Ready Bottles (${ckItems.length})</div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-blue-50 text-coffee-700 text-xs uppercase tracking-wide">
+            <tr>
+              <th class="text-left px-4 py-3">Item</th>
+              <th class="text-left px-4 py-3">Stock</th>
+              <th class="text-left px-4 py-3">Unit Cost</th>
+              <th class="text-left px-4 py-3">Value</th>
+              <th class="text-left px-4 py-3">Status</th>
+              <th class="text-right px-4 py-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody>${renderRows(ckItems)}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
+      <div class="px-4 py-3 bg-coffee-100 font-bold text-sm text-coffee-800">👨‍🍳 Barista Ingredients, In-House Laban & Packaging (${otherItems.length})</div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase tracking-wide">
@@ -585,83 +782,73 @@ function stockHTML() {
               <th class="text-right px-4 py-3">Actions</th>
             </tr>
           </thead>
-          <tbody>
-            ${state.items.length === 0
-              ? `<tr><td colspan="6" class="text-center py-8 text-coffee-400">No items</td></tr>`
-              : state.items.map(i => {
-                  const low = i.stock <= i.min;
-                  const pct = Math.min(100, Math.round((i.stock / Math.max(i.min*2, 1)) * 100));
-                  return `<tr class="border-t border-coffee-50 hover:bg-coffee-50/50">
-                    <td class="px-4 py-3">
-                      <p class="font-medium text-coffee-800">${esc(i.name)}</p>
-                      <p class="text-[11px] text-coffee-400">min: ${i.min} ${i.unit}</p>
-                    </td>
-                    <td class="px-4 py-3">
-                      <p class="font-semibold ${low ? 'text-red-600' : 'text-coffee-800'}">${i.stock} ${i.unit}</p>
-                      <div class="w-24 h-1.5 bg-coffee-100 rounded-full mt-1 overflow-hidden">
-                        <div class="h-full ${low ? 'bg-red-400' : 'bg-coffee-500'}" style="width:${pct}%"></div>
-                      </div>
-                    </td>
-                    <td class="px-4 py-3 text-coffee-500">৳${(i.cost||0).toFixed(3)}</td>
-                    <td class="px-4 py-3 text-coffee-700 font-semibold">৳${((i.stock||0)*(i.cost||0)).toFixed(2)}</td>
-                    <td class="px-4 py-3">
-                      ${low
-                        ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-full">● Low</span>`
-                        : `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">● OK</span>`}
-                    </td>
-                    <td class="px-4 py-3 text-right whitespace-nowrap">
-                      <button onclick="openItemForm('${i.id}')" class="text-coffee-500 hover:text-coffee-800 text-xs font-semibold px-2 py-1">Edit</button>
-                      <button onclick="deleteItem('${i.id}')" class="text-red-400 hover:text-red-600 text-xs font-semibold px-2 py-1">Delete</button>
-                    </td>
-                  </tr>`;
-                }).join('')}
-          </tbody>
+          <tbody>${renderRows(otherItems)}</tbody>
         </table>
       </div>
     </div>
   </div>`;
 }
 
-/* Recipes */
+/* ================= Recipes ================= */
 function recipesHTML() {
+  const filtered = state.recipeFilter === 'All'
+    ? state.recipes
+    : state.recipes.filter(r => r.category === state.recipeFilter);
+
   return `
   <div class="space-y-4 fade-in">
     <div class="flex items-center justify-between">
       <div>
-        <h2 class="text-xl font-bold text-coffee-800">📖 Recipes</h2>
-        <p class="text-xs text-coffee-500">Ingredients, price, and profit per drink</p>
+        <h2 class="text-xl font-bold text-coffee-800">📖 Wrap & Go Menu Recipes</h2>
+        <p class="text-xs text-coffee-500">All ${state.recipes.length} menu items (prices in QAR) — placeholder recipes ready to update</p>
       </div>
       <button onclick="openRecipeForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition">➕ New Recipe</button>
     </div>
+
+    <div class="bg-yellow-50 border border-yellow-200 rounded-2xl p-3 text-xs text-yellow-900">
+      💡 <strong>Note:</strong> Exact gram/ml recipes will be updated when you send them. Right now realistic default quantities are set so stock, waste & cost calculations work immediately.
+    </div>
+
+    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+      ${CATEGORIES.map(c => `
+        <button onclick="setRecipeFilter('${c}')" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${state.recipeFilter===c ? 'bg-coffee-600 text-white shadow' : 'bg-white border border-coffee-200 text-coffee-700 hover:bg-coffee-100'}">
+          ${c}
+        </button>`).join('')}
+    </div>
+
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-      ${state.recipes.length === 0
-        ? `<p class="text-coffee-400 col-span-full text-center py-8">No recipes</p>`
-        : state.recipes.map(r => {
+      ${filtered.length === 0
+        ? `<p class="text-coffee-400 col-span-full text-center py-8">No recipes in this category</p>`
+        : filtered.map(r => {
             const cost = recipeCost(r);
             const profit = r.price - cost;
             const margin = r.price > 0 ? (profit / r.price * 100) : 0;
             const mgColor = margin >= 60 ? 'text-green-600' : margin >= 40 ? 'text-yellow-600' : 'text-red-600';
+            const isCentral = r.source === 'central';
             return `
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md transition">
-            <div class="flex items-start justify-between">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border ${isCentral ? 'border-blue-200' : 'border-coffee-100'} hover:shadow-md transition">
+            <div class="flex items-start justify-between gap-2">
               <div>
-                <h3 class="font-bold text-coffee-800">${esc(r.name)}</h3>
-                <p class="text-xs text-coffee-500 mt-0.5">Price: ৳${r.price}</p>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isCentral ? 'bg-blue-100 text-blue-800' : 'bg-coffee-100 text-coffee-800'}">
+                  ${isCentral ? '🚚 Central Kitchen' : '👨‍🍳 In-House (Barista)'}
+                </span>
+                <h3 class="font-bold text-coffee-800 mt-1.5">${esc(r.name)}</h3>
+                <p class="text-xs text-coffee-500 mt-0.5">Category: ${esc(r.category||'Other')} · Price: <strong>${r.price} QAR</strong></p>
               </div>
-              <span class="text-2xl">☕</span>
+              <span class="text-2xl">${isCentral ? '🧃' : '☕'}</span>
             </div>
-            <div class="mt-3 space-y-1">
+            <div class="mt-3 space-y-1 bg-coffee-50/70 rounded-xl p-2.5">
               ${r.ingredients.map(ing => {
                 const it = itemById(ing.itemId);
                 return `<div class="flex justify-between text-xs">
                   <span class="text-coffee-600">${it ? esc(it.name) : '?'}</span>
-                  <span class="text-coffee-400 font-medium">${ing.qty} ${it ? it.unit : ''}</span>
+                  <span class="text-coffee-500 font-medium">${ing.qty} ${it ? it.unit : ''}</span>
                 </div>`;
               }).join('')}
             </div>
-            <div class="mt-3 pt-3 border-t border-coffee-100 flex items-center justify-between text-xs">
-              <span class="text-coffee-500">Cost: <strong>৳${cost.toFixed(2)}</strong></span>
-              <span class="font-semibold ${mgColor}">Profit ৳${profit.toFixed(2)} (${margin.toFixed(0)}%)</span>
+            <div class="mt-3 pt-2 border-t border-coffee-100 flex items-center justify-between text-xs">
+              <span class="text-coffee-500">Cost: <strong>QAR ${cost.toFixed(2)}</strong></span>
+              <span class="font-semibold ${mgColor}">Profit ${profit.toFixed(2)} (${margin.toFixed(0)}%)</span>
             </div>
             <div class="flex gap-2 mt-3">
               <button onclick="openLogForm('${r.id}')" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-800 text-xs font-semibold py-2 rounded-lg transition">Log Sale</button>
@@ -674,14 +861,52 @@ function recipesHTML() {
   </div>`;
 }
 
-/* Order */
+/* ================= Order ================= */
 function orderHTML() {
   const suggestions = getSuggestions();
+  const ckSug = suggestions.filter(i => i.id.startsWith('ck_'));
+  const ingSug = suggestions.filter(i => !i.id.startsWith('ck_'));
+
+  const tableFor = (list, title) => `
+    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
+      <div class="px-4 py-3 font-bold text-sm bg-coffee-100 text-coffee-800">${title} (${list.length})</div>
+      ${list.length === 0 ? `<p class="text-sm text-coffee-400 p-6 text-center">Nothing needed right now ✅</p>` : `
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-coffee-50 text-coffee-700 text-xs uppercase tracking-wide">
+            <tr>
+              <th class="text-left px-4 py-3">Item</th>
+              <th class="text-left px-4 py-3">Stock</th>
+              <th class="text-left px-4 py-3">Daily Avg</th>
+              <th class="text-left px-4 py-3">Suggested</th>
+              <th class="text-left px-4 py-3">Est. Cost</th>
+              <th class="text-right px-4 py-3">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map(i => `
+              <tr class="border-t border-coffee-50 hover:bg-coffee-50/50">
+                <td class="px-4 py-3 font-medium text-coffee-800">${esc(i.name)}</td>
+                <td class="px-4 py-3 text-coffee-600">${i.stock} ${i.unit}</td>
+                <td class="px-4 py-3 text-coffee-500">${i.avgDaily.toFixed(1)} ${i.unit}/day</td>
+                <td class="px-4 py-3">
+                  <span class="font-bold text-coffee-700 bg-coffee-100 px-2 py-1 rounded-lg">+${i.suggested} ${i.unit}</span>
+                </td>
+                <td class="px-4 py-3 text-coffee-600 font-semibold">QAR ${(i.suggested * (i.cost||0)).toFixed(2)}</td>
+                <td class="px-4 py-3 text-right">
+                  <button onclick="placeOrder('${i.id}', ${i.suggested})" class="bg-coffee-600 hover:bg-coffee-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">Order</button>
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`}
+    </div>`;
+
   return `
   <div class="space-y-4 fade-in">
     <div>
-      <h2 class="text-xl font-bold text-coffee-800">🛒 Order Suggestions</h2>
-      <p class="text-xs text-coffee-500">Based on last 7 days consumption + minimum stock (3-day lead time)</p>
+      <h2 class="text-xl font-bold text-coffee-800">🛒 Order Suggestions (QAR)</h2>
+      <p class="text-xs text-coffee-500">Based on last 7 days sales + waste + minimum stock (3-day lead time)</p>
     </div>
     ${suggestions.length === 0
       ? `<div class="bg-white rounded-2xl p-10 text-center shadow-sm border border-coffee-100">
@@ -689,41 +914,12 @@ function orderHTML() {
           <p class="font-semibold text-coffee-800">No orders needed right now</p>
           <p class="text-sm text-coffee-400 mt-1">All items have sufficient stock</p>
         </div>`
-      : `<div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-              <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase tracking-wide">
-                <tr>
-                  <th class="text-left px-4 py-3">Item</th>
-                  <th class="text-left px-4 py-3">Stock</th>
-                  <th class="text-left px-4 py-3">Daily Avg</th>
-                  <th class="text-left px-4 py-3">Suggested</th>
-                  <th class="text-left px-4 py-3">Est. Cost</th>
-                  <th class="text-right px-4 py-3">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${suggestions.map(i => `
-                  <tr class="border-t border-coffee-50 hover:bg-coffee-50/50">
-                    <td class="px-4 py-3 font-medium text-coffee-800">${esc(i.name)}</td>
-                    <td class="px-4 py-3 text-coffee-600">${i.stock} ${i.unit}</td>
-                    <td class="px-4 py-3 text-coffee-500">${i.avgDaily.toFixed(1)} ${i.unit}/day</td>
-                    <td class="px-4 py-3">
-                      <span class="font-bold text-coffee-700 bg-coffee-100 px-2 py-1 rounded-lg">+${i.suggested} ${i.unit}</span>
-                    </td>
-                    <td class="px-4 py-3 text-coffee-600 font-semibold">৳${(i.suggested * (i.cost||0)).toFixed(2)}</td>
-                    <td class="px-4 py-3 text-right">
-                      <button onclick="placeOrder('${i.id}', ${i.suggested})" class="bg-coffee-600 hover:bg-coffee-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">Order</button>
-                    </td>
-                  </tr>`).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>`}
+      : `${tableFor(ckSug, '🚚 Order from Central Kitchen (Ready Bottles)')}
+         ${tableFor(ingSug, '👨‍🍳 Order Barista Ingredients & Packaging')}`}
   </div>`;
 }
 
-/* Waste */
+/* ================= Waste ================= */
 function wasteHTML() {
   const totalCost = state.waste.reduce((s, w) => s + wasteCost(w), 0);
   const today = new Date().toDateString();
@@ -737,8 +933,8 @@ function wasteHTML() {
   <div class="space-y-4 fade-in">
     <div class="flex items-center justify-between">
       <div>
-        <h2 class="text-xl font-bold text-coffee-800">🗑️ Waste Tracking</h2>
-        <p class="text-xs text-coffee-500">Record wasted items and track loss</p>
+        <h2 class="text-xl font-bold text-coffee-800">🗑️ Waste Tracking (QAR)</h2>
+        <p class="text-xs text-coffee-500">Record wasted ingredients/bottles and track loss</p>
       </div>
       <button onclick="openWasteForm()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition">➕ Log Waste</button>
     </div>
@@ -746,17 +942,17 @@ function wasteHTML() {
     <div class="grid grid-cols-3 gap-3">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100">
         <p class="text-xs text-coffee-500 font-medium">Total Loss</p>
-        <p class="text-2xl font-bold text-red-600 mt-1">৳${totalCost.toFixed(0)}</p>
+        <p class="text-2xl font-bold text-red-600 mt-1">QAR ${totalCost.toFixed(0)}</p>
         <p class="text-[11px] text-coffee-400 mt-0.5">${state.waste.length} events</p>
       </div>
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100">
         <p class="text-xs text-coffee-500 font-medium">Today</p>
-        <p class="text-2xl font-bold text-red-600 mt-1">৳${todayCost.toFixed(0)}</p>
+        <p class="text-2xl font-bold text-red-600 mt-1">QAR ${todayCost.toFixed(0)}</p>
         <p class="text-[11px] text-coffee-400 mt-0.5">${todayList.length} today</p>
       </div>
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100">
         <p class="text-xs text-coffee-500 font-medium">Last 7 Days</p>
-        <p class="text-2xl font-bold text-red-600 mt-1">৳${weekCost.toFixed(0)}</p>
+        <p class="text-2xl font-bold text-red-600 mt-1">QAR ${weekCost.toFixed(0)}</p>
         <p class="text-[11px] text-coffee-400 mt-0.5">${weekList.length} events</p>
       </div>
     </div>
@@ -783,7 +979,7 @@ function wasteHTML() {
                     <td class="px-4 py-3 font-medium text-coffee-800">${esc(w.itemName || '?')}</td>
                     <td class="px-4 py-3 text-coffee-600">${w.qty} ${w.unit || ''}</td>
                     <td class="px-4 py-3"><span class="text-[10px] bg-red-50 text-red-600 px-2 py-1 rounded-full font-semibold">${esc(w.reason||'—')}</span></td>
-                    <td class="px-4 py-3 font-semibold text-red-600">৳${wasteCost(w).toFixed(2)}</td>
+                    <td class="px-4 py-3 font-semibold text-red-600">QAR ${wasteCost(w).toFixed(2)}</td>
                     <td class="px-4 py-3 text-xs text-coffee-400">${esc(w.by || '—')}</td>
                     <td class="px-4 py-3 text-xs text-coffee-400">${fmtDate(w.date)}</td>
                     <td class="px-4 py-3 text-right">
@@ -797,12 +993,11 @@ function wasteHTML() {
   </div>`;
 }
 
-/* Cost */
+/* ================= Cost ================= */
 function costHTML() {
   const costs = getCostSummary();
   const margin = costs.revenue > 0 ? (costs.profit / costs.revenue * 100) : 0;
 
-  // last 7 days breakdown
   const days = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date();
@@ -821,9 +1016,9 @@ function costHTML() {
     return `<div class="flex items-center justify-between text-sm border-b border-coffee-50 py-2 ${hasData ? '' : 'opacity-40'}">
       <span class="text-coffee-700 text-xs">${date.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'})}</span>
       <div class="flex gap-3 text-xs">
-        <span class="text-green-600 font-semibold">Rev ৳${rev.toFixed(0)}</span>
-        <span class="text-red-500">Waste ৳${wc.toFixed(0)}</span>
-        <span class="font-bold ${prof >= 0 ? 'text-coffee-800' : 'text-red-600'}">৳${prof.toFixed(0)}</span>
+        <span class="text-green-600 font-semibold">Rev ${rev.toFixed(0)}</span>
+        <span class="text-red-500">Waste ${wc.toFixed(0)}</span>
+        <span class="font-bold ${prof >= 0 ? 'text-coffee-800' : 'text-red-600'}">QAR ${prof.toFixed(0)}</span>
       </div>
     </div>`;
   }).join('');
@@ -831,29 +1026,29 @@ function costHTML() {
   return `
   <div class="space-y-4 fade-in">
     <div>
-      <h2 class="text-xl font-bold text-coffee-800">💰 Cost & Profit Report</h2>
+      <h2 class="text-xl font-bold text-coffee-800">💰 Cost & Profit Report (QAR)</h2>
       <p class="text-xs text-coffee-500">Overall financial summary from sales and waste</p>
     </div>
 
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
       <div class="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-2xl p-4 shadow-sm">
         <p class="text-xs opacity-90 font-medium">Revenue</p>
-        <p class="text-2xl font-bold mt-1">৳${costs.revenue.toFixed(0)}</p>
+        <p class="text-2xl font-bold mt-1">QAR ${costs.revenue.toFixed(0)}</p>
         <p class="text-[10px] opacity-80 mt-0.5">total sales</p>
       </div>
       <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-2xl p-4 shadow-sm">
         <p class="text-xs opacity-90 font-medium">COGS</p>
-        <p class="text-2xl font-bold mt-1">৳${costs.cogs.toFixed(0)}</p>
-        <p class="text-[10px] opacity-80 mt-0.5">ingredient cost</p>
+        <p class="text-2xl font-bold mt-1">QAR ${costs.cogs.toFixed(0)}</p>
+        <p class="text-[10px] opacity-80 mt-0.5">ingredient/bottle cost</p>
       </div>
       <div class="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-2xl p-4 shadow-sm">
         <p class="text-xs opacity-90 font-medium">Waste</p>
-        <p class="text-2xl font-bold mt-1">৳${costs.waste.toFixed(0)}</p>
+        <p class="text-2xl font-bold mt-1">QAR ${costs.waste.toFixed(0)}</p>
         <p class="text-[10px] opacity-80 mt-0.5">${state.waste.length} events</p>
       </div>
       <div class="bg-gradient-to-br from-coffee-600 to-coffee-800 text-white rounded-2xl p-4 shadow-sm">
         <p class="text-xs opacity-90 font-medium">Net Profit</p>
-        <p class="text-2xl font-bold mt-1">৳${costs.profit.toFixed(0)}</p>
+        <p class="text-2xl font-bold mt-1">QAR ${costs.profit.toFixed(0)}</p>
         <p class="text-[10px] opacity-80 mt-0.5">${margin.toFixed(1)}% margin</p>
       </div>
     </div>
@@ -861,7 +1056,7 @@ function costHTML() {
     <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 flex items-center justify-between">
       <div>
         <p class="text-xs text-coffee-500 font-medium">Current Stock Value</p>
-        <p class="text-lg font-bold text-coffee-800">৳${costs.stockValue.toFixed(2)}</p>
+        <p class="text-lg font-bold text-coffee-800">QAR ${costs.stockValue.toFixed(2)}</p>
       </div>
       <div class="text-3xl opacity-30">📦</div>
     </div>
@@ -887,9 +1082,9 @@ function costHTML() {
               const mgColor = mg >= 60 ? 'text-green-600' : mg >= 40 ? 'text-yellow-600' : 'text-red-600';
               return `<tr class="border-t border-coffee-50 hover:bg-coffee-50/50">
                 <td class="px-4 py-3 font-medium text-coffee-800">${esc(r.name)}</td>
-                <td class="px-4 py-3 text-coffee-600">৳${r.price.toFixed(0)}</td>
-                <td class="px-4 py-3 text-coffee-500">৳${cost.toFixed(2)}</td>
-                <td class="px-4 py-3 font-semibold ${prof >= 0 ? 'text-green-600' : 'text-red-600'}">৳${prof.toFixed(2)}</td>
+                <td class="px-4 py-3 text-coffee-600">${r.price} QAR</td>
+                <td class="px-4 py-3 text-coffee-500">${cost.toFixed(2)}</td>
+                <td class="px-4 py-3 font-semibold ${prof >= 0 ? 'text-green-600' : 'text-red-600'}">${prof.toFixed(2)}</td>
                 <td class="px-4 py-3 font-semibold ${mgColor}">${mg.toFixed(1)}%</td>
               </tr>`;
             }).join('')}
@@ -905,7 +1100,7 @@ function costHTML() {
   </div>`;
 }
 
-/* Checklist */
+/* ================= Checklist ================= */
 function checklistHTML() {
   const done = state.checklist.filter(t => t.done).length;
   const total = state.checklist.length;
@@ -944,7 +1139,7 @@ function checklistHTML() {
   </div>`;
 }
 
-/* Admin */
+/* ================= Admin ================= */
 function adminHTML() {
   return `
   <div class="space-y-4 fade-in">
@@ -978,7 +1173,7 @@ function adminHTML() {
   </div>`;
 }
 
-/* Modal */
+/* ================= Modal ================= */
 const modal = document.getElementById('modal');
 const modalContent = document.getElementById('modalContent');
 function openModal(html) { modalContent.innerHTML = html; modal.style.display = 'flex'; }
@@ -1076,7 +1271,7 @@ function openItemForm(id) {
           <input id="f_min" type="number" step="any" required value="${it?.min??0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
         </div>
         <div>
-          <label class="text-xs font-semibold text-coffee-600">Cost/Unit (৳)</label>
+          <label class="text-xs font-semibold text-coffee-600">Cost/Unit (QAR)</label>
           <input id="f_cost" type="number" step="any" value="${it?.cost??0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
         </div>
       </div>
@@ -1111,24 +1306,39 @@ let tempIngredients = [];
 function openRecipeForm(id) {
   const r = id ? recipeById(id) : null;
   tempIngredients = r ? r.ingredients.map(x => ({...x})) : [{itemId: state.items[0]?.id || '', qty: 0}];
+  const curCat = r?.category || 'Coffee';
+  const curSource = r?.source || 'in-house';
   openModal(`
     <div class="flex items-center justify-between mb-4">
       <h3 class="text-lg font-bold text-coffee-800">${r ? 'Edit Recipe' : 'New Recipe'}</h3>
       <button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button>
     </div>
     <form onsubmit="saveRecipe(event, '${id||''}')" class="space-y-3">
+      <div>
+        <label class="text-xs font-semibold text-coffee-600">Name</label>
+        <input id="r_name" required value="${r ? esc(r.name) : ''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+      </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="text-xs font-semibold text-coffee-600">Name</label>
-          <input id="r_name" required value="${r ? esc(r.name) : ''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+          <label class="text-xs font-semibold text-coffee-600">Price (QAR)</label>
+          <input id="r_price" type="number" step="any" required value="${r?.price||0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
         </div>
         <div>
-          <label class="text-xs font-semibold text-coffee-600">Price (৳)</label>
-          <input id="r_price" type="number" step="any" required value="${r?.price||0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+          <label class="text-xs font-semibold text-coffee-600">Category</label>
+          <select id="r_cat" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+            ${CATEGORIES.filter(c => c !== 'All').map(c => `<option value="${c}" ${c===curCat?'selected':''}>${c}</option>`).join('')}
+          </select>
         </div>
       </div>
       <div>
-        <label class="text-xs font-semibold text-coffee-600">Ingredients</label>
+        <label class="text-xs font-semibold text-coffee-600">Prepared by</label>
+        <select id="r_source" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
+          <option value="in-house" ${curSource==='in-house'?'selected':''}>👨‍🍳 In-House (Barista makes it)</option>
+          <option value="central" ${curSource==='central'?'selected':''}>🚚 Central Kitchen (Ready bottle delivered)</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-coffee-600">Ingredients / Stock Items</label>
         <div id="ing_list" class="space-y-2 mt-1"></div>
         <button type="button" onclick="addIngredient()" class="mt-2 text-xs font-semibold text-coffee-600 hover:text-coffee-800">+ Add ingredient</button>
       </div>
@@ -1146,7 +1356,7 @@ function renderIngredients() {
   list.innerHTML = tempIngredients.map((ing, idx) => `
     <div class="flex gap-2 items-center">
       <select onchange="tempIngredients[${idx}].itemId=this.value" class="flex-1 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm outline-none">
-        ${state.items.map(i => `<option value="${i.id}" ${i.id===ing.itemId?'selected':''}>${esc(i.name)}</option>`).join('')}
+        ${state.items.map(i => `<option value="${i.id}" ${i.id===ing.itemId?'selected':''}>${esc(i.name)} (${i.unit})</option>`).join('')}
       </select>
       <input type="number" step="any" value="${ing.qty}" onchange="tempIngredients[${idx}].qty=parseFloat(this.value)||0" class="w-20 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm outline-none">
       <button type="button" onclick="removeIngredient(${idx})" class="text-red-400 hover:text-red-600 px-1">✕</button>
@@ -1160,6 +1370,8 @@ function saveRecipe(e, id) {
   const data = {
     name: document.getElementById('r_name').value.trim(),
     price: parseFloat(document.getElementById('r_price').value) || 0,
+    category: document.getElementById('r_cat').value,
+    source: document.getElementById('r_source').value,
     ingredients: tempIngredients.filter(x => x.itemId && x.qty > 0)
   };
   if (id) Object.assign(recipeById(id), data);
@@ -1174,6 +1386,12 @@ function deleteRecipe(id) {
 
 /* Log Form */
 function openLogForm(recipeId) {
+  const grouped = {};
+  state.recipes.forEach(r => {
+    const c = r.category || 'Other';
+    if (!grouped[c]) grouped[c] = [];
+    grouped[c].push(r);
+  });
   openModal(`
     <div class="flex items-center justify-between mb-4">
       <h3 class="text-lg font-bold text-coffee-800">Log Drink Sale</h3>
@@ -1181,16 +1399,20 @@ function openLogForm(recipeId) {
     </div>
     <form onsubmit="saveLog(event)" class="space-y-3">
       <div>
-        <label class="text-xs font-semibold text-coffee-600">Recipe</label>
+        <label class="text-xs font-semibold text-coffee-600">Menu Item</label>
         <select id="l_recipe" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
-          ${state.recipes.map(r => `<option value="${r.id}" ${r.id===recipeId?'selected':''}>${esc(r.name)}</option>`).join('')}
+          ${Object.keys(grouped).map(cat => `
+            <optgroup label="${cat}">
+              ${grouped[cat].map(r => `<option value="${r.id}" ${r.id===recipeId?'selected':''}>${esc(r.name)} — ${r.price} QAR (${r.source==='central'?'Central':'In-house'})</option>`).join('')}
+            </optgroup>
+          `).join('')}
         </select>
       </div>
       <div>
         <label class="text-xs font-semibold text-coffee-600">Quantity</label>
         <input id="l_qty" type="number" min="1" required value="1" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm">
       </div>
-      <p class="text-[11px] text-coffee-400">Saving will deduct ingredients from stock. Logged as: ${esc(state.user.name)}</p>
+      <p class="text-[11px] text-coffee-400">Saving will deduct ingredients/bottles from stock and add revenue in QAR. Logged as: ${esc(state.user.name)}</p>
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">Cancel</button>
         <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">Log Sale</button>
@@ -1231,7 +1453,7 @@ function openWasteForm() {
           ${WASTE_REASONS.map(r => `<option value="${r}">${r}</option>`).join('')}
         </select>
       </div>
-      <p class="text-[11px] text-coffee-400">Stock will be deducted and cost calculated automatically. Logged as: ${esc(state.user.name)}</p>
+      <p class="text-[11px] text-coffee-400">Stock will be deducted and cost calculated in QAR. Logged as: ${esc(state.user.name)}</p>
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">Cancel</button>
         <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">Log Waste</button>
@@ -1251,7 +1473,7 @@ function saveWaste(e) {
 function deleteWaste(id) {
   const w = state.waste.find(x => x.id === id);
   if (!w) return;
-  if (!confirm(`Delete this waste log and restore stock?`)) return;
+  if (!confirm('Delete this waste log and restore stock?')) return;
   const item = itemById(w.itemId);
   if (item) item.stock += w.qty;
   state.waste = state.waste.filter(x => x.id !== id);
@@ -1285,7 +1507,7 @@ function openChecklistForm() {
     <form onsubmit="saveCheck(event)" class="space-y-3">
       <div>
         <label class="text-xs font-semibold text-coffee-600">Task Name</label>
-        <input id="c_text" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm" placeholder="e.g., Clean the espresso machine">
+        <input id="c_text" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm" placeholder="e.g., Prepare Laban batch">
       </div>
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">Cancel</button>
