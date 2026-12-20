@@ -67,9 +67,6 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
           <button type="button" onclick="fillLogin('bmww@wrapandgo.qa','bmw123')" class="w-full text-left text-[10px] text-white/80 hover:text-white bg-white/5 hover:bg-white/15 px-2.5 py-1.5 rounded-lg transition">
             <code class="text-white font-bold">bmww@wrapandgo.qa</code> / <code>bmw123</code> — Branch Manager (WW)
           </button>
-          <button type="button" onclick="fillLogin('bmbh@wrapandgo.qa','bmb123')" class="w-full text-left text-[10px] text-white/80 hover:text-white bg-white/5 hover:bg-white/15 px-2.5 py-1.5 rounded-lg transition">
-            <code class="text-white font-bold">bmbh@wrapandgo.qa</code> / <code>bmb123</code> — Branch Manager (BH)
-          </button>
           <button type="button" onclick="fillLogin('barista@wrapandgo.qa','barista1')" class="w-full text-left text-[10px] text-white/80 hover:text-white bg-white/5 hover:bg-white/15 px-2.5 py-1.5 rounded-lg transition">
             <code class="text-white font-bold">barista@wrapandgo.qa</code> / <code>barista1</code> — Barista (WW)
           </button>
@@ -240,21 +237,24 @@ const USERS_SEED = [
 
 const ITEMS_SEED = [
   {id:'beans', name:'Espresso Beans', unit:'g', cost:0.08, min:1000, defaultStock:5000},
-  {id:'milk', name:'Fresh Milk', unit:'ml', cost:0.006, min:6000, defaultStock:30000},
+  {id:'milk', name:'Fresh Milk', unit:'g', cost:0.006, min:6000, defaultStock:30000},
   {id:'almond_milk', name:'Almond Milk', unit:'ml', cost:0.012, min:2000, defaultStock:12000},
-  {id:'oats_milk', name:'Oats Milk', unit:'ml', cost:0.011, min:2000, defaultStock:12000},
+  {id:'oats_milk', name:'Oats Milk', unit:'g', cost:0.011, min:2000, defaultStock:12000},
+  {id:'spanish_mix', name:'Spanish Latte Mix', unit:'g', cost:0.02, min:2000, defaultStock:10000},
   {id:'condensed', name:'Condensed Milk', unit:'ml', cost:0.015, min:1500, defaultStock:6000},
-  {id:'water', name:'Filtered Water', unit:'ml', cost:0, min:10000, defaultStock:99999},
+  {id:'water', name:'Filtered Water', unit:'g', cost:0, min:10000, defaultStock:99999},
   {id:'ice', name:'Ice', unit:'g', cost:0.001, min:4000, defaultStock:20000},
   {id:'sugar', name:'Sugar', unit:'g', cost:0.004, min:500, defaultStock:3000},
   {id:'honey', name:'Honey', unit:'g', cost:0.04, min:300, defaultStock:1500},
+  {id:'agave', name:'Agave Syrup', unit:'g', cost:0.04, min:300, defaultStock:1500},
   {id:'chia', name:'Chia Seeds', unit:'g', cost:0.03, min:200, defaultStock:1000},
   {id:'dates', name:'Dates', unit:'g', cost:0.015, min:500, defaultStock:3000},
   {id:'cocoa', name:'Cocoa Powder', unit:'g', cost:0.03, min:200, defaultStock:1000},
   {id:'strawberry', name:'Strawberry', unit:'g', cost:0.02, min:500, defaultStock:2000},
   {id:'vanilla', name:'Vanilla Syrup', unit:'ml', cost:0.025, min:400, defaultStock:2000},
   {id:'choc', name:'Chocolate Syrup', unit:'g', cost:0.03, min:400, defaultStock:2000},
-  {id:'matcha', name:'Matcha Powder', unit:'g', cost:0.45, min:200, defaultStock:800},
+  {id:'matcha_mix', name:'Matcha Mix', unit:'g', cost:0.18, min:500, defaultStock:3000},
+  {id:'matcha', name:'Matcha Powder (Pure)', unit:'g', cost:0.45, min:200, defaultStock:800},
   {id:'pink', name:'Pink Puree', unit:'ml', cost:0.03, min:300, defaultStock:1500},
   {id:'banana', name:'Frozen Banana', unit:'g', cost:0.008, min:1000, defaultStock:5000},
   {id:'berries', name:'Mixed Berries', unit:'g', cost:0.025, min:600, defaultStock:3000},
@@ -283,52 +283,64 @@ const ITEMS_SEED = [
   {id:'fy_box12', name:'FY Box 12pc', unit:'pcs', cost:7, min:8, defaultStock:30}
 ];
 
+/* ================= MENU SEED (QC Saleh Standard Recipes) ================= */
 const MENU_SEED = [
-  {id:'m1', name:'Hot Spanish Latte', category:'Coffee', source:'in-house', price:22, image:'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:110},{itemId:'condensed',qty:60},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
-  {id:'m2', name:'Cappuccino', category:'Coffee', source:'in-house', price:16, image:'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:150},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
-  {id:'m3', name:'Americano', category:'Coffee', source:'in-house', price:15, image:'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:180},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
-  {id:'m4', name:'Café Latte', category:'Coffee', source:'in-house', price:19, image:'https://images.unsplash.com/photo-1561882468-9110e03e0f78?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:180},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
-  {id:'m5', name:'Flat White', category:'Coffee', source:'in-house', price:17, image:'https://images.unsplash.com/photo-1579892482400-4a9c77d481a8?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:140},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
-  {id:'m6', name:'Cortado', category:'Coffee', source:'in-house', price:16, image:'https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:60},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
-  {id:'m7', name:'Iced Café Latte', category:'Coffee', source:'in-house', price:19, image:'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:150},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m8', name:'Iced Flat White', category:'Coffee', source:'in-house', price:17, image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:130},{itemId:'ice',qty:130},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m9', name:'Iced Spanish Latte', category:'Coffee', source:'in-house', price:22, image:'https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:100},{itemId:'condensed',qty:60},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m10', name:'Iced Americano', category:'Coffee', source:'in-house', price:15, image:'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:150},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m11', name:'Iced Cappuccino', category:'Coffee', source:'in-house', price:16, image:'https://images.unsplash.com/photo-1517959105821-eaf2591984ca?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:130},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m12', name:'Pink Matcha', category:'Coffee', source:'in-house', price:29, image:'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:150},{itemId:'pink',qty:40},{itemId:'ice',qty:120},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
-  {id:'m13', name:'Hot Matcha', category:'Coffee', source:'in-house', price:27, image:'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:200},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
-  {id:'m14', name:'Iced Matcha', category:'Coffee', source:'in-house', price:27, image:'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:160},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  // HOT COFFEE
+  {id:'m_esp', name:'Espresso', category:'Coffee (Hot)', source:'in-house', price:12, image:'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=500&q=80', notes:'Dose 20g · Out 35g · 30–35 sec', ingredients:[{itemId:'beans',qty:20},{itemId:'hot_cup',qty:1}]},
+  {id:'m_am', name:'Americano (Hot)', category:'Coffee (Hot)', source:'in-house', price:15, image:'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=500&q=80', notes:'Dose 20g · Out 35g · 160g Hot Water', ingredients:[{itemId:'beans',qty:20},{itemId:'water',qty:160},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {id:'m_cort', name:'Cortado', category:'Coffee (Hot)', source:'in-house', price:16, image:'https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=500&q=80', notes:'Dose 20g · Out 30g · 65g Milk', ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:65},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {id:'m_fw', name:'Flat White (Hot)', category:'Coffee (Hot)', source:'in-house', price:17, image:'https://images.unsplash.com/photo-1579892482400-4a9c77d481a8?auto=format&fit=crop&w=500&q=80', notes:'Dose 20g · Out 25g · 125g Milk · Smooth milk texture', ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:125},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {id:'m_cap', name:'Cappuccino (Hot)', category:'Coffee (Hot)', source:'in-house', price:16, image:'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=500&q=80', notes:'Dose 20g · Out 25g · 125g Milk · Extra foam', ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:125},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {id:'m_lat', name:'Café Latte (Hot)', category:'Coffee (Hot)', source:'in-house', price:19, image:'https://images.unsplash.com/photo-1561882468-9110e03e0f78?auto=format&fit=crop&w=500&q=80', notes:'Dose 20g · Out 35g · 180g Milk · Light & smooth foam', ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:180},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {id:'m_sp', name:'Hot Spanish Latte', category:'Coffee (Hot)', source:'in-house', price:22, image:'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=500&q=80', notes:'Dose 20g · Out 40g · 185g Spanish Mix', ingredients:[{itemId:'beans',qty:20},{itemId:'spanish_mix',qty:185},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {id:'m_mh', name:'Hot Matcha', category:'Matcha', source:'in-house', price:27, image:'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=500&q=80', notes:'55g Matcha Mix + 15g Agave + 180g Oat Milk. Mix matcha + agave, steam oat milk and pour over.', ingredients:[{itemId:'matcha_mix',qty:55},{itemId:'agave',qty:15},{itemId:'oats_milk',qty:180},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+
+  // ICED COFFEE
+  {id:'m_iam', name:'Iced Americano', category:'Coffee (Iced)', source:'in-house', price:15, image:'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=500&q=80', notes:'Dose 20g · Out 35g · 160g Room-Temp Water · 6 cubes Ice (180g)', ingredients:[{itemId:'beans',qty:20},{itemId:'water',qty:160},{itemId:'ice',qty:180},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m_ilat', name:'Iced Café Latte', category:'Coffee (Iced)', source:'in-house', price:19, image:'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=500&q=80', notes:'Dose 20g · Out 35g · 180g Milk · 4 cubes Ice (120g)', ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:180},{itemId:'ice',qty:120},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m_ifw', name:'Iced Flat White', category:'Coffee (Iced)', source:'in-house', price:17, image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80', notes:'Dose 20g · Out 25g · 125g Milk · 3 cubes Ice (90g)', ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:125},{itemId:'ice',qty:90},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m_icap', name:'Iced Cappuccino', category:'Coffee (Iced)', source:'in-house', price:16, image:'https://images.unsplash.com/photo-1517959105821-eaf2591984ca?auto=format&fit=crop&w=500&q=80', notes:'Dose 20g · Out 25g · 125g Milk · 4 cubes Ice (120g) · Add foam on top', ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:125},{itemId:'ice',qty:120},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m_isp', name:'Iced Spanish Latte', category:'Coffee (Iced)', source:'in-house', price:22, image:'https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&w=500&q=80', notes:'Dose 20g · Out 40g · 200g Spanish Mix · 4 cubes Ice (120g)', ingredients:[{itemId:'beans',qty:20},{itemId:'spanish_mix',qty:200},{itemId:'ice',qty:120},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m_imh', name:'Iced Matcha', category:'Matcha', source:'in-house', price:27, image:'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=500&q=80', notes:'55g Matcha Mix + 15g Agave + 180g Oat Milk · Cold matcha recipe', ingredients:[{itemId:'matcha_mix',qty:55},{itemId:'agave',qty:15},{itemId:'oats_milk',qty:180},{itemId:'ice',qty:120},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m_pm', name:'Pink Matcha', category:'Matcha', source:'in-house', price:29, image:'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=500&q=80', notes:'55g Matcha Mix + 15g Agave + 180g Oat Milk + 40g Pink Puree + Ice', ingredients:[{itemId:'matcha_mix',qty:55},{itemId:'agave',qty:15},{itemId:'oats_milk',qty:180},{itemId:'pink',qty:40},{itemId:'ice',qty:120},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+
+  // SMOOTHIES
   {id:'m15', name:'Blue Banana Smoothie', category:'Smoothies', source:'in-house', price:26, image:'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'banana',qty:150},{itemId:'berries',qty:40},{itemId:'milk',qty:100},{itemId:'ice',qty:80},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
   {id:'m16', name:'Cocoberry Smoothie', category:'Smoothies', source:'in-house', price:26, image:'https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'cocoberry',qty:120},{itemId:'banana',qty:100},{itemId:'milk',qty:100},{itemId:'ice',qty:80},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
 
-  /* 4 Exact Protein Shakes - Milk 180ml each */
-  {id:'m17', name:'Chocolate Boost', category:'Protein Shakes', source:'in-house', price:32, image:'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=500&q=80', ingredients:[
+  // 4 PROTEIN SHAKES (Milk 180ml)
+  {id:'m17', name:'Chocolate Boost', category:'Protein Shakes', source:'in-house', price:32, image:'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=500&q=80', notes:'Blend all ingredients until smooth and serve chilled', ingredients:[
     {itemId:'almond_milk',qty:180},{itemId:'choc_protein',qty:21},{itemId:'banana',qty:75},{itemId:'dates',qty:30},
     {itemId:'peanut',qty:10},{itemId:'honey',qty:5},{itemId:'ice',qty:120},{itemId:'cocoa',qty:2},
     {itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}
   ]},
-  {id:'m18', name:'Pink Power Blend', category:'Protein Shakes', source:'in-house', price:32, image:'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=500&q=80', ingredients:[
+  {id:'m18', name:'Pink Power Blend', category:'Protein Shakes', source:'in-house', price:32, image:'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=500&q=80', notes:'Blend all ingredients until smooth and serve chilled · Garnish with mix berries', ingredients:[
     {itemId:'oats_milk',qty:180},{itemId:'protein',qty:18},{itemId:'banana',qty:20},{itemId:'dates',qty:30},
     {itemId:'honey',qty:5},{itemId:'strawberry',qty:60},{itemId:'collagen',qty:1.8},{itemId:'ice',qty:90},
     {itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}
   ]},
-  {id:'m19', name:'Golden Fuel', category:'Protein Shakes', source:'in-house', price:32, image:'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=500&q=80', ingredients:[
+  {id:'m19', name:'Golden Fuel', category:'Protein Shakes', source:'in-house', price:32, image:'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=500&q=80', notes:'Blend all ingredients until smooth and serve chilled · Garnish with peanut butter', ingredients:[
     {itemId:'almond_milk',qty:180},{itemId:'protein',qty:18},{itemId:'honey',qty:5},{itemId:'chia',qty:4},
     {itemId:'peanut',qty:10},{itemId:'banana',qty:60},{itemId:'dates',qty:30},{itemId:'collagen',qty:1.8},
     {itemId:'ice',qty:90},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}
   ]},
-  {id:'m20', name:'Berry Collagen', category:'Protein Shakes', source:'in-house', price:32, image:'https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=500&q=80', ingredients:[
+  {id:'m20', name:'Berry Collagen', category:'Protein Shakes', source:'in-house', price:32, image:'https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=500&q=80', notes:'Blend all ingredients until smooth and serve chilled · Garnish with coconut cream', ingredients:[
     {itemId:'almond_milk',qty:180},{itemId:'banana',qty:20},{itemId:'dates',qty:30},{itemId:'collagen',qty:1.8},
     {itemId:'berries',qty:70},{itemId:'honey',qty:5},{itemId:'chia',qty:4},{itemId:'ice',qty:90},
     {itemId:'protein',qty:18},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}
   ]},
 
+  // FROZEN YOGURT
   {id:'m21', name:'Frozen Yogurt Box 12pc', category:'Frozen Yogurt', source:'in-house', price:250, image:'https://images.unsplash.com/photo-1488900128323-21503983a07e?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'yogurt_base',qty:1080},{itemId:'fy_cup',qty:12},{itemId:'fy_box12',qty:1}]},
   {id:'m22', name:'Frozen Yogurt Box 6pc', category:'Frozen Yogurt', source:'in-house', price:130, image:'https://images.unsplash.com/photo-1488900128323-21503983a07e?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'yogurt_base',qty:540},{itemId:'fy_cup',qty:6},{itemId:'fy_box6',qty:1}]},
   {id:'m23', name:'Mango Frozen Yogurt', category:'Frozen Yogurt', source:'in-house', price:24, image:'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'yogurt_base',qty:180},{itemId:'mango',qty:50},{itemId:'fy_cup',qty:1}]},
   {id:'m24', name:'Frozen Yogurt Plain', category:'Frozen Yogurt', source:'in-house', price:22, image:'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'yogurt_base',qty:200},{itemId:'fy_cup',qty:1}]},
+
+  // IN-HOUSE LABAN
   {id:'m25', name:'Fresh Laban', category:'In-House Laban', source:'in-house', price:12, image:'https://images.unsplash.com/photo-1571212515416-fef01fc43637?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'laban',qty:250},{itemId:'bottle',qty:1},{itemId:'bcap',qty:1}]},
   {id:'m26', name:'Fresh Laban & Mint', category:'In-House Laban', source:'in-house', price:14, image:'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'laban',qty:250},{itemId:'mint',qty:5},{itemId:'bottle',qty:1},{itemId:'bcap',qty:1}]},
+
+  // CENTRAL KITCHEN
   {id:'m27', name:'Carrot Juice (CK)', category:'Central Kitchen', source:'central', price:20, image:'https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'ck_carrot',qty:1}]},
   {id:'m28', name:'Lemon Mint (CK)', category:'Central Kitchen', source:'central', price:15, image:'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'ck_lemon',qty:1}]},
   {id:'m29', name:'Orange Juice (CK)', category:'Central Kitchen', source:'central', price:18, image:'https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'ck_orange',qty:1}]},
@@ -336,7 +348,7 @@ const MENU_SEED = [
   {id:'m31', name:'Pomegranate (CK)', category:'Central Kitchen', source:'central', price:26, image:'https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=500&q=80', ingredients:[{itemId:'ck_pom',qty:1}]}
 ];
 
-const CHECK_OPEN = ['Unlock register, count opening float','Turn on espresso machine','Check fridge temps','Restock display','Check CK bottles delivery','Log opening calibration','Sanitize steam wands'];
+const CHECK_OPEN = ['Unlock register, count opening float','Turn on espresso machine','Check fridge temps','Restock display','Check CK bottles delivery','Log opening calibration (Dose 20g / Out 35g)','Sanitize steam wands'];
 const CHECK_CLOSE = ['Clean espresso machine (backflush)','Empty grinder hopper','Count cash & log closing','Dispose expired items & log waste','Restock for next shift','Mop floor & sanitize counters','Turn off equipment safely'];
 const WASTE_REASONS = ['Spilled','Burnt shot','Expired','Wrong order','Equipment issue','Customer return','Other'];
 const EXPENSE_CATS = ['Rent','Utilities','Salaries','Supplies','Maintenance','Marketing','Misc'];
@@ -353,7 +365,7 @@ const state = {
 };
 
 const DB_KEYS = {
-  ver:'wg_local_v8',
+  ver:'wg_local_v9',
   branches:'wg_l_branches', users:'wg_l_users', items:'wg_l_items', menu:'wg_l_menu',
   stock:'wg_l_stock', sales:'wg_l_sales', waste:'wg_l_waste', transfers:'wg_l_transfers',
   calibs:'wg_l_calibs', checklists:'wg_l_checklists', expenses:'wg_l_expenses',
@@ -362,7 +374,7 @@ const DB_KEYS = {
 
 function seedDatabase(force=false) {
   const ver = LS.get(DB_KEYS.ver, '');
-  if (force || ver !== 'v8') {
+  if (force || ver !== 'v9') {
     state.branches = BRANCHES_SEED.map(b=>({...b}));
     state.users = USERS_SEED.map(u=>({...u}));
     state.items = ITEMS_SEED.map(i=>({...i}));
@@ -379,7 +391,7 @@ function seedDatabase(force=false) {
     state.menuOverrides = {};
     state.checklists = [];
     resetDailyChecklists();
-    LS.set(DB_KEYS.ver, 'v8');
+    LS.set(DB_KEYS.ver, 'v9');
     saveAll();
   } else {
     state.branches = LS.get(DB_KEYS.branches, BRANCHES_SEED);
@@ -460,7 +472,6 @@ function doLogin() {
     state.user = user;
     state.profile = user;
     sessionStorage.setItem('wg_local_session', user.id);
-    // set default branch
     if (canSeeAllBranches()) {
       const saved = localStorage.getItem('bm_cb');
       state.currentBranch = (saved !== null && (saved === '' || branchById(saved))) ? (saved === '' ? null : saved) : null;
@@ -824,7 +835,7 @@ function menuHTML() {
   const filtered = state.recipeFilter==='All' ? state.menu : state.menu.filter(m=>m.category===state.recipeFilter);
   return `<div class="space-y-4 fade-in">
     <div class="flex items-center justify-between flex-wrap gap-2">
-      <div><h2 class="text-xl font-bold text-coffee-800">📖 Central Menu</h2><p class="text-xs text-coffee-500">${state.menu.length} recipes · Shared across branches</p></div>
+      <div><h2 class="text-xl font-bold text-coffee-800">📖 Central Menu</h2><p class="text-xs text-coffee-500">${state.menu.length} recipes · QC Saleh Standard Recipes</p></div>
       ${canEdit?`<button onclick="openMenuForm()" class="bg-coffee-600 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ New Recipe</button>`:''}
     </div>
     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -847,6 +858,7 @@ function menuHTML() {
           <div class="p-4 flex-1 flex flex-col">
             <h3 class="font-bold text-coffee-800 leading-tight">${esc(m.name)}</h3>
             <p class="text-[11px] text-coffee-400">${esc(m.category)}${avail?'':' · ❌ Unavailable here'}</p>
+            ${m.notes?`<p class="text-[10px] text-amber-800 bg-amber-50 px-2 py-1 rounded-lg mt-1.5 leading-snug">📝 ${esc(m.notes)}</p>`:''}
             <div class="mt-2 space-y-0.5 bg-coffee-50/70 rounded-xl p-2.5 max-h-32 overflow-y-auto">
               ${m.ingredients.map(ing=>{const it=itemById(ing.itemId);return `<div class="flex justify-between text-[11px]"><span class="text-coffee-600">${it?esc(it.name):'?'}</span><span class="text-coffee-500 font-medium">${ing.qty} ${it?it.unit:''}</span></div>`}).join('')}
             </div>
@@ -869,9 +881,10 @@ function openMenuForm(id) {
   <form onsubmit="saveMenu(event,'${id||''}')" class="space-y-3">
     <div><label class="text-xs font-semibold">Name</label><input id="mf_name" required value="${m?esc(m.name):''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
     <div class="grid grid-cols-2 gap-3">
-      <div><label class="text-xs font-semibold">Category</label><input id="mf_cat" required value="${m?esc(m.category):'Coffee'}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Category</label><input id="mf_cat" required value="${m?esc(m.category):'Coffee (Hot)'}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
       <div><label class="text-xs font-semibold">Price (QAR)</label><input id="mf_price" type="number" step="any" required value="${m?.price||0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
     </div>
+    <div><label class="text-xs font-semibold">Preparation Notes</label><input id="mf_notes" value="${m?esc(m.notes||''):''}" placeholder="e.g. Dose 20g · Out 35g" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
     <div><label class="text-xs font-semibold">Source</label><select id="mf_source" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option value="in-house" ${(!m||m.source==='in-house')?'selected':''}>👨‍🍳 In-House</option><option value="central" ${m?.source==='central'?'selected':''}>🚚 Central Kitchen</option></select></div>
     <div><label class="text-xs font-semibold">Ingredients</label><div id="mf_ing" class="space-y-2 mt-1"></div><button type="button" onclick="window._tmpIng.push({itemId:state.items[0].id,qty:0});renderMenuIng()" class="mt-2 text-xs font-semibold text-coffee-600">+ Add ingredient</button></div>
     <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button></div>
@@ -892,6 +905,7 @@ function saveMenu(e, id) {
     name: document.getElementById('mf_name').value.trim(),
     category: document.getElementById('mf_cat').value.trim() || 'Other',
     price: parseFloat(document.getElementById('mf_price').value)||0,
+    notes: document.getElementById('mf_notes').value.trim(),
     source: document.getElementById('mf_source').value,
     ingredients: window._tmpIng.filter(x=>x.itemId&&x.qty>0)
   };
@@ -1148,9 +1162,9 @@ function openCalibForm() {
       <div><label class="text-xs font-semibold">Machine</label><input id="cf_machine" placeholder="La Marzocco" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
       <div><label class="text-xs font-semibold">Grinder</label><input id="cf_grinder" placeholder="Mazzer" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
       <div class="col-span-2"><label class="text-xs font-semibold">Bean</label><input id="cf_bean" placeholder="Espresso Blend" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div><label class="text-xs font-semibold">Dose (g)</label><input id="cf_dose" type="number" step="any" value="18" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div><label class="text-xs font-semibold">Yield (g)</label><input id="cf_yield" type="number" step="any" value="36" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div><label class="text-xs font-semibold">Time (s)</label><input id="cf_time" type="number" step="any" value="28" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Dose (g)</label><input id="cf_dose" type="number" step="any" value="20" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Yield (g)</label><input id="cf_yield" type="number" step="any" value="35" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Time (s)</label><input id="cf_time" type="number" step="any" value="32" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
       <div><label class="text-xs font-semibold">Water Temp (°C)</label><input id="cf_temp" type="number" step="any" value="93" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
       <div><label class="text-xs font-semibold">Taste</label><select id="cf_taste" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${CALIB_TASTE.map(t=>`<option>${t}</option>`).join('')}</select></div>
       <div><label class="text-xs font-semibold">Status</label><select id="cf_status" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${CALIB_STATUS.map(s=>`<option>${s}</option>`).join('')}</select></div>
@@ -1378,7 +1392,7 @@ function adminHTML() {
       </div>
     </div>
     <div class="bg-coffee-50 rounded-2xl p-4 border border-coffee-100 text-center text-xs text-coffee-500">
-      ☕ Wrap & Go · <span class="font-bold text-coffee-700">Created by Barista Arman</span>
+      ☕ Wrap & Go · Beverage Standard Recipes by QC Saleh · <span class="font-bold text-coffee-700">Created by Barista Arman</span>
     </div>
   </div>`;
 }
@@ -1446,7 +1460,7 @@ function saveUser(e, id) {
 }
 function exportBackup() {
   const data = {
-    version:'v8', exportedAt:nowISO(),
+    version:'v9', exportedAt:nowISO(),
     branches:state.branches, users:state.users, items:state.items, menu:state.menu,
     stock:state.stock, sales:state.sales, waste:state.waste, transfers:state.transfers,
     calibrations:state.calibrations, checklists:state.checklists, expenses:state.expenses,
