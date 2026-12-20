@@ -3,30 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wrap & Go — Barista Manager ☕</title>
+<title>Wrap & Go — Multi-Branch Manager ☕</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script>
-tailwind.config={theme:{extend:{colors:{coffee:{50:'#faf6f0',100:'#f2e8da',200:'#e3cfb3',300:'#cfa87f',400:'#b8875a',500:'#9c6b3f',600:'#7f5230',700:'#654027',800:'#4a2f1d',900:'#2d1d12'}}}}}
-</script>
+<script>tailwind.config={theme:{extend:{colors:{coffee:{50:'#faf6f0',100:'#f2e8da',200:'#e3cfb3',300:'#cfa87f',400:'#b8875a',500:'#9c6b3f',600:'#7f5230',700:'#654027',800:'#4a2f1d',900:'#2d1d12'}}}}}</script>
 <style>
 body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 .fade-in{animation:fade .25s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#cfa87f;border-radius:4px}
-.latte-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease-in-out;pointer-events:none}
-.latte-slide.active{opacity:1}
 .no-scrollbar::-webkit-scrollbar{display:none}
+.branch-pill{transition:all .15s}
 </style>
 </head>
 <body class="bg-coffee-50 text-coffee-900 min-h-screen">
 
+<!-- LOGIN -->
 <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-coffee-800 via-coffee-700 to-coffee-900 relative overflow-hidden">
   <div class="absolute inset-0 opacity-10 select-none pointer-events-none flex items-center justify-center"><span class="text-[300px]">☕</span></div>
   <div class="w-full max-w-sm relative fade-in">
     <div class="text-center mb-6">
       <div class="w-20 h-20 mx-auto rounded-3xl bg-coffee-600 flex items-center justify-center text-5xl shadow-2xl">☕</div>
       <h1 class="text-3xl font-bold text-white mt-4">Wrap & Go</h1>
-      <p class="text-coffee-300 text-sm mt-1">Barista Manager — Sign in</p>
+      <p class="text-coffee-300 text-sm mt-1">Multi-Branch Barista Manager</p>
     </div>
     <div class="bg-white rounded-3xl p-6 shadow-2xl">
       <label class="text-xs font-semibold text-coffee-600">Password</label>
@@ -34,1049 +32,1173 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
         <input id="loginPass" type="password" placeholder="Enter your password" class="w-full px-4 py-3 pr-12 rounded-xl border-2 border-coffee-200 focus:border-coffee-500 outline-none text-sm" onkeydown="if(event.key==='Enter')doLogin()">
         <button type="button" onclick="togglePass('loginPass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-coffee-400 hover:text-coffee-700 text-lg">👁</button>
       </div>
-      <p id="loginError" class="text-red-500 text-xs mt-2 hidden">❌ Incorrect password, please try again</p>
+      <p id="loginError" class="text-red-500 text-xs mt-2 hidden">❌ Incorrect password</p>
       <button onclick="doLogin()" class="w-full mt-4 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold py-3 rounded-xl shadow transition">Sign In →</button>
       <div class="mt-4 pt-4 border-t border-coffee-100">
-        <p class="text-[11px] text-coffee-400 text-center leading-relaxed">Default passwords:<br><code class="text-coffee-600 font-bold">admin123</code> · <code class="text-coffee-600 font-bold">barista1</code> · <code class="text-coffee-600 font-bold">barista2</code></p>
+        <p class="text-[11px] text-coffee-500 font-semibold mb-1">Demo accounts (role / password):</p>
+        <div class="text-[10px] text-coffee-400 space-y-0.5 leading-relaxed">
+          <div><code class="text-coffee-600 font-bold">admin123</code> — Super Admin / Owner</div>
+          <div><code class="text-coffee-600 font-bold">ho123</code> — Head Office Manager</div>
+          <div><code class="text-coffee-600 font-bold">bmw123</code> — Branch Manager (West Walk)</div>
+          <div><code class="text-coffee-600 font-bold">bmb123</code> — Branch Manager (Bani Hajar)</div>
+          <div><code class="text-coffee-600 font-bold">sup123</code> — Supervisor (WW)</div>
+          <div><code class="text-coffee-600 font-bold">hb123</code> — Head Barista (WW)</div>
+          <div><code class="text-coffee-600 font-bold">barista1</code> — Barista (WW)</div>
+          <div><code class="text-coffee-600 font-bold">inv123</code> — Inventory Staff (WW)</div>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
+<!-- APP -->
 <div id="appScreen" style="display:none">
   <header class="bg-coffee-800 text-coffee-50 sticky top-0 z-40 shadow-lg">
-    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <div class="w-9 h-9 rounded-xl bg-coffee-600 flex items-center justify-center text-xl">☕</div>
-        <div><h1 class="font-bold text-base leading-tight">Wrap & Go</h1><p id="userLabel" class="text-[10px] text-coffee-300 leading-tight">👤</p></div>
+    <div class="max-w-7xl mx-auto px-3 py-3 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-coffee-600 flex items-center justify-center text-xl shrink-0">☕</div>
+          <div class="min-w-0">
+            <h1 class="font-bold text-sm leading-tight">Wrap & Go</h1>
+            <p id="userLabel" class="text-[10px] text-coffee-300 leading-tight truncate">👤</p>
+          </div>
+        </div>
+        <div id="branchSwitcherBox" class="flex-shrink-0"></div>
+        <button onclick="logout()" class="text-xs bg-coffee-700 hover:bg-red-600 text-coffee-100 px-2.5 py-1.5 rounded-lg transition shrink-0">🚪</button>
       </div>
-      <nav id="nav" class="flex gap-1 text-xs sm:text-sm overflow-x-auto no-scrollbar"></nav>
-      <button onclick="logout()" class="text-xs bg-coffee-700 hover:bg-red-600 text-coffee-100 px-3 py-1.5 rounded-lg transition">🚪 Logout</button>
+      <nav id="nav" class="flex gap-1 text-xs overflow-x-auto no-scrollbar"></nav>
     </div>
   </header>
-  <main id="main" class="max-w-6xl mx-auto px-3 sm:px-4 py-6"></main>
-  <footer class="text-center text-xs text-coffee-400 py-6">☕ Wrap & Go Barista Manager — All data saved in your browser</footer>
+  <main id="main" class="max-w-7xl mx-auto px-3 py-6"></main>
+  <footer class="text-center text-xs text-coffee-400 py-4">☕ Wrap & Go — Multi-Branch Manager · v7</footer>
 </div>
 
 <div id="modal" style="display:none" class="fixed inset-0 bg-black/50 items-center justify-center z-50 p-4">
   <div id="modalContent" class="bg-white rounded-2xl p-5 sm:p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl"></div>
 </div>
-<input type="file" id="hiddenPhotoInput" accept="image/*" style="display:none">
 
 <script>
-const MENU_VERSION='v6_foodics_ai';
-const LS={
- get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},
- set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+/* ═══════════════════════════════════════════════════════════
+   WRAP & GO — MULTI-BRANCH MANAGER
+   ═══════════════════════════════════════════════════════════ */
+const APP_VERSION = 'v7_multibranch';
+const LS = {
+  get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},
+  set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 };
-const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const uid = () => 'id_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const nowISO = () => new Date().toISOString();
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayISO = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const fmtDT = d => new Date(d).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 
-const DEFAULT_BARISTAS=[
- {id:'admin',name:'Admin',password:'admin123',isAdmin:true},
- {id:'b1',name:'Barista 1',password:'barista1',isAdmin:false},
- {id:'b2',name:'Barista 2',password:'barista2',isAdmin:false}
+/* ═══════ SEED DATA ═══════ */
+const BRANCHES_SEED = [
+  {id:'ww', name:'West Walk', code:'WW', address:'West Walk Mall, Doha', status:'active', isMain:true},
+  {id:'bh', name:'Bani Hajar', code:'BH', address:'Bani Hajar, Doha', status:'active', isMain:false},
+  {id:'gm', name:'Gate Mall', code:'GM', address:'Gate Mall, Doha', status:'active', isMain:false},
+  {id:'am', name:'Al Mashaf', code:'AM', address:'Al Mashaf, Doha', status:'active', isMain:false},
+  {id:'ic', name:'Iconic', code:'IC', address:'Iconic, Doha', status:'active', isMain:false}
 ];
-const DEFAULT_LATTE=[
- 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80',
- 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80',
- 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=80',
- 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=1200&q=80'
-];
-const ITEM_SEED=[
- {id:'beans',name:'Espresso Beans',unit:'g',stock:5000,min:1000,cost:0.08},
- {id:'milk',name:'Fresh Milk',unit:'ml',stock:30000,min:6000,cost:0.006},
- {id:'condensed',name:'Condensed Milk (Spanish)',unit:'ml',stock:6000,min:1500,cost:0.015},
- {id:'water',name:'Filtered Water',unit:'ml',stock:99999,min:10000,cost:0},
- {id:'ice',name:'Ice',unit:'g',stock:20000,min:4000,cost:0.001},
- {id:'sugar',name:'Sugar',unit:'g',stock:3000,min:500,cost:0.004},
- {id:'vanilla',name:'Vanilla Syrup',unit:'ml',stock:2000,min:400,cost:0.025},
- {id:'choc_syrup',name:'Chocolate Powder/Syrup',unit:'g',stock:2000,min:400,cost:0.03},
- {id:'matcha',name:'Matcha Powder',unit:'g',stock:800,min:200,cost:0.45},
- {id:'pink_puree',name:'Strawberry Pink Puree',unit:'ml',stock:1500,min:300,cost:0.03},
- {id:'banana',name:'Frozen Banana',unit:'g',stock:5000,min:1000,cost:0.008},
- {id:'berries',name:'Frozen Mixed Berries',unit:'g',stock:3000,min:600,cost:0.025},
- {id:'cocoberry',name:'Cocoberry Puree',unit:'g',stock:2500,min:500,cost:0.025},
- {id:'protein',name:'Protein Powder',unit:'g',stock:1500,min:300,cost:0.12},
- {id:'peanut',name:'Peanut Butter',unit:'g',stock:1500,min:300,cost:0.03},
- {id:'collagen',name:'Berry Collagen Mix',unit:'g',stock:1000,min:200,cost:0.08},
- {id:'yogurt_base',name:'Frozen Yogurt Mix',unit:'g',stock:15000,min:3000,cost:0.015},
- {id:'mango',name:'Mango Puree',unit:'g',stock:2500,min:500,cost:0.02},
- {id:'laban',name:'Laban / Yogurt Base',unit:'ml',stock:10000,min:2000,cost:0.008},
- {id:'mint',name:'Fresh Mint',unit:'g',stock:500,min:100,cost:0.02},
- {id:'ck_carrot',name:'[CK] Fresh Carrot Juice Bottle',unit:'pcs',stock:40,min:10,cost:9.0},
- {id:'ck_lemon',name:'[CK] Lemon Juice & Mint Bottle',unit:'pcs',stock:40,min:10,cost:7.0},
- {id:'ck_orange',name:'[CK] Fresh Orange Juice Bottle',unit:'pcs',stock:40,min:10,cost:8.5},
- {id:'ck_earthy',name:'[CK] Earthy Shot Bottle',unit:'pcs',stock:30,min:8,cost:6.0},
- {id:'ck_pomegranate',name:'[CK] Pomegranate Juice Bottle',unit:'pcs',stock:30,min:8,cost:12.0},
- {id:'hot_cup',name:'Hot Paper Cup',unit:'pcs',stock:500,min:100,cost:0.40},
- {id:'hot_lid',name:'Hot Cup Lid',unit:'pcs',stock:500,min:100,cost:0.15},
- {id:'cold_cup',name:'Cold PET Cup',unit:'pcs',stock:600,min:120,cost:0.45},
- {id:'cold_lid',name:'Cold Cup Lid',unit:'pcs',stock:600,min:120,cost:0.15},
- {id:'bottle',name:'Empty Laban Bottle',unit:'pcs',stock:300,min:80,cost:0.50},
- {id:'bottle_cap',name:'Bottle Cap & Label',unit:'pcs',stock:300,min:80,cost:0.20},
- {id:'fy_cup',name:'Frozen Yogurt Cup',unit:'pcs',stock:400,min:100,cost:0.40},
- {id:'fy_box6',name:'6-Piece FY Box Packaging',unit:'pcs',stock:50,min:10,cost:4.00},
- {id:'fy_box12',name:'12-Piece FY Box Packaging',unit:'pcs',stock:30,min:8,cost:7.00}
-];
-const RECIPE_SEED=[
- {name:'Hot Spanish Latte',category:'Coffee',source:'in-house',price:22,image:'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:110},{itemId:'condensed',qty:60},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
- {name:'Cappuccino',category:'Coffee',source:'in-house',price:16,image:'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:150},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
- {name:'Americano',category:'Coffee',source:'in-house',price:15,image:'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:180},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
- {name:'Café Latte',category:'Coffee',source:'in-house',price:19,image:'https://images.unsplash.com/photo-1561882468-9110e03e0f78?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:180},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
- {name:'Flat White',category:'Coffee',source:'in-house',price:17,image:'https://images.unsplash.com/photo-1579892482400-4a9c77d481a8?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:140},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
- {name:'Cortado',category:'Coffee',source:'in-house',price:16,image:'https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:60},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
- {name:'Iced Café Latte',category:'Coffee',source:'in-house',price:19,image:'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:150},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
- {name:'Iced Flat White',category:'Coffee',source:'in-house',price:17,image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:130},{itemId:'ice',qty:130},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
- {name:'Iced Spanish Latte',category:'Coffee',source:'in-house',price:22,image:'https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:100},{itemId:'condensed',qty:60},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
- {name:'Iced Americano',category:'Coffee',source:'in-house',price:15,image:'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:150},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
- {name:'Iced Cappuccino',category:'Coffee',source:'in-house',price:16,image:'https://images.unsplash.com/photo-1517959105821-eaf2591984ca?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:130},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
- {name:'Pink Matcha',category:'Coffee',source:'in-house',price:29,image:'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:150},{itemId:'pink_puree',qty:40},{itemId:'ice',qty:120},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
- {name:'Hot Matcha',category:'Coffee',source:'in-house',price:27,image:'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:200},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
- {name:'Iced Matcha',category:'Coffee',source:'in-house',price:27,image:'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:160},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
- {name:'Blue Banana Smoothie',category:'Smoothies',source:'in-house',price:26,image:'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'banana',qty:150},{itemId:'berries',qty:40},{itemId:'milk',qty:100},{itemId:'ice',qty:80},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
- {name:'Cocoberry Smoothie',category:'Smoothies',source:'in-house',price:26,image:'https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'cocoberry',qty:120},{itemId:'banana',qty:100},{itemId:'milk',qty:100},{itemId:'ice',qty:80},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
- {name:'Chocolate Boost',category:'Protein Shakes',source:'in-house',price:32,image:'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'peanut',qty:25},{itemId:'choc_syrup',qty:15},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
- {name:'Pink Power Blend',category:'Protein Shakes',source:'in-house',price:32,image:'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'pink_puree',qty:40},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
- {name:'Golden Fuel',category:'Protein Shakes',source:'in-house',price:32,image:'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'peanut',qty:30},{itemId:'mango',qty:30},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
- {name:'Berry Collagen',category:'Protein Shakes',source:'in-house',price:32,image:'https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'protein',qty:20},{itemId:'collagen',qty:15},{itemId:'banana',qty:100},{itemId:'berries',qty:50},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
- {name:'Frozen Yogurt Box - 12 Pieces',category:'Frozen Yogurt',source:'in-house',price:250,image:'https://images.unsplash.com/photo-1488900128323-21503983a07e?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'yogurt_base',qty:1080},{itemId:'fy_cup',qty:12},{itemId:'fy_box12',qty:1}]},
- {name:'Frozen Yogurt Box - 6 Pieces',category:'Frozen Yogurt',source:'in-house',price:130,image:'https://images.unsplash.com/photo-1488900128323-21503983a07e?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'yogurt_base',qty:540},{itemId:'fy_cup',qty:6},{itemId:'fy_box6',qty:1}]},
- {name:'Mango Frozen Yogurt',category:'Frozen Yogurt',source:'in-house',price:24,image:'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'yogurt_base',qty:180},{itemId:'mango',qty:50},{itemId:'fy_cup',qty:1}]},
- {name:'Frozen Yogurt - Plain',category:'Frozen Yogurt',source:'in-house',price:22,image:'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'yogurt_base',qty:200},{itemId:'fy_cup',qty:1}]},
- {name:'Fresh Laban (In-House)',category:'In-House Laban',source:'in-house',price:12,image:'https://images.unsplash.com/photo-1571212515416-fef01fc43637?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'laban',qty:250},{itemId:'bottle',qty:1},{itemId:'bottle_cap',qty:1}]},
- {name:'Fresh Laban & Mint (In-House)',category:'In-House Laban',source:'in-house',price:14,image:'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'laban',qty:250},{itemId:'mint',qty:5},{itemId:'bottle',qty:1},{itemId:'bottle_cap',qty:1}]},
- {name:'Fresh Carrot Juice (Central Kitchen)',category:'Central Kitchen',source:'central',price:20,image:'https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'ck_carrot',qty:1}]},
- {name:'Fresh Lemon Juice & Mint (Central Kitchen)',category:'Central Kitchen',source:'central',price:15,image:'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'ck_lemon',qty:1}]},
- {name:'Fresh Orange Juice (Central Kitchen)',category:'Central Kitchen',source:'central',price:18,image:'https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'ck_orange',qty:1}]},
- {name:'Earthy Shot (Central Kitchen)',category:'Central Kitchen',source:'central',price:12,image:'https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'ck_earthy',qty:1}]},
- {name:'Fresh Pomegranate Juice (Central Kitchen)',category:'Central Kitchen',source:'central',price:26,image:'https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=500&q=80',ingredients:[{itemId:'ck_pomegranate',qty:1}]}
-];
-const CHECK_SEED=['Check Central Kitchen bottled drinks delivery & stock','Prepare fresh Laban & Laban Mint batch (In-house)','Calibrate espresso grinder and check dose','Clean espresso machine and steam wand','Check milk fridge temperature and milk stock','Restock cups, lids, bottles and FY boxes','Clean frozen yogurt machine & display counter','Count cash register (closing)'];
-const WASTE_REASONS=['Spilled','Burnt shot','Expired','Wrong order','Equipment issue','Customer return','Other'];
-const CATEGORIES=['All','Coffee','Smoothies','Protein Shakes','Frozen Yogurt','In-House Laban','Central Kitchen'];
 
-const state={
- tab:'dashboard',user:null,recipeFilter:'All',aiBusy:false,
- baristas:LS.get('bm_baristas',null),latteImages:LS.get('bm_latte',null),
- items:LS.get('bm_items',null),recipes:LS.get('bm_recipes',null),
- logs:LS.get('bm_logs',[]),waste:LS.get('bm_waste',[]),
- checklist:LS.get('bm_checklist',null),checklistDate:LS.get('bm_checklistDate',''),
- foodics:LS.get('bm_foodics',{}),aiCfg:LS.get('bm_ai_cfg',{provider:'gemini',apiKey:'',model:''}),
- aiChat:LS.get('bm_ai_chat',[])
+const USERS_SEED = [
+  {id:'u_admin', name:'Admin (Owner)', password:'admin123', role:'super_admin', branchIds:['ww','bh','gm','am','ic'], isActive:true},
+  {id:'u_ho', name:'HO Manager', password:'ho123', role:'ho_manager', branchIds:['ww','bh','gm','am','ic'], isActive:true},
+  {id:'u_bm_ww', name:'BM West Walk', password:'bmw123', role:'branch_manager', branchIds:['ww'], isActive:true},
+  {id:'u_bm_bh', name:'BM Bani Hajar', password:'bmb123', role:'branch_manager', branchIds:['bh'], isActive:true},
+  {id:'u_sup_ww', name:'Supervisor WW', password:'sup123', role:'supervisor', branchIds:['ww'], isActive:true},
+  {id:'u_hb_ww', name:'Head Barista WW', password:'hb123', role:'head_barista', branchIds:['ww'], isActive:true},
+  {id:'u_bar_ww', name:'Barista WW', password:'barista1', role:'barista', branchIds:['ww'], isActive:true},
+  {id:'u_inv_ww', name:'Inventory WW', password:'inv123', role:'inventory_staff', branchIds:['ww'], isActive:true}
+];
+
+const ROLE_LABELS = {
+  super_admin:'Super Admin / Owner',
+  ho_manager:'Head Office Manager',
+  branch_manager:'Branch Manager',
+  supervisor:'Supervisor',
+  head_barista:'Head Barista',
+  barista:'Barista',
+  inventory_staff:'Inventory Staff'
 };
 
-function seed(){
- const savedVersion=LS.get('bm_menu_version','');
- if(!state.baristas)state.baristas=DEFAULT_BARISTAS.map(b=>({...b}));
- if(!state.latteImages)state.latteImages=[...DEFAULT_LATTE];
- if(!state.foodics)state.foodics={};
- if(!state.aiCfg)state.aiCfg={provider:'gemini',apiKey:'',model:''};
- if(!Array.isArray(state.aiChat))state.aiChat=[];
- if(savedVersion!==MENU_VERSION){
-  if(!state.items||savedVersion==='')state.items=ITEM_SEED.map(x=>({...x}));
-  const existing=state.recipes||[];const byName={};existing.forEach(r=>byName[r.name]=r);
-  state.recipes=RECIPE_SEED.map(s=>{const p=byName[s.name];return p?{...p,image:p.image||s.image,category:s.category,source:s.source,price:p.price||s.price}:{...s,id:uid()}});
-  existing.forEach(r=>{if(!state.recipes.find(x=>x.name===r.name))state.recipes.push(r)});
-  if(!state.checklist)state.checklist=CHECK_SEED.map(t=>({id:uid(),text:t,done:false}));
-  if(!state.checklistDate)state.checklistDate=new Date().toDateString();
-  LS.set('bm_menu_version',MENU_VERSION);
- }else{
-  if(!state.items)state.items=ITEM_SEED.map(x=>({...x}));
-  if(!state.recipes)state.recipes=RECIPE_SEED.map(r=>({...r,id:uid()}));
-  if(!state.checklist)state.checklist=CHECK_SEED.map(t=>({id:uid(),text:t,done:false}));
- }
- save();
-}
-function save(){
- const ok=[
-  LS.set('bm_baristas',state.baristas),LS.set('bm_latte',state.latteImages),
-  LS.set('bm_items',state.items),LS.set('bm_recipes',state.recipes),
-  LS.set('bm_logs',state.logs),LS.set('bm_waste',state.waste),
-  LS.set('bm_checklist',state.checklist),LS.set('bm_checklistDate',state.checklistDate),
-  LS.set('bm_foodics',state.foodics)
- ];
- if(!ok.every(x=>x))alert('⚠️ Storage is full! Delete some custom photos.');
-}
-function saveAICfg(){LS.set('bm_ai_cfg',state.aiCfg)}
-function saveAIChat(){LS.set('bm_ai_chat',state.aiChat.slice(-60))}
-function resetChecklistIfNewDay(){const today=new Date().toDateString();if(state.checklistDate!==today){state.checklist.forEach(t=>t.done=false);state.checklistDate=today;save()}}
+const ROLE_PERMS = {
+  super_admin:['*'],
+  ho_manager:['view_all','transfer','manage_menu','view_calibration','view_reports','sales','waste','stock','order','checklist','cost','expenses','attendance','calibration'],
+  branch_manager:['sales','waste','stock','order','checklist','cost','expenses','attendance','calibration','transfer','manage_users_branch'],
+  supervisor:['sales','waste','stock','order','checklist','cost','calibration','attendance'],
+  head_barista:['sales','waste','checklist','calibration'],
+  barista:['sales','waste','checklist'],
+  inventory_staff:['stock','order','transfer']
+};
 
-const itemById=id=>state.items.find(i=>i.id===id);
-const recipeById=id=>state.recipes.find(r=>r.id===id);
-const fmtDate=d=>{const dt=new Date(d);return dt.toLocaleDateString()+' '+dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const normalize=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
-function localDateISO(d=new Date()){const t=new Date(d.getTime()-d.getTimezoneOffset()*60000);return t.toISOString().slice(0,10)}
-function recipeCost(r){return r.ingredients.reduce((s,ing)=>{const it=itemById(ing.itemId);return s+(it?it.cost*ing.qty:0)},0)}
-function wasteCost(w){return (w.qty||0)*(w.cost||0)}
-function logRevenue(l){if(typeof l.price==='number')return l.price*l.qty;const r=recipeById(l.recipeId);return r?r.price*l.qty:0}
-function logCOGS(l){if(typeof l.cost==='number')return l.cost*l.qty;const r=recipeById(l.recipeId);return r?recipeCost(r)*l.qty:0}
-function getCostSummary(){let revenue=0,cogs=0;state.logs.forEach(l=>{revenue+=logRevenue(l);cogs+=logCOGS(l)});const waste=state.waste.reduce((s,w)=>s+wasteCost(w),0);const stockValue=state.items.reduce((s,i)=>s+i.stock*i.cost,0);return{revenue,cogs,waste,profit:revenue-cogs-waste,stockValue}}
-
-function togglePass(id){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password'}
-function doLogin(){
- const pass=document.getElementById('loginPass').value;const err=document.getElementById('loginError');
- const user=state.baristas.find(b=>b.password===pass);
- if(user){state.user=user;sessionStorage.setItem('bm_session',user.id);err.classList.add('hidden');document.getElementById('loginScreen').style.display='none';document.getElementById('appScreen').style.display='block';state.tab='dashboard';render()}
- else{err.classList.remove('hidden');document.getElementById('loginPass').value=''}
-}
-function logout(){if(!confirm('Log out now?'))return;sessionStorage.removeItem('bm_session');state.user=null;document.getElementById('appScreen').style.display='none';document.getElementById('loginScreen').style.display='flex';document.getElementById('loginPass').value='';document.getElementById('loginError').classList.add('hidden')}
-function checkSession(){const savedId=sessionStorage.getItem('bm_session');if(savedId){const u=state.baristas.find(b=>b.id===savedId);if(u){state.user=u;return true}sessionStorage.removeItem('bm_session')}return false}
-
-const TABS=[
- {id:'dashboard',label:'Home',icon:'🏠'},{id:'stock',label:'Stock',icon:'📦'},
- {id:'recipes',label:'Recipes',icon:'📖'},{id:'order',label:'Order',icon:'🛒'},
- {id:'waste',label:'Waste',icon:'🗑️'},{id:'cost',label:'Cost',icon:'💰'},
- {id:'checklist',label:'Checklist',icon:'✅'},{id:'ai',label:'Barista AI',icon:'🤖'},
- {id:'admin',label:'Admin',icon:'👥',adminOnly:true}
+const ITEMS_SEED = [
+  {id:'beans', name:'Espresso Beans', unit:'g', cost:0.08, min:1000, defaultStock:5000, expiryDays:90},
+  {id:'milk', name:'Fresh Milk', unit:'ml', cost:0.006, min:6000, defaultStock:30000, expiryDays:7},
+  {id:'condensed', name:'Condensed Milk', unit:'ml', cost:0.015, min:1500, defaultStock:6000, expiryDays:30},
+  {id:'water', name:'Filtered Water', unit:'ml', cost:0, min:10000, defaultStock:99999, expiryDays:0},
+  {id:'ice', name:'Ice', unit:'g', cost:0.001, min:4000, defaultStock:20000, expiryDays:3},
+  {id:'sugar', name:'Sugar', unit:'g', cost:0.004, min:500, defaultStock:3000, expiryDays:365},
+  {id:'vanilla', name:'Vanilla Syrup', unit:'ml', cost:0.025, min:400, defaultStock:2000, expiryDays:180},
+  {id:'choc', name:'Chocolate Syrup', unit:'g', cost:0.03, min:400, defaultStock:2000, expiryDays:180},
+  {id:'matcha', name:'Matcha Powder', unit:'g', cost:0.45, min:200, defaultStock:800, expiryDays:120},
+  {id:'pink', name:'Pink Puree', unit:'ml', cost:0.03, min:300, defaultStock:1500, expiryDays:30},
+  {id:'banana', name:'Frozen Banana', unit:'g', cost:0.008, min:1000, defaultStock:5000, expiryDays:60},
+  {id:'berries', name:'Mixed Berries', unit:'g', cost:0.025, min:600, defaultStock:3000, expiryDays:60},
+  {id:'cocoberry', name:'Cocoberry Puree', unit:'g', cost:0.025, min:500, defaultStock:2500, expiryDays:60},
+  {id:'protein', name:'Protein Powder', unit:'g', cost:0.12, min:300, defaultStock:1500, expiryDays:365},
+  {id:'peanut', name:'Peanut Butter', unit:'g', cost:0.03, min:300, defaultStock:1500, expiryDays:180},
+  {id:'collagen', name:'Berry Collagen', unit:'g', cost:0.08, min:200, defaultStock:1000, expiryDays:180},
+  {id:'yogurt_base', name:'Frozen Yogurt Mix', unit:'g', cost:0.015, min:3000, defaultStock:15000, expiryDays:7},
+  {id:'mango', name:'Mango Puree', unit:'g', cost:0.02, min:500, defaultStock:2500, expiryDays:30},
+  {id:'laban', name:'Laban Base', unit:'ml', cost:0.008, min:2000, defaultStock:10000, expiryDays:5},
+  {id:'mint', name:'Fresh Mint', unit:'g', cost:0.02, min:100, defaultStock:500, expiryDays:7},
+  {id:'ck_carrot', name:'[CK] Carrot Juice Bottle', unit:'pcs', cost:9, min:10, defaultStock:40, expiryDays:5},
+  {id:'ck_lemon', name:'[CK] Lemon & Mint Bottle', unit:'pcs', cost:7, min:10, defaultStock:40, expiryDays:5},
+  {id:'ck_orange', name:'[CK] Orange Juice Bottle', unit:'pcs', cost:8.5, min:10, defaultStock:40, expiryDays:5},
+  {id:'ck_earthy', name:'[CK] Earthy Shot Bottle', unit:'pcs', cost:6, min:8, defaultStock:30, expiryDays:5},
+  {id:'ck_pom', name:'[CK] Pomegranate Bottle', unit:'pcs', cost:12, min:8, defaultStock:30, expiryDays:5},
+  {id:'hot_cup', name:'Hot Paper Cup', unit:'pcs', cost:0.4, min:100, defaultStock:500, expiryDays:0},
+  {id:'hot_lid', name:'Hot Cup Lid', unit:'pcs', cost:0.15, min:100, defaultStock:500, expiryDays:0},
+  {id:'cold_cup', name:'Cold PET Cup', unit:'pcs', cost:0.45, min:120, defaultStock:600, expiryDays:0},
+  {id:'cold_lid', name:'Cold Cup Lid', unit:'pcs', cost:0.15, min:120, defaultStock:600, expiryDays:0},
+  {id:'bottle', name:'Laban Bottle', unit:'pcs', cost:0.5, min:80, defaultStock:300, expiryDays:0},
+  {id:'bcap', name:'Bottle Cap & Label', unit:'pcs', cost:0.2, min:80, defaultStock:300, expiryDays:0},
+  {id:'fy_cup', name:'FY Cup', unit:'pcs', cost:0.4, min:100, defaultStock:400, expiryDays:0},
+  {id:'fy_box6', name:'FY Box 6pc', unit:'pcs', cost:4, min:10, defaultStock:50, expiryDays:0},
+  {id:'fy_box12', name:'FY Box 12pc', unit:'pcs', cost:7, min:8, defaultStock:30, expiryDays:0}
 ];
-function renderNav(){const tabs=TABS.filter(t=>!t.adminOnly||state.user.isAdmin);document.getElementById('nav').innerHTML=tabs.map(t=>`<button onclick="setTab('${t.id}')" class="px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition ${state.tab===t.id?'bg-coffee-500 text-white shadow':'hover:bg-coffee-700 text-coffee-200'}">${t.icon} ${t.label}</button>`).join('')}
-function setTab(t){state.tab=t;render()}
-function setRecipeFilter(c){state.recipeFilter=c;render()}
 
-/* AI */
-function aiAvailable(){return !!(state.aiCfg&&state.aiCfg.apiKey&&state.aiCfg.apiKey.trim())}
-async function aiCall(promptText,imageDataUrl,systemText){
- const cfg=state.aiCfg;if(!cfg.apiKey)throw new Error('No API key set');
- if(cfg.provider==='openai'){
-  const content=[];if(promptText)content.push({type:'text',text:promptText});if(imageDataUrl)content.push({type:'image_url',image_url:{url:imageDataUrl}});
-  const messages=[];if(systemText)messages.push({role:'system',content:systemText});messages.push({role:'user',content});
-  const res=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKey},body:JSON.stringify({model:cfg.model||'gpt-4o-mini',messages,temperature:0.2,max_tokens:2000})});
-  if(!res.ok)throw new Error('OpenAI error '+res.status);
-  const data=await res.json();return data.choices?.[0]?.message?.content||'';
- }else{
-  const model=cfg.model||'gemini-2.0-flash';const parts=[];
-  if(promptText)parts.push({text:promptText});
-  if(imageDataUrl){const m=imageDataUrl.match(/^data:(.*?);base64,(.*)$/);if(m)parts.push({inline_data:{mime_type:m[1],data:m[2]}})}
-  const body={contents:[{role:'user',parts}],generationConfig:{temperature:0.2,maxOutputTokens:4096}};
-  if(systemText)body.systemInstruction={parts:[{text:systemText}]};
-  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(!res.ok){const t=await res.text();throw new Error('Gemini error '+res.status+' '+t.slice(0,100))}
-  const data=await res.json();return (data.candidates?.[0]?.content?.parts||[]).map(p=>p.text).filter(Boolean).join('\n');
- }
-}
-function extractJSON(text){
- if(!text)return null;try{return JSON.parse(text)}catch{}
- const fence=text.match(/```(?:json)?\s*([\s\S]*?)```/i);if(fence){try{return JSON.parse(fence[1])}catch{}}
- const first=text.indexOf('{');const last=text.lastIndexOf('}');if(first!==-1&&last>first){try{return JSON.parse(text.slice(first,last+1))}catch{}}
- return null;
-}
-function findMentionedRecipe(t){
- let best=null,bestScore=0;
- state.recipes.forEach(r=>{
-  const rn=normalize(r.name);
-  if(t.includes(rn)){if(100>bestScore){best=r;bestScore=100}return}
-  const words=rn.split(' ').filter(w=>w.length>=4);
-  const hits=words.filter(w=>t.includes(w)).length;
-  const score=hits+(hits===words.length&&words.length>0?2:0);
-  if(hits>0&&score>bestScore){bestScore=score;best=r}
- });
- return bestScore>=2?best:null;
-}
-function findMentionedItem(t){
- let best=null,bestScore=0;
- state.items.forEach(i=>{
-  const n=normalize(i.name.replace(/\[ck\]/gi,''));
-  const words=n.split(' ').filter(w=>w.length>=4);
-  const hits=words.filter(w=>t.includes(w)).length;
-  if(hits>bestScore){bestScore=hits;best=i}
- });
- return bestScore>=2?best:null;
-}
-function localAIAnswer(q){
- const t=q.toLowerCase();const costs=getCostSummary();const today=new Date().toDateString();const weekAgo=Date.now()-7*24*3600*1000;
- const rec=findMentionedRecipe(t);
- if(rec&&/(cost|margin|profit|price|recipe|ingredient|make|how)/.test(t)){
-  const c=recipeCost(rec);const prof=rec.price-c;const mg=rec.price>0?prof/rec.price*100:0;
-  return `☕ ${rec.name}\n• Price: ${rec.price} QAR\n• Cost: QAR ${c.toFixed(2)}\n• Profit: QAR ${prof.toFixed(2)} (${mg.toFixed(1)}% margin)\n• ${rec.source==='central'?'Delivered from Central Kitchen':'Made in-house by barista'}\n• Ingredients: ${rec.ingredients.map(ing=>{const it=itemById(ing.itemId);return (it?it.name:'?')+' '+ing.qty+' '+(it?it.unit:'')}).join(', ')}`;
- }
- const item=findMentionedItem(t);
- if(item&&/(stock|left|how much|qty|quantity|remaining)/.test(t)){
-  return `📦 ${item.name}\n• Current stock: ${item.stock} ${item.unit}\n• Minimum: ${item.min} ${item.unit}\n• Status: ${item.stock<=item.min?'⚠️ LOW — needs reorder':'✅ OK'}\n• Unit cost: QAR ${(item.cost||0).toFixed(3)}`;
- }
- if(/(order|reorder|buy|purchase|requisition)/.test(t)){
-  const s=getSuggestions();if(!s.length)return '✅ Nothing needs ordering right now. All items are above minimum stock.';
-  return '🛒 Suggested orders (3-day lead time):\n'+s.slice(0,10).map(i=>`• ${i.name}: +${i.suggested} ${i.unit} (stock ${i.stock}, avg ${i.avgDaily.toFixed(1)}/day) — est. QAR ${(i.suggested*(i.cost||0)).toFixed(2)}`).join('\n');
- }
- if(/(low stock|low|shortage|out of stock|running out)/.test(t)){
-  const low=state.items.filter(i=>i.stock<=i.min);if(!low.length)return '✅ No low stock items. Everything is above minimum level.';
-  return '⚠️ Low stock items:\n'+low.map(i=>`• ${i.name}: ${i.stock} ${i.unit} (min ${i.min})`).join('\n');
- }
- if(/(profit|revenue|cost|money|financial|margin|p&l)/.test(t)){
-  const margin=costs.revenue>0?costs.profit/costs.revenue*100:0;
-  return `💰 Financial summary (QAR)\n• Revenue: ${costs.revenue.toFixed(0)}\n• COGS: ${costs.cogs.toFixed(0)}\n• Waste: ${costs.waste.toFixed(0)}\n• Net profit: ${costs.profit.toFixed(0)} (${margin.toFixed(1)}% margin)\n• Current stock value: ${costs.stockValue.toFixed(2)}`;
- }
- if(/(waste|loss|spill|expired|burnt)/.test(t)){
-  const total=state.waste.reduce((s,w)=>s+wasteCost(w),0);
-  const week=state.waste.filter(w=>new Date(w.date).getTime()>=weekAgo);const weekCost=week.reduce((s,w)=>s+wasteCost(w),0);
-  const top={};state.waste.forEach(w=>{top[w.itemName]=(top[w.itemName]||0)+wasteCost(w)});
-  const topList=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  return `🗑️ Waste report\n• Total loss: QAR ${total.toFixed(2)} (${state.waste.length} events)\n• Last 7 days: QAR ${weekCost.toFixed(2)} (${week.length} events)`+(topList.length?'\n• Biggest losses:\n'+topList.map(([n,v])=>`  – ${n}: QAR ${v.toFixed(2)}`).join('\n'):'');
- }
- if(/(top|best|popular|most sold|selling)/.test(t)){
-  const map={};state.logs.forEach(l=>{map[l.recipeId]=(map[l.recipeId]||0)+l.qty});
-  const arr=Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  if(!arr.length)return "No sales logged yet, so I can't rank products.";
-  return '🏆 Top selling items:\n'+arr.map(([id,q],i)=>{const r=recipeById(id);return `${i+1}. ${r?r.name:'Unknown'} — ${q} sold`}).join('\n');
- }
- if(/(today|daily|summary|report)/.test(t)){
-  const todayLogs=state.logs.filter(l=>new Date(l.date).toDateString()===today);
-  const qty=todayLogs.reduce((s,l)=>s+l.qty,0);const rev=todayLogs.reduce((s,l)=>s+logRevenue(l),0);
-  const low=state.items.filter(i=>i.stock<=i.min).length;const done=state.checklist.filter(x=>x.done).length;
-  const fd=state.foodics[localDateISO()];
-  return `📅 Today's summary\n• Drinks sold: ${qty}\n• Revenue: QAR ${rev.toFixed(2)}\n• Low stock items: ${low}\n• Checklist: ${done}/${state.checklist.length} done\n• Foodics midnight sync: ${fd?'✅ imported ('+fd.count+' drinks)':'⚠️ not imported yet'}`;
- }
- if(/(checklist|task|to.?do)/.test(t)){
-  const done=state.checklist.filter(x=>x.done).length;const pending=state.checklist.filter(x=>!x.done);
-  return `✅ Checklist: ${done}/${state.checklist.length} completed`+(pending.length?'\nPending:\n'+pending.map(x=>'• '+x.text).join('\n'):'\nAll tasks are done 🎉');
- }
- if(/(help|what can you|how to)/.test(t)){
-  return `🤖 I'm Barista AI. I can help with:\n• Stock levels & low stock alerts\n• Order suggestions\n• Cost, profit, waste reports\n• Recipe cost & margins\n• Daily summary & checklist\n• Reading Foodics Product Mix screenshots (add an API key in Admin → AI Settings)\nTry: "What should I order?", "Profit this week", "Cost of Café Latte"`;
- }
- return `Here's a quick overview:\n• ${state.recipes.length} menu items · ${state.items.length} stock items\n• Low stock: ${state.items.filter(i=>i.stock<=i.min).length}\n• Revenue: QAR ${costs.revenue.toFixed(0)} · Profit: QAR ${costs.profit.toFixed(0)}\n\nAsk me: "Today's summary", "What should I order?", "Cost of Café Latte", or "Profit this week".`;
-}
-function buildAIContext(){
- const costs=getCostSummary();
- const low=state.items.filter(i=>i.stock<=i.min).map(i=>`${i.name}: ${i.stock}${i.unit} (min ${i.min})`);
- const today=new Date().toDateString();
- const todayLogs=state.logs.filter(l=>new Date(l.date).toDateString()===today);
- const todayQty=todayLogs.reduce((s,l)=>s+l.qty,0);const todayRev=todayLogs.reduce((s,l)=>s+logRevenue(l),0);
- const sugg=getSuggestions().slice(0,10).map(i=>`${i.name}: +${i.suggested} ${i.unit}`);
- const menu=state.recipes.map(r=>`${r.name} | ${r.category} | ${r.source} | price ${r.price} QAR | cost ${recipeCost(r).toFixed(2)}`);
- const done=state.checklist.filter(t=>t.done).length;const fd=state.foodics[localDateISO()];
- return `Business: Wrap & Go coffee shop (Qatar). Currency: QAR.\nDate: ${new Date().toDateString()}\nRevenue total: ${costs.revenue.toFixed(2)} | COGS: ${costs.cogs.toFixed(2)} | Waste: ${costs.waste.toFixed(2)} | Net profit: ${costs.profit.toFixed(2)} | Stock value: ${costs.stockValue.toFixed(2)}\nToday: ${todayQty} drinks sold, revenue ${todayRev.toFixed(2)} QAR\nChecklist: ${done}/${state.checklist.length} done\nFoodics today: ${fd?'imported ('+fd.count+' drinks)':'not imported'}\nLow stock: ${low.length?low.join('; '):'none'}\nOrder suggestions: ${sugg.length?sugg.join('; '):'none'}\nMenu (name | category | source | price | cost):\n${menu.join('\n')}`;
-}
-function clearAIChat(){if(!confirm('Clear chat history?'))return;state.aiChat=[];saveAIChat();render()}
-async function askAI(q){
- if(!q||!q.trim())return;
- state.aiChat.push({role:'user',content:q.trim()});state.aiBusy=true;saveAIChat();render();
- let ans='';
- if(aiAvailable()){
-  try{
-   const sys=`You are "Barista AI", the assistant inside the Wrap & Go Barista Manager app. Answer concisely and practically (short bullet points). Reply in the same language as the user (Bangla or English). Use ONLY the live data below. If something is not in the data, say you don't have it. Never invent numbers.\n\nLIVE DATA:\n${buildAIContext()}`;
-   ans=await aiCall(q.trim(),null,sys);
-   if(!ans||!ans.trim())throw new Error('Empty response');
-  }catch(err){ans=localAIAnswer(q)+`\n\n(⚠️ AI service error: ${err.message}. Answered locally instead.)`}
- }else{ans=localAIAnswer(q)}
- state.aiChat.push({role:'assistant',content:ans.trim()});state.aiBusy=false;saveAIChat();render();
- setTimeout(()=>{const i=document.getElementById('aiInput');if(i)i.focus()},60);
-}
-function sendAI(e){e.preventDefault();const input=document.getElementById('aiInput');const q=input.value.trim();if(!q)return;input.value='';askAI(q)}
+const MENU_SEED = [
+  // COFFEE
+  {id:'m1', name:'Hot Spanish Latte', category:'Coffee', source:'in-house', price:22, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:110},{itemId:'condensed',qty:60},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {id:'m2', name:'Cappuccino', category:'Coffee', source:'in-house', price:16, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:150},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {id:'m3', name:'Americano', category:'Coffee', source:'in-house', price:15, ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:180},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {id:'m4', name:'Café Latte', category:'Coffee', source:'in-house', price:19, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:180},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {id:'m5', name:'Flat White', category:'Coffee', source:'in-house', price:17, ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:140},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {id:'m6', name:'Cortado', category:'Coffee', source:'in-house', price:16, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:60},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {id:'m7', name:'Iced Café Latte', category:'Coffee', source:'in-house', price:19, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:150},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m8', name:'Iced Flat White', category:'Coffee', source:'in-house', price:17, ingredients:[{itemId:'beans',qty:20},{itemId:'milk',qty:130},{itemId:'ice',qty:130},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m9', name:'Iced Spanish Latte', category:'Coffee', source:'in-house', price:22, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:100},{itemId:'condensed',qty:60},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m10', name:'Iced Americano', category:'Coffee', source:'in-house', price:15, ingredients:[{itemId:'beans',qty:18},{itemId:'water',qty:150},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m11', name:'Iced Cappuccino', category:'Coffee', source:'in-house', price:16, ingredients:[{itemId:'beans',qty:18},{itemId:'milk',qty:130},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m12', name:'Pink Matcha', category:'Coffee', source:'in-house', price:29, ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:150},{itemId:'pink',qty:40},{itemId:'ice',qty:120},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m13', name:'Hot Matcha', category:'Coffee', source:'in-house', price:27, ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:200},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
+  {id:'m14', name:'Iced Matcha', category:'Coffee', source:'in-house', price:27, ingredients:[{itemId:'matcha',qty:5},{itemId:'milk',qty:160},{itemId:'ice',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  // SMOOTHIES
+  {id:'m15', name:'Blue Banana Smoothie', category:'Smoothies', source:'in-house', price:26, ingredients:[{itemId:'banana',qty:150},{itemId:'berries',qty:40},{itemId:'milk',qty:100},{itemId:'ice',qty:80},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m16', name:'Cocoberry Smoothie', category:'Smoothies', source:'in-house', price:26, ingredients:[{itemId:'cocoberry',qty:120},{itemId:'banana',qty:100},{itemId:'milk',qty:100},{itemId:'ice',qty:80},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  // PROTEIN SHAKES
+  {id:'m17', name:'Chocolate Boost', category:'Protein Shakes', source:'in-house', price:32, ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'peanut',qty:25},{itemId:'choc',qty:15},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m18', name:'Pink Power Blend', category:'Protein Shakes', source:'in-house', price:32, ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'pink',qty:40},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m19', name:'Golden Fuel', category:'Protein Shakes', source:'in-house', price:32, ingredients:[{itemId:'protein',qty:30},{itemId:'banana',qty:100},{itemId:'peanut',qty:30},{itemId:'mango',qty:30},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  {id:'m20', name:'Berry Collagen', category:'Protein Shakes', source:'in-house', price:32, ingredients:[{itemId:'protein',qty:20},{itemId:'collagen',qty:15},{itemId:'banana',qty:100},{itemId:'berries',qty:50},{itemId:'milk',qty:150},{itemId:'cold_cup',qty:1},{itemId:'cold_lid',qty:1}]},
+  // FY
+  {id:'m21', name:'Frozen Yogurt Box 12pc', category:'Frozen Yogurt', source:'in-house', price:250, ingredients:[{itemId:'yogurt_base',qty:1080},{itemId:'fy_cup',qty:12},{itemId:'fy_box12',qty:1}]},
+  {id:'m22', name:'Frozen Yogurt Box 6pc', category:'Frozen Yogurt', source:'in-house', price:130, ingredients:[{itemId:'yogurt_base',qty:540},{itemId:'fy_cup',qty:6},{itemId:'fy_box6',qty:1}]},
+  {id:'m23', name:'Mango Frozen Yogurt', category:'Frozen Yogurt', source:'in-house', price:24, ingredients:[{itemId:'yogurt_base',qty:180},{itemId:'mango',qty:50},{itemId:'fy_cup',qty:1}]},
+  {id:'m24', name:'Frozen Yogurt Plain', category:'Frozen Yogurt', source:'in-house', price:22, ingredients:[{itemId:'yogurt_base',qty:200},{itemId:'fy_cup',qty:1}]},
+  // LABAN IN-HOUSE
+  {id:'m25', name:'Fresh Laban', category:'In-House Laban', source:'in-house', price:12, ingredients:[{itemId:'laban',qty:250},{itemId:'bottle',qty:1},{itemId:'bcap',qty:1}]},
+  {id:'m26', name:'Fresh Laban & Mint', category:'In-House Laban', source:'in-house', price:14, ingredients:[{itemId:'laban',qty:250},{itemId:'mint',qty:5},{itemId:'bottle',qty:1},{itemId:'bcap',qty:1}]},
+  // CENTRAL KITCHEN
+  {id:'m27', name:'Carrot Juice (CK)', category:'Central Kitchen', source:'central', price:20, ingredients:[{itemId:'ck_carrot',qty:1}]},
+  {id:'m28', name:'Lemon Mint (CK)', category:'Central Kitchen', source:'central', price:15, ingredients:[{itemId:'ck_lemon',qty:1}]},
+  {id:'m29', name:'Orange Juice (CK)', category:'Central Kitchen', source:'central', price:18, ingredients:[{itemId:'ck_orange',qty:1}]},
+  {id:'m30', name:'Earthy Shot (CK)', category:'Central Kitchen', source:'central', price:12, ingredients:[{itemId:'ck_earthy',qty:1}]},
+  {id:'m31', name:'Pomegranate (CK)', category:'Central Kitchen', source:'central', price:26, ingredients:[{itemId:'ck_pom',qty:1}]}
+];
 
-/* Foodics */
-let foodicsRows=[];let foodicsImageData=null;
-function matchRecipe(name){
- const n=normalize(name);if(!n)return null;
- const tokens=n.split(' ').filter(t=>t.length>2);
- let best=null,bestScore=0;
- state.recipes.forEach(r=>{
-  const rn=normalize(r.name);
-  if(rn===n){best=r;bestScore=999;return}
-  let score=0;
-  if(rn.includes(n)||n.includes(rn))score+=5;
-  const rt=rn.split(' ').filter(t=>t.length>2);
-  const common=rt.filter(t=>tokens.includes(t)).length;
-  score+=common*2-Math.abs(rt.length-tokens.length)*0.3;
-  if(n.includes('iced')!==rn.includes('iced'))score-=1.5;
-  if(n.includes('box')!==rn.includes('box'))score-=3;
-  if(score>bestScore){bestScore=score;best=r}
- });
- return bestScore>=2.5?best:null;
+const CHECK_OPEN_SEED = ['Unlock register, count opening float','Turn on espresso machine & let stabilize','Check fridge temps (milk, dairy)','Restock display & smallwares','Check CK bottles delivery against invoice','Log opening calibration shot','Sanitize steam wands & portafilters'];
+const CHECK_CLOSE_SEED = ['Clean espresso machine (backflush)','Empty grinder hopper & wipe','Count cash & log closing','Dispose expired items & log waste','Restock for next shift','Mop floor & sanitize counters','Turn off equipment safely'];
+const WASTE_REASONS = ['Spilled','Burnt shot','Expired','Wrong order','Equipment issue','Customer return','Other'];
+const EXPENSE_CATS = ['Rent','Utilities','Salaries','Supplies','Maintenance','Marketing','Misc'];
+const CALIB_TASTE = ['Balanced','Sour (under-extracted)','Bitter (over-extracted)','Weak','Strong','Off-flavor'];
+const CALIB_STATUS = ['Optimal','Needs Adjustment','Adjusted','Failed'];
+const TRANSFER_STATUSES = ['pending','approved','dispatched','received','rejected'];
+
+/* ═══════ STATE ═══════ */
+const state = {
+  tab:'dashboard',
+  user:null,
+  currentBranch:LS.get('bm_current_branch','ww'), // null = All Branches
+  recipeFilter:'All',
+  branches:LS.get('bm_branches',null),
+  users:LS.get('bm_users',null),
+  items:LS.get('bm_items',null),
+  menu:LS.get('bm_menu',null),
+  stock:LS.get('bm_stock',null),            // {branchId:{itemId:{qty,min,cost,expiry}}}
+  sales:LS.get('bm_sales',[]),              // [{id,branchId,menuId,qty,price,cost,by,date,shift,note}]
+  waste:LS.get('bm_waste',[]),
+  transfers:LS.get('bm_transfers',[]),
+  calibrations:LS.get('bm_calibs',[]),
+  checklists:LS.get('bm_checklists',[]),    // [{id,branchId,type,date,tasks:[],by}]
+  expenses:LS.get('bm_expenses',[]),
+  attendance:LS.get('bm_attendance',[]),
+  menuOverrides:LS.get('bm_menu_overrides',{}), // {branchId:{menuId:{price?,available?}}}
+  logs:LS.get('bm_logs',[]),                // legacy foodics logs
+  foodics:LS.get('bm_foodics',{})
+};
+
+/* ═══════ SEED & MIGRATION ═══════ */
+function seed() {
+  const ver = LS.get('bm_version','');
+  if (ver !== APP_VERSION) {
+    if (!state.branches) state.branches = BRANCHES_SEED.map(b=>({...b,createdAt:nowISO(),updatedAt:nowISO()}));
+    if (!state.users) state.users = USERS_SEED.map(u=>({...u}));
+    if (!state.items) state.items = ITEMS_SEED.map(i=>({...i}));
+    if (!state.menu) state.menu = MENU_SEED.map(m=>({...m}));
+
+    // Seed stock per branch
+    if (!state.stock) {
+      state.stock = {};
+      state.branches.forEach(b => {
+        state.stock[b.id] = {};
+        state.items.forEach(it => {
+          state.stock[b.id][it.id] = {qty:it.defaultStock, min:it.min, cost:it.cost, expiry:null};
+        });
+      });
+    }
+
+    // Seed checklists for today if empty
+    if (state.checklists.length === 0) {
+      state.branches.forEach(b => {
+        state.checklists.push({id:uid(),branchId:b.id,type:'open',date:todayISO(),tasks:CHECK_OPEN_SEED.map(t=>({id:uid(),text:t,done:false})),by:'system'});
+        state.checklists.push({id:uid(),branchId:b.id,type:'close',date:todayISO(),tasks:CHECK_CLOSE_SEED.map(t=>({id:uid(),text:t,done:false})),by:'system'});
+      });
+    }
+
+    LS.set('bm_version', APP_VERSION);
+  }
+  // Ensure shape
+  if (!state.branches) state.branches = [];
+  if (!state.users) state.users = [];
+  if (!state.items) state.items = [];
+  if (!state.menu) state.menu = [];
+  if (!state.stock) state.stock = {};
+  if (!state.menuOverrides) state.menuOverrides = {};
+  saveAll();
 }
-function buildFoodicsRow(name,qty,revenue){const r=matchRecipe(name);return{raw:name,recipeId:r?r.id:'',qty:Math.max(0,Math.round(qty||0)),revenue:revenue||0}}
-function openFoodicsImport(){
- foodicsRows=[];foodicsImageData=null;
- openModal(`
-  <div class="flex items-center justify-between mb-4">
-   <h3 class="text-lg font-bold text-coffee-800">🌙 Foodics Product Mix Import</h3>
-   <button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button>
-  </div>
-  <p class="text-xs text-coffee-500 mb-3">Upload the Foodics Product Mix screenshot taken at 12:00 AM. Barista AI reads the products & quantities, matches them to the menu, and logs all sales at once.</p>
-  <label class="text-xs font-semibold text-coffee-600">Sales date</label>
-  <input id="foodicsDate" type="date" value="${localDateISO()}" class="w-full mb-3 mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none">
-  <label class="block mb-2">
-   <span class="text-xs font-semibold text-coffee-600">Foodics screenshot</span>
-   <input type="file" id="foodicsFile" accept="image/*" onchange="handleFoodicsFile(event)" class="w-full mt-1 text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-coffee-600 file:text-white file:text-xs file:font-semibold">
-  </label>
-  <div id="foodicsPreview" class="mb-3"></div>
-  ${aiAvailable()?`<button type="button" onclick="foodicsAIExtract()" id="foodicsAIBtn" class="w-full bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">🤖 Read with Barista AI</button>`:`<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900">⚠️ AI image reading needs an API key. Add a free Gemini key in <strong>Admin → 🤖 Barista AI Settings</strong> (Admin only).<br>You can still import manually below.</div>`}
-  <details class="mt-3">
-   <summary class="text-xs font-semibold text-coffee-600 cursor-pointer">✍️ Or paste report text manually</summary>
-   <textarea id="foodicsText" rows="4" placeholder="One item per line, e.g.&#10;Iced Spanish Latte 12 264&#10;Café Latte 20 380" class="w-full mt-2 px-3 py-2 rounded-xl border border-coffee-200 text-xs outline-none"></textarea>
-   <button type="button" onclick="foodicsParseText()" class="mt-2 w-full bg-coffee-100 hover:bg-coffee-200 text-coffee-800 font-semibold text-xs py-2 rounded-xl transition">Parse text</button>
-  </details>
-  <div id="foodicsRows" class="mt-4"></div>
-  <div class="flex gap-2 pt-3">
-   <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">Cancel</button>
-   <button type="button" onclick="foodicsConfirm()" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">✅ Confirm & Log Sales</button>
-  </div>
- `);
- renderFoodicsRows();
-}
-async function handleFoodicsFile(e){
- const file=e.target.files&&e.target.files[0];if(!file)return;
- try{
-  foodicsImageData=await resizeImage(file,1400,0.82);
-  const pv=document.getElementById('foodicsPreview');
-  if(pv)pv.innerHTML=`<img src="${foodicsImageData}" class="w-full max-h-52 object-contain rounded-xl border border-coffee-100 bg-coffee-50">`;
- }catch(err){alert('Image load failed')}
-}
-async function foodicsAIExtract(){
- if(!foodicsImageData){alert('Please choose the Foodics screenshot first');return}
- if(!aiAvailable()){alert('Add an API key in Admin → Barista AI Settings first');return}
- const btn=document.getElementById('foodicsAIBtn');
- if(btn){btn.disabled=true;btn.textContent='⏳ Reading screenshot…'}
- try{
-  const prompt=`This is a Foodics POS "Product Mix" report screenshot from a coffee shop. Extract every product line with its quantity sold. Return ONLY valid JSON (no markdown) in this exact shape:\n{"items":[{"name":"Product name exactly as shown","qty":12,"revenue":264.00}]}\nRules: qty is the number of units sold (integer). revenue is the net sales amount if visible, otherwise 0. Include all product rows. Do not add commentary.`;
-  const out=await aiCall(prompt,foodicsImageData,'You are a precise POS report extractor. You always answer with JSON only.');
-  const json=extractJSON(out);
-  const items=json&&(Array.isArray(json)?json:json.items);
-  if(!items||!items.length)throw new Error('No product rows found');
-  foodicsRows=items.map(it=>buildFoodicsRow(it.name||it.product||'',it.qty||it.quantity||0,it.revenue||it.net||it.total||0));
-  renderFoodicsRows();
- }catch(err){alert('AI read failed: '+err.message+'\n\nYou can paste the report text manually below.')}
- finally{if(btn){btn.disabled=false;btn.textContent='🤖 Read with Barista AI'}}
-}
-function foodicsParseText(){
- const el=document.getElementById('foodicsText');const txt=el?el.value:'';
- const lines=txt.split('\n').map(l=>l.trim()).filter(Boolean);const rows=[];
- lines.forEach(line=>{
-  const m=line.match(/^(.*?)[\s\t]+([0-9]+(?:\.[0-9]+)?)(?:[\s\t]+([0-9.,]+))?\s*$/);
-  if(!m)return;
-  const name=m[1].trim();const qty=parseFloat(m[2]);const rev=m[3]?parseFloat(m[3].replace(/,/g,'')):0;
-  if(!name||isNaN(qty))return;
-  rows.push(buildFoodicsRow(name,qty,rev));
- });
- if(!rows.length){alert('Could not parse. Paste one item per line like:\nIced Spanish Latte 12 264');return}
- foodicsRows=rows;renderFoodicsRows();
-}
-function updateFoodicsRow(idx,field,value){if(!foodicsRows[idx])return;foodicsRows[idx][field]=value;renderFoodicsRows()}
-function foodicsRemoveRow(idx){foodicsRows.splice(idx,1);renderFoodicsRows()}
-function renderFoodicsRows(){
- const box=document.getElementById('foodicsRows');if(!box)return;
- if(!foodicsRows.length){box.innerHTML=`<p class="text-xs text-coffee-400 text-center py-4">No rows yet. Upload a screenshot or paste report text.</p>`;return}
- const total=foodicsRows.reduce((s,r)=>{const rec=recipeById(r.recipeId);const rev=r.revenue||(rec?rec.price*r.qty:0);return s+rev},0);
- box.innerHTML=`<div class="space-y-2">
-  ${foodicsRows.map((row,idx)=>{
-   const rec=recipeById(row.recipeId);const rev=row.revenue||(rec?rec.price*row.qty:0);
-   return `<div class="bg-coffee-50 rounded-xl p-2.5 space-y-1.5">
-    <div class="flex items-center justify-between gap-2">
-     <p class="text-xs font-semibold text-coffee-800 truncate">${esc(row.raw||'Item')}</p>
-     <button type="button" onclick="foodicsRemoveRow(${idx})" class="text-red-400 text-xs px-1">✕</button>
-    </div>
-    <div class="flex gap-2 items-center">
-     <select onchange="updateFoodicsRow(${idx},'recipeId',this.value)" class="flex-1 px-2 py-1.5 rounded-lg border border-coffee-200 text-xs bg-white outline-none">
-      <option value="">— not matched —</option>
-      ${state.recipes.map(r=>`<option value="${r.id}" ${r.id===row.recipeId?'selected':''}>${esc(r.name)}</option>`).join('')}
-     </select>
-     <input type="number" min="0" value="${row.qty}" onchange="updateFoodicsRow(${idx},'qty',parseInt(this.value)||0)" class="w-16 px-2 py-1.5 rounded-lg border border-coffee-200 text-xs bg-white outline-none">
-     <span class="text-xs font-bold text-coffee-700 w-20 text-right">QAR ${rev.toFixed(2)}</span>
-    </div>
-   </div>`;
-  }).join('')}
- </div>
- <div class="mt-3 pt-3 border-t border-coffee-100 flex justify-between text-sm font-bold">
-  <span class="text-coffee-600">Total (${foodicsRows.filter(r=>r.recipeId&&r.qty).length} rows)</span>
-  <span class="text-coffee-800">QAR ${total.toFixed(2)}</span>
- </div>`;
-}
-function foodicsConfirm(){
- const dateInput=document.getElementById('foodicsDate');
- const dateStr=(dateInput&&dateInput.value)?dateInput.value:localDateISO();
- const dateISO=new Date(dateStr+'T12:00:00').toISOString();
- let count=0,revenue=0,rowsUsed=0;
- foodicsRows.forEach(row=>{
-  if(!row.recipeId||!row.qty)return;
-  logConsumptionAt(row.recipeId,row.qty,dateISO,'Foodics');
-  const r=recipeById(row.recipeId);
-  count+=row.qty;revenue+=row.revenue||(r?r.price*row.qty:0);rowsUsed++;
- });
- if(!count){alert('No valid rows to log. Match recipes and set quantities first.');return}
- state.foodics[dateStr]={importedAt:new Date().toISOString(),count,revenue,by:state.user.name,rows:rowsUsed};
- save();foodicsRows=[];foodicsImageData=null;closeModal();render();
- alert(`✅ Logged ${count} drinks (${rowsUsed} products) from Foodics for ${dateStr}\nRevenue: QAR ${revenue.toFixed(2)}`);
+function saveAll() {
+  const ok = [
+    LS.set('bm_branches',state.branches), LS.set('bm_users',state.users),
+    LS.set('bm_items',state.items), LS.set('bm_menu',state.menu),
+    LS.set('bm_stock',state.stock), LS.set('bm_sales',state.sales),
+    LS.set('bm_waste',state.waste), LS.set('bm_transfers',state.transfers),
+    LS.set('bm_calibs',state.calibrations), LS.set('bm_checklists',state.checklists),
+    LS.set('bm_expenses',state.expenses), LS.set('bm_attendance',state.attendance),
+    LS.set('bm_menu_overrides',state.menuOverrides), LS.set('bm_logs',state.logs),
+    LS.set('bm_foodics',state.foodics)
+  ];
+  if (!ok.every(x=>x)) alert('⚠️ Storage full! Delete unused photos.');
 }
 
-function getSuggestions(){
- const weekAgo=Date.now()-7*24*3600*1000;const usage={};
- state.logs.filter(l=>new Date(l.date).getTime()>=weekAgo).forEach(l=>{const r=recipeById(l.recipeId);if(!r)return;r.ingredients.forEach(ing=>{usage[ing.itemId]=(usage[ing.itemId]||0)+ing.qty*l.qty})});
- state.waste.filter(w=>new Date(w.date).getTime()>=weekAgo).forEach(w=>{usage[w.itemId]=(usage[w.itemId]||0)+(w.qty||0)});
- return state.items.map(item=>{const avgDaily=(usage[item.id]||0)/7;const suggested=Math.max(0,Math.ceil(avgDaily*3+item.min-item.stock));return{...item,avgDaily,suggested}}).filter(x=>x.suggested>0).sort((a,b)=>b.suggested-a.suggested);
+/* ═══════ HELPERS ═══════ */
+const branchById = id => state.branches.find(b=>b.id===id);
+const itemById = id => state.items.find(i=>i.id===id);
+const menuById = id => state.menu.find(m=>m.id===id);
+const userById = id => state.users.find(u=>u.id===id);
+const isAllBranches = () => state.currentBranch === null;
+const activeBranches = () => state.branches.filter(b=>b.status==='active');
+
+function canSeeAllBranches(){ return ['super_admin','ho_manager'].includes(state.user?.role); }
+function can(perm){
+  if (!state.user) return false;
+  const perms = ROLE_PERMS[state.user.role] || [];
+  return perms.includes('*') || perms.includes(perm);
 }
-function logConsumptionAt(recipeId,qty,dateISO,note){
- const r=recipeById(recipeId);if(!r)return;
- const costPer=recipeCost(r);
- r.ingredients.forEach(ing=>{const item=itemById(ing.itemId);if(item)item.stock=Math.max(0,item.stock-ing.qty*qty)});
- state.logs.push({id:uid(),date:dateISO||new Date().toISOString(),recipeId,qty,by:state.user.name,price:r.price,cost:costPer,source:r.source||'in-house',note:note||''});
- save();
-}
-function logConsumption(recipeId,qty){logConsumptionAt(recipeId,qty,null,'')}
-function logWaste(itemId,qty,reason){
- const item=itemById(itemId);if(!item)return;
- item.stock=Math.max(0,item.stock-qty);
- state.waste.push({id:uid(),date:new Date().toISOString(),itemId,itemName:item.name,unit:item.unit,qty,cost:item.cost,reason,by:state.user.name});
- save();
+function accessibleBranches(){
+  if (!state.user) return [];
+  if (canSeeAllBranches()) return activeBranches();
+  return activeBranches().filter(b => state.user.branchIds.includes(b.id));
 }
 
-function resizeImage(file,maxW=500,quality=0.76){
- return new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onload=e=>{
-   const img=new Image();
-   img.onload=()=>{
-    const canvas=document.createElement('canvas');let w=img.width,h=img.height;
-    if(w>maxW){h=Math.round(h*maxW/w);w=maxW}
-    canvas.width=w;canvas.height=h;
-    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,w,h);
-    resolve(canvas.toDataURL('image/jpeg',quality));
-   };
-   img.onerror=reject;img.src=e.target.result;
+// Branch filter: use currentBranch if set, else all accessible
+function scope(arr) {
+  if (isAllBranches()) {
+    const allowed = accessibleBranches().map(b=>b.id);
+    return arr.filter(x => allowed.includes(x.branchId));
+  }
+  return arr.filter(x => x.branchId === state.currentBranch);
+}
+function currentBranchObj() { return isAllBranches() ? null : branchById(state.currentBranch); }
+
+function getPrice(menuId, branchId) {
+  const ov = state.menuOverrides[branchId]?.[menuId];
+  if (ov?.price !== undefined) return ov.price;
+  return menuById(menuId)?.price ?? 0;
+}
+function isAvailable(menuId, branchId) {
+  const ov = state.menuOverrides[branchId]?.[menuId];
+  if (ov?.available === false) return false;
+  return true;
+}
+function menuCost(menu) {
+  return (menu.ingredients||[]).reduce((s,ing)=>{
+    const it = itemById(ing.itemId);
+    return s + (it ? it.cost * ing.qty : 0);
+  }, 0);
+}
+function getStock(branchId, itemId) { return state.stock[branchId]?.[itemId] || {qty:0, min:0, cost:0}; }
+function setStock(branchId, itemId, patch) {
+  if (!state.stock[branchId]) state.stock[branchId] = {};
+  if (!state.stock[branchId][itemId]) state.stock[branchId][itemId] = {qty:0, min:0, cost:0, expiry:null};
+  Object.assign(state.stock[branchId][itemId], patch);
+  saveAll();
+}
+function stockValue(branchId) {
+  const st = state.stock[branchId] || {};
+  return Object.values(st).reduce((s,v)=>s + (v.qty||0)*(v.cost||0), 0);
+}
+function lowStockItems(branchId) {
+  const out = [];
+  Object.entries(state.stock[branchId]||{}).forEach(([itemId, s]) => {
+    if (s.qty <= s.min) out.push({itemId, ...s, item:itemById(itemId)});
+  });
+  return out;
+}
+function logSale(branchId, menuId, qty, note, shift) {
+  const menu = menuById(menuId);
+  if (!menu) return;
+  const cost = menuCost(menu);
+  const price = getPrice(menuId, branchId);
+  menu.ingredients.forEach(ing => {
+    const st = getStock(branchId, ing.itemId);
+    setStock(branchId, ing.itemId, {qty: Math.max(0, st.qty - ing.qty*qty)});
+  });
+  state.sales.push({
+    id:uid(), branchId, menuId, qty, price, cost, by:state.user.name,
+    date:nowISO(), shift:shift||'auto', note:note||''
+  });
+  saveAll();
+}
+function logWaste(branchId, itemId, qty, reason) {
+  const st = getStock(branchId, itemId);
+  const item = itemById(itemId);
+  if (!item) return;
+  setStock(branchId, itemId, {qty:Math.max(0, st.qty - qty)});
+  state.waste.push({id:uid(), branchId, itemId, itemName:item.name, unit:item.unit, qty, cost:st.cost, reason, by:state.user.name, date:nowISO()});
+  saveAll();
+}
+function logExpense(branchId, category, amount, desc) {
+  state.expenses.push({id:uid(), branchId, category, amount, desc, by:state.user.name, date:nowISO()});
+  saveAll();
+}
+function logCalibration(branchId, data) {
+  state.calibrations.push({id:uid(), branchId, ...data, by:state.user.name, date:nowISO()});
+  saveAll();
+}
+function createTransfer(fromId, toId, items, reason) {
+  const t = {
+    id:uid(), fromId, toId, items, reason,
+    status:'pending', createdBy:state.user.name, createdAt:nowISO(),
+    log:[{status:'pending', by:state.user.name, date:nowISO()}]
   };
-  reader.onerror=reject;reader.readAsDataURL(file);
- });
+  state.transfers.push(t); saveAll(); return t;
 }
-let photoTargetRecipeId=null;
-function changeRecipePhoto(recipeId){photoTargetRecipeId=recipeId;const input=document.getElementById('hiddenPhotoInput');input.value='';input.click()}
-document.getElementById('hiddenPhotoInput').addEventListener('change',async function(e){
- const file=e.target.files&&e.target.files[0];if(!file||!photoTargetRecipeId)return;
- try{if(!file.type.startsWith('image/')){alert('Please select an image file');return}
-  const dataUrl=await resizeImage(file,500,0.76);const r=recipeById(photoTargetRecipeId);if(r){r.image=dataUrl;save();render()}
- }catch(err){alert('Photo update failed')}finally{photoTargetRecipeId=null}
-});
-
-let slideTimer=null;
-function startSlideshow(){
- if(slideTimer)clearInterval(slideTimer);let idx=0;
- slideTimer=setInterval(()=>{const slides=document.querySelectorAll('.latte-slide');if(slides.length<=1)return;slides[idx].classList.remove('active');idx=(idx+1)%slides.length;slides[idx].classList.add('active')},4500);
+function advanceTransfer(id, newStatus) {
+  const t = state.transfers.find(x=>x.id===id); if(!t) return;
+  if (newStatus === 'received') {
+    // apply stock: deduct from source, add to dest
+    t.items.forEach(it => {
+      const src = getStock(t.fromId, it.itemId);
+      setStock(t.fromId, it.itemId, {qty:Math.max(0, src.qty - it.qty)});
+      const dst = getStock(t.toId, it.itemId);
+      setStock(t.toId, it.itemId, {qty:dst.qty + it.qty});
+    });
+  }
+  t.status = newStatus;
+  t.log = t.log || [];
+  t.log.push({status:newStatus, by:state.user.name, date:nowISO()});
+  saveAll();
 }
-function stopSlideshow(){if(slideTimer){clearInterval(slideTimer);slideTimer=null}}
 
-function dashboardHTML(){
- const lowStock=state.items.filter(i=>i.stock<=i.min);
- const ckLow=lowStock.filter(i=>i.id.startsWith('ck_'));const ingLow=lowStock.filter(i=>!i.id.startsWith('ck_'));
- const today=new Date().toDateString();
- const todayDrinks=state.logs.filter(l=>new Date(l.date).toDateString()===today).reduce((s,l)=>s+l.qty,0);
- const suggestions=getSuggestions();const costs=getCostSummary();const fd=state.foodics[localDateISO()];
- const stat=(label,value,sub,color)=>`<div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100"><p class="text-xs text-coffee-500 font-medium">${label}</p><p class="text-2xl font-bold mt-1 ${color||'text-coffee-800'}">${value}</p><p class="text-[11px] text-coffee-400 mt-0.5">${sub||''}</p></div>`;
- return `<div class="space-y-6 fade-in">
-  <div class="relative rounded-3xl overflow-hidden shadow-2xl h-64 sm:h-80 bg-gradient-to-br from-coffee-600 via-coffee-500 to-coffee-800">
-   ${state.latteImages.length===0?`<div class="absolute inset-0 flex items-center justify-center text-7xl opacity-30">☕</div>`:state.latteImages.map((src,i)=>`<img src="${src}" alt="Latte art ${i+1}" class="latte-slide ${i===0?'active':''}">`).join('')}
-   <div class="absolute inset-0 bg-gradient-to-t from-coffee-900/85 via-coffee-900/20 to-transparent pointer-events-none"></div>
-   <div class="absolute top-4 left-4"><span class="bg-white/20 backdrop-blur-sm border border-white/30 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">🎨 Latte Art</span></div>
-   <button onclick="openLatteManager()" class="absolute top-4 right-4 bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">📷 Manage Photos</button>
-   <div class="absolute bottom-4 left-4 right-4 text-white">
-    <p class="text-xs text-coffee-200">Welcome,</p>
-    <h2 class="text-2xl sm:text-3xl font-bold mt-0.5">${esc(state.user.name)} ${state.user.isAdmin?'<span class="text-xs align-middle bg-yellow-400 text-coffee-900 px-2 py-0.5 rounded-full">⭐ Admin</span>':''}</h2>
-    <p class="text-coffee-200 text-xs sm:text-sm mt-1">${new Date().toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
-   </div>
-  </div>
-  ${fd?`<div class="bg-green-50 border border-green-200 rounded-2xl p-4 flex items-center justify-between gap-3"><div><p class="font-bold text-green-900 text-sm">✅ Foodics synced today</p><p class="text-xs text-green-800 mt-0.5">${fd.count} drinks · QAR ${Number(fd.revenue||0).toFixed(2)} imported</p></div><button onclick="openFoodicsImport()" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-2 rounded-xl whitespace-nowrap">📷 Re-import</button></div>`:`<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between gap-3"><div><p class="font-bold text-amber-900 text-sm">🌙 Midnight Foodics Sync</p><p class="text-xs text-amber-800 mt-0.5">Upload the Foodics Product Mix screenshot (12:00 AM) — Barista AI will add all sales automatically.</p></div><button onclick="openFoodicsImport()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-xl whitespace-nowrap">📷 Import</button></div>`}
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-   ${stat('Menu Recipes',state.recipes.length,'Wrap & Go menu')}
-   ${stat('Low Stock',lowStock.length,`${ingLow.length} in-house · ${ckLow.length} CK`,lowStock.length?'text-red-600':'text-green-600')}
-   ${stat("Today's Drinks",todayDrinks,'sold')}
-   ${stat('Stock Value','QAR '+costs.stockValue.toFixed(0),'current inventory')}
-  </div>
-  <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
-   <div class="flex items-center justify-between mb-3"><h3 class="font-bold text-coffee-800">💰 Financial Summary (QAR)</h3><button onclick="setTab('cost')" class="text-xs text-coffee-500 hover:text-coffee-700">Details →</button></div>
-   <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-    <div class="bg-green-50 rounded-xl p-3"><p class="text-xs text-green-700 font-medium">Revenue</p><p class="text-lg font-bold text-green-700">QAR ${costs.revenue.toFixed(0)}</p></div>
-    <div class="bg-blue-50 rounded-xl p-3"><p class="text-xs text-blue-700 font-medium">COGS</p><p class="text-lg font-bold text-blue-700">QAR ${costs.cogs.toFixed(0)}</p></div>
-    <div class="bg-red-50 rounded-xl p-3"><p class="text-xs text-red-700 font-medium">Waste</p><p class="text-lg font-bold text-red-700">QAR ${costs.waste.toFixed(0)}</p></div>
-    <div class="bg-coffee-100 rounded-xl p-3"><p class="text-xs text-coffee-700 font-medium">Net Profit</p><p class="text-lg font-bold text-coffee-800">QAR ${costs.profit.toFixed(0)}</p></div>
-   </div>
-  </div>
-  <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-   <button onclick="setTab('recipes')" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left"><div class="text-2xl mb-1">📖</div><p class="font-bold text-coffee-800 text-sm">Menu Recipes</p><p class="text-[11px] text-coffee-400">${state.recipes.length} items</p></button>
-   <button onclick="openLogForm()" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left"><div class="text-2xl mb-1">➕</div><p class="font-bold text-coffee-800 text-sm">Log Sale</p><p class="text-[11px] text-coffee-400">Deducts stock</p></button>
-   <button onclick="setTab('order')" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left"><div class="text-2xl mb-1">🛒</div><p class="font-bold text-coffee-800 text-sm">Orders</p><p class="text-[11px] text-coffee-400">${suggestions.length} needed</p></button>
-   <button onclick="setTab('ai')" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left"><div class="text-2xl mb-1">🤖</div><p class="font-bold text-coffee-800 text-sm">Barista AI</p><p class="text-[11px] text-coffee-400">${aiAvailable()?'Smart mode on':'Local mode'}</p></button>
-   <button onclick="setTab('checklist')" class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 hover:shadow-md hover:border-coffee-300 transition text-left"><div class="text-2xl mb-1">✅</div><p class="font-bold text-coffee-800 text-sm">Checklist</p><p class="text-[11px] text-coffee-400">${state.checklist.filter(t=>t.done).length}/${state.checklist.length} done</p></button>
-  </div>
-  <div class="grid md:grid-cols-2 gap-4">
-   <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
-    <div class="flex items-center justify-between mb-3"><h3 class="font-bold text-coffee-800">⚠️ Low Stock Alert</h3><button onclick="setTab('stock')" class="text-xs text-coffee-500 hover:text-coffee-700">View all →</button></div>
-    ${lowStock.length===0?`<p class="text-sm text-coffee-400 py-6 text-center">All stock levels are good ✅</p>`:`<ul class="space-y-2">${lowStock.slice(0,5).map(i=>`<li class="flex items-center justify-between bg-red-50 rounded-xl px-3 py-2"><span class="text-sm font-medium text-coffee-800">${esc(i.name)}</span><span class="text-xs font-bold text-red-600">${i.stock} ${i.unit} <span class="text-coffee-400 font-normal">/ min ${i.min}</span></span></li>`).join('')}</ul>`}
-   </div>
-   <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
-    <div class="flex items-center justify-between mb-3"><h3 class="font-bold text-coffee-800">🚚 Central Kitchen vs In-House</h3><button onclick="setTab('order')" class="text-xs text-coffee-500 hover:text-coffee-700">Order →</button></div>
-    <div class="space-y-2 text-xs">
-     <div class="bg-blue-50 rounded-xl p-3"><p class="font-bold text-blue-800">🚚 Central Kitchen Bottles (Delivered)</p><p class="text-blue-600 mt-1">Carrot, Lemon & Mint, Orange, Earthy Shot, Pomegranate</p>${ckLow.length?`<p class="text-red-600 font-bold mt-1">⚠️ ${ckLow.length} bottle types low</p>`:`<p class="text-green-700 mt-1">✓ Stock OK</p>`}</div>
-     <div class="bg-coffee-50 rounded-xl p-3"><p class="font-bold text-coffee-800">👨‍🍳 Barista In-House</p><p class="text-coffee-600 mt-1">All Coffee, Matcha, Smoothies, Protein Shakes, Frozen Yogurt, Fresh Laban & Laban Mint</p>${ingLow.length?`<p class="text-red-600 font-bold mt-1">⚠️ ${ingLow.length} ingredients low</p>`:`<p class="text-green-700 mt-1">✓ Stock OK</p>`}</div>
+/* ═══════ AUTH ═══════ */
+function togglePass(id){ const el=document.getElementById(id); el.type = el.type==='password'?'text':'password'; }
+function doLogin() {
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+  const user = state.users.find(u => u.password === pass && u.isActive);
+  if (!user) { err.classList.remove('hidden'); document.getElementById('loginPass').value=''; return; }
+  state.user = user;
+  sessionStorage.setItem('bm_session', user.id);
+  // set default branch for user
+  if (canSeeAllBranches()) {
+    state.currentBranch = LS.get('bm_current_branch','ww') || 'ww';
+    if (state.currentBranch && !branchById(state.currentBranch)) state.currentBranch = 'ww';
+  } else {
+    state.currentBranch = user.branchIds[0] || 'ww';
+  }
+  err.classList.add('hidden');
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  state.tab = 'dashboard';
+  render();
+}
+function logout() {
+  if (!confirm('Log out?')) return;
+  sessionStorage.removeItem('bm_session');
+  state.user = null;
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginPass').value = '';
+}
+function checkSession() {
+  const sid = sessionStorage.getItem('bm_session');
+  if (!sid) return false;
+  const u = state.users.find(x=>x.id===sid && x.isActive);
+  if (!u) { sessionStorage.removeItem('bm_session'); return false; }
+  state.user = u;
+  if (canSeeAllBranches()) {
+    state.currentBranch = LS.get('bm_current_branch','ww') || 'ww';
+    if (state.currentBranch && !branchById(state.currentBranch)) state.currentBranch = null;
+  } else {
+    state.currentBranch = u.branchIds[0] || 'ww';
+  }
+  return true;
+}
+
+/* ═══════ NAV ═══════ */
+const TABS = [
+  {id:'dashboard', label:'Home', icon:'🏠'},
+  {id:'stock', label:'Stock', icon:'📦', perm:'stock'},
+  {id:'menu', label:'Menu', icon:'📖'},
+  {id:'order', label:'Order', icon:'🛒', perm:'order'},
+  {id:'sales', label:'Sales', icon:'🧾', perm:'sales'},
+  {id:'waste', label:'Waste', icon:'🗑️', perm:'waste'},
+  {id:'transfers', label:'Transfers', icon:'🔄', perm:'transfer'},
+  {id:'calibration', label:'Calibration', icon:'⚙️', perm:'calibration'},
+  {id:'checklist', label:'Checklist', icon:'✅', perm:'checklist'},
+  {id:'cost', label:'Cost', icon:'💰', perm:'cost'},
+  {id:'expenses', label:'Expenses', icon:'💵', perm:'expenses'},
+  {id:'attendance', label:'Attendance', icon:'🧑', perm:'attendance'},
+  {id:'admin', label:'Admin', icon:'👥', adminOnly:true}
+];
+
+function renderBranchSwitcher() {
+  const box = document.getElementById('branchSwitcherBox');
+  if (!box) return;
+  const options = [];
+  if (canSeeAllBranches()) options.push({id:null, name:'🏢 All Branches'});
+  accessibleBranches().forEach(b => options.push({id:b.id, name:(b.isMain?'⭐ ':'') + b.name}));
+  if (options.length <= 1) { box.innerHTML = ''; return; }
+  box.innerHTML = `
+    <select onchange="switchBranch(this.value)" class="text-xs bg-coffee-700 hover:bg-coffee-600 text-white px-2 py-1.5 rounded-lg outline-none">
+      ${options.map(o=>`<option value="${o.id===null?'':o.id}" ${(o.id===state.currentBranch)?'selected':''}>${esc(o.name)}</option>`).join('')}
+    </select>`;
+}
+function switchBranch(val) {
+  state.currentBranch = val === '' ? null : val;
+  LS.set('bm_current_branch', state.currentBranch);
+  render();
+}
+function renderNav() {
+  const nav = document.getElementById('nav');
+  nav.innerHTML = TABS.filter(t => {
+    if (t.adminOnly && !['super_admin','ho_manager'].includes(state.user.role)) return false;
+    if (t.perm && !can(t.perm)) return false;
+    return true;
+  }).map(t=>`<button onclick="setTab('${t.id}')" class="px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition ${state.tab===t.id?'bg-coffee-500 text-white shadow':'hover:bg-coffee-700 text-coffee-200'}">${t.icon} ${t.label}</button>`).join('');
+}
+function setTab(t){ state.tab=t; render(); }
+
+/* ═══════ DASHBOARD ═══════ */
+function dashboardHTML() {
+  if (isAllBranches()) return allBranchesDashHTML();
+  return branchDashHTML(state.currentBranch);
+}
+
+function branchDashHTML(branchId) {
+  const b = branchById(branchId);
+  const low = lowStockItems(branchId);
+  const sales = scope(state.sales);
+  const today = sales.filter(s=>new Date(s.date).toDateString()===new Date().toDateString());
+  const todayQty = today.reduce((s,x)=>s+x.qty,0);
+  const todayRev = today.reduce((s,x)=>s+x.qty*x.price,0);
+  const cost = stockValue(branchId);
+  const waste = scope(state.waste).reduce((s,w)=>s+w.qty*w.cost,0);
+  const check = state.checklists.find(c=>c.branchId===branchId && c.date===todayISO() && c.type==='open');
+  const checkDone = check ? check.tasks.filter(t=>t.done).length : 0;
+  const checkTotal = check ? check.tasks.length : 0;
+
+  const stat = (label, value, sub, color) => `<div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100"><p class="text-xs text-coffee-500 font-medium">${label}</p><p class="text-2xl font-bold mt-1 ${color||'text-coffee-800'}">${value}</p><p class="text-[11px] text-coffee-400 mt-0.5">${sub||''}</p></div>`;
+
+  return `<div class="space-y-5 fade-in">
+    <div class="relative rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-coffee-600 via-coffee-500 to-coffee-800 p-6 text-white">
+      <div class="absolute -right-6 -top-6 text-[120px] opacity-10 select-none">☕</div>
+      <span class="bg-white/20 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">${b.isMain?'⭐ MAIN BRANCH':'BRANCH'}</span>
+      <h2 class="text-2xl sm:text-3xl font-bold mt-2">${esc(b.name)}</h2>
+      <p class="text-coffee-100 text-xs mt-1">${esc(b.address)} · Code: ${esc(b.code)}</p>
+      <p class="text-coffee-200 text-xs mt-3">Welcome, ${esc(state.user.name)} · ${esc(ROLE_LABELS[state.user.role])}</p>
     </div>
-   </div>
-  </div>
-  <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
-   <h3 class="font-bold text-coffee-800 mb-3">🕒 Recent Consumption</h3>
-   ${state.logs.length===0?`<p class="text-sm text-coffee-400 py-6 text-center">No logs yet</p>`:`<div class="space-y-2">${state.logs.slice(-6).reverse().map(l=>{const r=recipeById(l.recipeId);return `<div class="flex items-center justify-between text-sm border-b border-coffee-50 pb-2"><span class="text-coffee-800">${r?esc(r.name):'Unknown'} <span class="text-coffee-400">×${l.qty}</span> ${l.note?'<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full">'+esc(l.note)+'</span>':''} ${l.by?'<span class="text-[10px] text-coffee-400">· '+esc(l.by)+'</span>':''}</span><span class="text-xs text-coffee-400">${fmtDate(l.date)}</span></div>`}).join('')}</div>`}
-  </div>
- </div>`;
-}
 
-function chipBtn(text){const safe=text.replace(/'/g,"\\'");return `<button type="button" onclick="askAI('${safe}')" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white border border-coffee-200 text-coffee-700 hover:bg-coffee-100 transition">${esc(text)}</button>`}
-function aiHTML(){
- return `<div class="fade-in flex flex-col" style="height: calc(100vh - 200px); min-height: 480px;">
-  <div class="flex items-center justify-between mb-3">
-   <div><h2 class="text-xl font-bold text-coffee-800">🤖 Barista AI</h2><p class="text-xs text-coffee-500">${aiAvailable()?'Smart mode — connected to '+esc(state.aiCfg.provider)+'. Can read Foodics screenshots.':'Local mode — answers from your data. Add an API key in Admin → AI Settings for vision & smart chat.'}</p></div>
-   <button onclick="clearAIChat()" class="text-xs bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold px-3 py-1.5 rounded-lg">Clear</button>
-  </div>
-  <div id="aiChatBox" class="flex-1 overflow-y-auto bg-white rounded-2xl border border-coffee-100 p-4 space-y-3">
-   ${state.aiChat.length===0?`<div class="text-center py-8"><div class="text-5xl mb-2">🤖</div><p class="font-bold text-coffee-800">Hi! I'm Barista AI</p><p class="text-xs text-coffee-500 mt-1 max-w-sm mx-auto">Ask me about stock, orders, cost, profit, waste, recipes or today's summary. I know your live Wrap & Go data.</p></div>`:state.aiChat.map(m=>m.role==='user'?`<div class="flex justify-end"><div class="bg-coffee-600 text-white text-sm rounded-2xl rounded-br-sm px-3.5 py-2 max-w-[85%] whitespace-pre-wrap">${esc(m.content)}</div></div>`:`<div class="flex justify-start"><div class="bg-coffee-50 border border-coffee-100 text-coffee-900 text-sm rounded-2xl rounded-bl-sm px-3.5 py-2 max-w-[88%] whitespace-pre-wrap">${esc(m.content)}</div></div>`).join('')}
-   ${state.aiBusy?`<div class="flex justify-start"><div class="bg-coffee-50 border border-coffee-100 text-coffee-500 text-sm rounded-2xl px-3.5 py-2">⏳ Barista AI is thinking…</div></div>`:''}
-  </div>
-  <div class="flex gap-2 overflow-x-auto no-scrollbar my-3">
-   ${chipBtn("Today's summary")}${chipBtn("What should I order?")}${chipBtn("Low stock items")}${chipBtn("Profit this week")}${chipBtn("Top selling item")}${chipBtn("Cost of Café Latte")}
-  </div>
-  <form onsubmit="sendAI(event)" class="flex gap-2">
-   <input id="aiInput" type="text" placeholder="Ask Barista AI…" class="flex-1 px-4 py-3 rounded-xl border border-coffee-200 focus:border-coffee-500 outline-none text-sm bg-white">
-   <button type="submit" class="bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm px-5 rounded-xl shadow transition">Send</button>
-  </form>
- </div>`;
-}
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      ${stat('Stock Value','QAR '+cost.toFixed(0),'current inventory')}
+      ${stat('Low Stock', low.length, 'needs reorder', low.length?'text-red-600':'text-green-600')}
+      ${stat("Today's Sales", todayQty+' drinks', 'QAR '+todayRev.toFixed(0))}
+      ${stat('Checklist', checkDone+'/'+checkTotal, 'opening tasks done')}
+    </div>
 
-function openLatteManager(){
- openModal(`
-  <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-coffee-800">🎨 Latte Art Photos</h3><button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button></div>
-  <p class="text-xs text-coffee-500 mb-3">These photos auto-slide on the Home page. Maximum 10 photos allowed.</p>
-  <div class="grid grid-cols-3 gap-2 mb-4">
-   ${state.latteImages.length===0?`<p class="col-span-3 text-coffee-400 text-sm text-center py-6">No photos yet</p>`:state.latteImages.map((src,i)=>`<div class="relative aspect-square rounded-lg overflow-hidden bg-coffee-100"><img src="${src}" class="w-full h-full object-cover"><button onclick="removeLatte(${i})" class="absolute top-1 right-1 w-6 h-6 bg-red-500 hover:bg-red-600 text-white text-xs rounded-full shadow">✕</button></div>`).join('')}
-  </div>
-  <label class="block mb-3"><span class="text-xs font-semibold text-coffee-600">Add new photos (multiple selection allowed)</span><input type="file" id="latteFiles" accept="image/*" multiple class="w-full mt-1 text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-coffee-600 file:text-white file:text-xs file:font-semibold hover:file:bg-coffee-700"></label>
-  <div class="flex gap-2">
-   <button onclick="uploadLatte()" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">⬆ Upload</button>
-   <button onclick="resetLatte()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">🔄 Reset</button>
-  </div>`);
-}
-async function uploadLatte(){
- const input=document.getElementById('latteFiles');if(!input.files.length){alert('Please select photos');return}
- const files=Array.from(input.files);const newImages=[];
- for(const file of files){try{if(!file.type.startsWith('image/'))continue;const data=await resizeImage(file,1200,0.78);newImages.push(data)}catch(e){}}
- if(newImages.length===0){alert('Photo upload failed');return}
- const room=10-state.latteImages.length;
- if(newImages.length>room){alert(`Maximum 10 photos allowed. Only the first ${room} will be added.`);newImages.splice(room)}
- state.latteImages=[...newImages,...state.latteImages];save();render();openLatteManager();
-}
-function removeLatte(i){state.latteImages.splice(i,1);save();render();openLatteManager()}
-function resetLatte(){if(!confirm('Remove all photos and restore default photos?'))return;state.latteImages=[...DEFAULT_LATTE];save();render();openLatteManager()}
-
-function stockHTML(){
- const ckItems=state.items.filter(i=>i.id.startsWith('ck_'));
- const otherItems=state.items.filter(i=>!i.id.startsWith('ck_'));
- const renderRows=list=>list.map(i=>{
-  const low=i.stock<=i.min;const pct=Math.min(100,Math.round((i.stock/Math.max(i.min*2,1))*100));
-  return `<tr class="border-t border-coffee-50 hover:bg-coffee-50/50">
-   <td class="px-4 py-3"><p class="font-medium text-coffee-800">${esc(i.name)}</p><p class="text-[11px] text-coffee-400">min: ${i.min} ${i.unit}</p></td>
-   <td class="px-4 py-3"><p class="font-semibold ${low?'text-red-600':'text-coffee-800'}">${i.stock} ${i.unit}</p><div class="w-24 h-1.5 bg-coffee-100 rounded-full mt-1 overflow-hidden"><div class="h-full ${low?'bg-red-400':'bg-coffee-500'}" style="width:${pct}%"></div></div></td>
-   <td class="px-4 py-3 text-coffee-500">QAR ${(i.cost||0).toFixed(3)}</td>
-   <td class="px-4 py-3 text-coffee-700 font-semibold">QAR ${((i.stock||0)*(i.cost||0)).toFixed(2)}</td>
-   <td class="px-4 py-3">${low?`<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-full">● Low</span>`:`<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">● OK</span>`}</td>
-   <td class="px-4 py-3 text-right whitespace-nowrap"><button onclick="openItemForm('${i.id}')" class="text-coffee-500 hover:text-coffee-800 text-xs font-semibold px-2 py-1">Edit</button><button onclick="deleteItem('${i.id}')" class="text-red-400 hover:text-red-600 text-xs font-semibold px-2 py-1">Delete</button></td>
-  </tr>`;
- }).join('');
- return `<div class="space-y-4 fade-in">
-  <div class="flex items-center justify-between">
-   <div><h2 class="text-xl font-bold text-coffee-800">📦 Stock Management (QAR)</h2><p class="text-xs text-coffee-500">Barista ingredients, packaging & Central Kitchen bottles</p></div>
-   <button onclick="openItemForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition">➕ New Item</button>
-  </div>
-  <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs text-blue-900">🚚 <strong>Central Kitchen Bottles:</strong> Carrot, Lemon & Mint, Orange, Earthy Shot, Pomegranate — only delivered by Central Kitchen. Barista does <strong>not</strong> prepare these.</div>
-  <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
-   <div class="px-4 py-3 bg-blue-100/60 font-bold text-sm text-blue-900">🚚 Central Kitchen Ready Bottles (${ckItems.length})</div>
-   <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-blue-50 text-coffee-700 text-xs uppercase tracking-wide"><tr><th class="text-left px-4 py-3">Item</th><th class="text-left px-4 py-3">Stock</th><th class="text-left px-4 py-3">Unit Cost</th><th class="text-left px-4 py-3">Value</th><th class="text-left px-4 py-3">Status</th><th class="text-right px-4 py-3">Actions</th></tr></thead><tbody>${renderRows(ckItems)}</tbody></table></div>
-  </div>
-  <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
-   <div class="px-4 py-3 bg-coffee-100 font-bold text-sm text-coffee-800">👨‍🍳 Barista Ingredients, In-House Laban & Packaging (${otherItems.length})</div>
-   <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-coffee-100 text-coffee-700 text-xs uppercase tracking-wide"><tr><th class="text-left px-4 py-3">Item</th><th class="text-left px-4 py-3">Stock</th><th class="text-left px-4 py-3">Unit Cost</th><th class="text-left px-4 py-3">Value</th><th class="text-left px-4 py-3">Status</th><th class="text-right px-4 py-3">Actions</th></tr></thead><tbody>${renderRows(otherItems)}</tbody></table></div>
-  </div>
- </div>`;
-}
-
-function recipesHTML(){
- const filtered=state.recipeFilter==='All'?state.recipes:state.recipes.filter(r=>r.category===state.recipeFilter);
- return `<div class="space-y-4 fade-in">
-  <div class="flex items-center justify-between">
-   <div><h2 class="text-xl font-bold text-coffee-800">📖 Wrap & Go Menu Recipes</h2><p class="text-xs text-coffee-500">All ${state.recipes.length} menu items — tap 📷 on any card to set your own photo</p></div>
-   <button onclick="openRecipeForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition">➕ New Recipe</button>
-  </div>
-  <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-   ${CATEGORIES.map(c=>`<button onclick="setRecipeFilter('${c}')" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${state.recipeFilter===c?'bg-coffee-600 text-white shadow':'bg-white border border-coffee-200 text-coffee-700 hover:bg-coffee-100'}">${c}</button>`).join('')}
-  </div>
-  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-   ${filtered.length===0?`<p class="text-coffee-400 col-span-full text-center py-8">No recipes in this category</p>`:filtered.map(r=>{
-    const cost=recipeCost(r);const profit=r.price-cost;const margin=r.price>0?(profit/r.price*100):0;
-    const mgColor=margin>=60?'text-green-600':margin>=40?'text-yellow-600':'text-red-600';
-    const isCentral=r.source==='central';
-    return `<div class="bg-white rounded-2xl shadow-sm border ${isCentral?'border-blue-200':'border-coffee-100'} hover:shadow-md transition overflow-hidden flex flex-col">
-     <div class="relative h-40 bg-coffee-100">
-      ${r.image?`<img src="${r.image}" alt="${esc(r.name)}" class="w-full h-full object-cover">`:`<div class="w-full h-full flex items-center justify-center text-5xl opacity-30">${isCentral?'🧃':'☕'}</div>`}
-      <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
-      <span class="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full ${isCentral?'bg-blue-600 text-white':'bg-coffee-700/90 text-white'}">${isCentral?'🚚 Central Kitchen':'👨‍🍳 In-House'}</span>
-      <button onclick="changeRecipePhoto('${r.id}')" class="absolute top-2 right-2 bg-white/90 hover:bg-white text-coffee-800 text-[11px] font-bold px-2.5 py-1 rounded-lg shadow transition">📷 Photo</button>
-      <span class="absolute bottom-2 right-2 bg-white/95 text-coffee-900 text-xs font-bold px-2.5 py-1 rounded-lg shadow">${r.price} QAR</span>
-     </div>
-     <div class="p-4 flex-1 flex flex-col">
-      <h3 class="font-bold text-coffee-800 leading-tight">${esc(r.name)}</h3>
-      <p class="text-[11px] text-coffee-400 mt-0.5">${esc(r.category||'Other')}</p>
-      <div class="mt-3 space-y-1 bg-coffee-50/70 rounded-xl p-2.5">
-       ${r.ingredients.map(ing=>{const it=itemById(ing.itemId);return `<div class="flex justify-between text-xs"><span class="text-coffee-600">${it?esc(it.name):'?'}</span><span class="text-coffee-500 font-medium">${ing.qty} ${it?it.unit:''}</span></div>`}).join('')}
-      </div>
-      <div class="mt-3 pt-2 border-t border-coffee-100 flex items-center justify-between text-xs">
-       <span class="text-coffee-500">Cost: <strong>QAR ${cost.toFixed(2)}</strong></span>
-       <span class="font-semibold ${mgColor}">Profit ${profit.toFixed(2)} (${margin.toFixed(0)}%)</span>
-      </div>
-      <div class="flex gap-2 mt-3">
-       <button onclick="openLogForm('${r.id}')" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white text-xs font-semibold py-2 rounded-lg transition">Log Sale</button>
-       <button onclick="openRecipeForm('${r.id}')" class="px-3 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 text-xs font-semibold py-2 rounded-lg transition">Edit</button>
-       <button onclick="deleteRecipe('${r.id}')" class="px-2.5 bg-red-50 hover:bg-red-100 text-red-500 text-xs font-semibold py-2 rounded-lg transition">🗑</button>
-      </div>
-     </div>
-    </div>`;
-   }).join('')}
-  </div>
- </div>`;
-}
-
-function orderHTML(){
- const suggestions=getSuggestions();
- const ckSug=suggestions.filter(i=>i.id.startsWith('ck_'));const ingSug=suggestions.filter(i=>!i.id.startsWith('ck_'));
- const tableFor=(list,title)=>`<div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
-  <div class="px-4 py-3 font-bold text-sm bg-coffee-100 text-coffee-800">${title} (${list.length})</div>
-  ${list.length===0?`<p class="text-sm text-coffee-400 p-6 text-center">Nothing needed right now ✅</p>`:`<div class="overflow-x-auto"><table class="w-full text-sm">
-   <thead class="bg-coffee-50 text-coffee-700 text-xs uppercase tracking-wide"><tr><th class="text-left px-4 py-3">Item</th><th class="text-left px-4 py-3">Stock</th><th class="text-left px-4 py-3">Daily Avg</th><th class="text-left px-4 py-3">Suggested</th><th class="text-left px-4 py-3">Est. Cost</th><th class="text-right px-4 py-3">Action</th></tr></thead>
-   <tbody>${list.map(i=>`<tr class="border-t border-coffee-50 hover:bg-coffee-50/50">
-    <td class="px-4 py-3 font-medium text-coffee-800">${esc(i.name)}</td>
-    <td class="px-4 py-3 text-coffee-600">${i.stock} ${i.unit}</td>
-    <td class="px-4 py-3 text-coffee-500">${i.avgDaily.toFixed(1)} ${i.unit}/day</td>
-    <td class="px-4 py-3"><span class="font-bold text-coffee-700 bg-coffee-100 px-2 py-1 rounded-lg">+${i.suggested} ${i.unit}</span></td>
-    <td class="px-4 py-3 text-coffee-600 font-semibold">QAR ${(i.suggested*(i.cost||0)).toFixed(2)}</td>
-    <td class="px-4 py-3 text-right"><button onclick="placeOrder('${i.id}', ${i.suggested})" class="bg-coffee-600 hover:bg-coffee-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">Order</button></td>
-   </tr>`).join('')}</tbody>
-  </table></div>`}
- </div>`;
- return `<div class="space-y-4 fade-in">
-  <div><h2 class="text-xl font-bold text-coffee-800">🛒 Order Suggestions (QAR)</h2><p class="text-xs text-coffee-500">Based on last 7 days sales + waste + minimum stock (3-day lead time)</p></div>
-  ${suggestions.length===0?`<div class="bg-white rounded-2xl p-10 text-center shadow-sm border border-coffee-100"><p class="text-4xl mb-2">✅</p><p class="font-semibold text-coffee-800">No orders needed right now</p><p class="text-sm text-coffee-400 mt-1">All items have sufficient stock</p></div>`:`${tableFor(ckSug,'🚚 Order from Central Kitchen (Ready Bottles)')}${tableFor(ingSug,'👨‍🍳 Order Barista Ingredients & Packaging')}`}
- </div>`;
-}
-
-function wasteHTML(){
- const totalCost=state.waste.reduce((s,w)=>s+wasteCost(w),0);
- const today=new Date().toDateString();const todayList=state.waste.filter(w=>new Date(w.date).toDateString()===today);
- const todayCost=todayList.reduce((s,w)=>s+wasteCost(w),0);
- const weekAgo=Date.now()-7*24*3600*1000;const weekList=state.waste.filter(w=>new Date(w.date).getTime()>=weekAgo);
- const weekCost=weekList.reduce((s,w)=>s+wasteCost(w),0);
- return `<div class="space-y-4 fade-in">
-  <div class="flex items-center justify-between">
-   <div><h2 class="text-xl font-bold text-coffee-800">🗑️ Waste Tracking (QAR)</h2><p class="text-xs text-coffee-500">Record wasted ingredients/bottles and track loss</p></div>
-   <button onclick="openWasteForm()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition">➕ Log Waste</button>
-  </div>
-  <div class="grid grid-cols-3 gap-3">
-   <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100"><p class="text-xs text-coffee-500 font-medium">Total Loss</p><p class="text-2xl font-bold text-red-600 mt-1">QAR ${totalCost.toFixed(0)}</p><p class="text-[11px] text-coffee-400 mt-0.5">${state.waste.length} events</p></div>
-   <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100"><p class="text-xs text-coffee-500 font-medium">Today</p><p class="text-2xl font-bold text-red-600 mt-1">QAR ${todayCost.toFixed(0)}</p><p class="text-[11px] text-coffee-400 mt-0.5">${todayList.length} today</p></div>
-   <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100"><p class="text-xs text-coffee-500 font-medium">Last 7 Days</p><p class="text-2xl font-bold text-red-600 mt-1">QAR ${weekCost.toFixed(0)}</p><p class="text-[11px] text-coffee-400 mt-0.5">${weekList.length} events</p></div>
-  </div>
-  <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
-   <div class="overflow-x-auto"><table class="w-full text-sm">
-    <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase tracking-wide"><tr><th class="text-left px-4 py-3">Item</th><th class="text-left px-4 py-3">Qty</th><th class="text-left px-4 py-3">Reason</th><th class="text-left px-4 py-3">Cost</th><th class="text-left px-4 py-3">By</th><th class="text-left px-4 py-3">Date</th><th class="text-right px-4 py-3"></th></tr></thead>
-    <tbody>${state.waste.length===0?`<tr><td colspan="7" class="text-center py-8 text-coffee-400">No waste logged yet</td></tr>`:state.waste.slice().reverse().map(w=>`<tr class="border-t border-coffee-50 hover:bg-coffee-50/50">
-     <td class="px-4 py-3 font-medium text-coffee-800">${esc(w.itemName||'?')}</td>
-     <td class="px-4 py-3 text-coffee-600">${w.qty} ${w.unit||''}</td>
-     <td class="px-4 py-3"><span class="text-[10px] bg-red-50 text-red-600 px-2 py-1 rounded-full font-semibold">${esc(w.reason||'—')}</span></td>
-     <td class="px-4 py-3 font-semibold text-red-600">QAR ${wasteCost(w).toFixed(2)}</td>
-     <td class="px-4 py-3 text-xs text-coffee-400">${esc(w.by||'—')}</td>
-     <td class="px-4 py-3 text-xs text-coffee-400">${fmtDate(w.date)}</td>
-     <td class="px-4 py-3 text-right"><button onclick="deleteWaste('${w.id}')" class="text-red-400 hover:text-red-600 text-xs px-2">✕</button></td>
-    </tr>`).join('')}</tbody>
-   </table></div>
-  </div>
- </div>`;
-}
-
-function costHTML(){
- const costs=getCostSummary();const margin=costs.revenue>0?(costs.profit/costs.revenue*100):0;
- const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toDateString())}
- const daysHTML=days.map(dayStr=>{
-  const dayLogs=state.logs.filter(l=>new Date(l.date).toDateString()===dayStr);
-  const dayWaste=state.waste.filter(w=>new Date(w.date).toDateString()===dayStr);
-  let rev=0,cg=0;dayLogs.forEach(l=>{rev+=logRevenue(l);cg+=logCOGS(l)});
-  const wc=dayWaste.reduce((s,w)=>s+wasteCost(w),0);const prof=rev-cg-wc;
-  const date=new Date(dayStr);const hasData=rev>0||wc>0;
-  return `<div class="flex items-center justify-between text-sm border-b border-coffee-50 py-2 ${hasData?'':'opacity-40'}">
-   <span class="text-coffee-700 text-xs">${date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span>
-   <div class="flex gap-3 text-xs"><span class="text-green-600 font-semibold">Rev ${rev.toFixed(0)}</span><span class="text-red-500">Waste ${wc.toFixed(0)}</span><span class="font-bold ${prof>=0?'text-coffee-800':'text-red-600'}">QAR ${prof.toFixed(0)}</span></div>
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
+      <h3 class="font-bold text-coffee-800 mb-3">🕒 Recent Sales</h3>
+      ${sales.length===0?`<p class="text-sm text-coffee-400 py-6 text-center">No sales yet</p>`:
+        `<div class="space-y-2">${sales.slice(-6).reverse().map(s=>{
+          const m = menuById(s.menuId);
+          return `<div class="flex items-center justify-between text-sm border-b border-coffee-50 pb-2">
+            <span>${m?esc(m.name):'?'} <span class="text-coffee-400">×${s.qty}</span> <span class="text-[10px] text-coffee-400">· ${esc(s.by||'')}</span></span>
+            <span class="text-coffee-700 font-semibold">QAR ${(s.qty*s.price).toFixed(0)}</span>
+          </div>`;
+        }).join('')}</div>`}
+    </div>
   </div>`;
- }).join('');
- return `<div class="space-y-4 fade-in">
-  <div><h2 class="text-xl font-bold text-coffee-800">💰 Cost & Profit Report (QAR)</h2><p class="text-xs text-coffee-500">Overall financial summary from sales and waste</p></div>
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-   <div class="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-2xl p-4 shadow-sm"><p class="text-xs opacity-90 font-medium">Revenue</p><p class="text-2xl font-bold mt-1">QAR ${costs.revenue.toFixed(0)}</p><p class="text-[10px] opacity-80 mt-0.5">total sales</p></div>
-   <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-2xl p-4 shadow-sm"><p class="text-xs opacity-90 font-medium">COGS</p><p class="text-2xl font-bold mt-1">QAR ${costs.cogs.toFixed(0)}</p><p class="text-[10px] opacity-80 mt-0.5">ingredient/bottle cost</p></div>
-   <div class="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-2xl p-4 shadow-sm"><p class="text-xs opacity-90 font-medium">Waste</p><p class="text-2xl font-bold mt-1">QAR ${costs.waste.toFixed(0)}</p><p class="text-[10px] opacity-80 mt-0.5">${state.waste.length} events</p></div>
-   <div class="bg-gradient-to-br from-coffee-600 to-coffee-800 text-white rounded-2xl p-4 shadow-sm"><p class="text-xs opacity-90 font-medium">Net Profit</p><p class="text-2xl font-bold mt-1">QAR ${costs.profit.toFixed(0)}</p><p class="text-[10px] opacity-80 mt-0.5">${margin.toFixed(1)}% margin</p></div>
-  </div>
-  <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 flex items-center justify-between"><div><p class="text-xs text-coffee-500 font-medium">Current Stock Value</p><p class="text-lg font-bold text-coffee-800">QAR ${costs.stockValue.toFixed(2)}</p></div><div class="text-3xl opacity-30">📦</div></div>
-  <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
-   <h3 class="font-bold text-coffee-800 mb-3">📊 Recipe Profit Margin</h3>
-   <div class="overflow-x-auto"><table class="w-full text-sm">
-    <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase tracking-wide"><tr><th class="text-left px-4 py-3">Recipe</th><th class="text-left px-4 py-3">Price</th><th class="text-left px-4 py-3">Cost</th><th class="text-left px-4 py-3">Profit</th><th class="text-left px-4 py-3">Margin</th></tr></thead>
-    <tbody>${state.recipes.map(r=>{
-     const cost=recipeCost(r);const prof=r.price-cost;const mg=r.price>0?(prof/r.price*100):0;
-     const mgColor=mg>=60?'text-green-600':mg>=40?'text-yellow-600':'text-red-600';
-     return `<tr class="border-t border-coffee-50 hover:bg-coffee-50/50"><td class="px-4 py-3 font-medium text-coffee-800">${esc(r.name)}</td><td class="px-4 py-3 text-coffee-600">${r.price} QAR</td><td class="px-4 py-3 text-coffee-500">${cost.toFixed(2)}</td><td class="px-4 py-3 font-semibold ${prof>=0?'text-green-600':'text-red-600'}">${prof.toFixed(2)}</td><td class="px-4 py-3 font-semibold ${mgColor}">${mg.toFixed(1)}%</td></tr>`;
-    }).join('')}</tbody>
-   </table></div>
-  </div>
-  <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100"><h3 class="font-bold text-coffee-800 mb-3">📈 Last 7 Days</h3>${daysHTML}</div>
- </div>`;
 }
 
-function checklistHTML(){
- const done=state.checklist.filter(t=>t.done).length;const total=state.checklist.length;const pct=total?Math.round((done/total)*100):0;
- return `<div class="space-y-4 fade-in">
-  <div class="flex items-center justify-between">
-   <div><h2 class="text-xl font-bold text-coffee-800">✅ Daily Checklist</h2><p class="text-xs text-coffee-500">Resets automatically every day</p></div>
-   <button onclick="openChecklistForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition">➕ Task</button>
-  </div>
-  <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
-   <div class="flex items-center justify-between mb-2"><span class="text-sm font-semibold text-coffee-700">Progress</span><span class="text-sm font-bold text-coffee-800">${done}/${total}</span></div>
-   <div class="w-full h-2.5 bg-coffee-100 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-coffee-400 to-coffee-600 rounded-full transition-all" style="width:${pct}%"></div></div>
-   ${pct===100&&total>0?`<p class="text-sm text-green-600 font-semibold mt-3">🎉 All tasks completed! Great job!</p>`:''}
-  </div>
-  <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 divide-y divide-coffee-50">
-   ${state.checklist.length===0?`<p class="text-center py-8 text-coffee-400 text-sm">No tasks</p>`:state.checklist.map(t=>`<div class="flex items-center gap-3 px-4 py-3 hover:bg-coffee-50/50">
-    <button onclick="toggleCheck('${t.id}')" class="w-6 h-6 rounded-lg border-2 flex items-center justify-center transition ${t.done?'bg-coffee-600 border-coffee-600 text-white':'border-coffee-300 hover:border-coffee-500'}">${t.done?'✓':''}</button>
-    <span class="flex-1 text-sm ${t.done?'line-through text-coffee-400':'text-coffee-800'}">${esc(t.text)}</span>
-    <button onclick="deleteCheck('${t.id}')" class="text-red-400 hover:text-red-600 text-xs px-2">✕</button>
-   </div>`).join('')}
-  </div>
- </div>`;
-}
+function allBranchesDashHTML() {
+  const allBranches = activeBranches();
+  const today = new Date().toDateString();
+  const todaySales = state.sales.filter(s=>new Date(s.date).toDateString()===today);
 
-function adminHTML(){
- return `<div class="space-y-4 fade-in">
-  <div class="flex items-center justify-between">
-   <div><h2 class="text-xl font-bold text-coffee-800">👥 Admin Panel</h2><p class="text-xs text-coffee-500">Manage baristas & Barista AI settings</p></div>
-   <button onclick="openBaristaForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition">➕ New Barista</button>
-  </div>
-  <div class="grid gap-3 sm:grid-cols-2">
-   ${state.baristas.map(b=>`<div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100 flex items-center justify-between">
-    <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-full bg-coffee-100 flex items-center justify-center text-xl">${b.isAdmin?'⭐':'☕'}</div><div><p class="font-bold text-coffee-800">${esc(b.name)}</p><p class="text-xs text-coffee-400">Password: ${'•'.repeat(Math.min(b.password.length,12))}</p></div></div>
-    <div class="flex flex-col gap-1"><button onclick="openBaristaForm('${b.id}')" class="text-xs bg-coffee-50 hover:bg-coffee-100 text-coffee-700 font-semibold px-3 py-1.5 rounded-lg">Edit</button><button onclick="deleteBarista('${b.id}')" class="text-xs bg-red-50 hover:bg-red-100 text-red-500 font-semibold px-3 py-1.5 rounded-lg">Delete</button></div>
-   </div>`).join('')}
-  </div>
-  <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
-   <h3 class="font-bold text-coffee-800 mb-1">🤖 Barista AI Settings</h3>
-   <p class="text-xs text-coffee-500 mb-3">Add a free Gemini API key from aistudio.google.com so Barista AI can read Foodics screenshots and answer smartly.</p>
-   <div class="space-y-3">
-    <div><label class="text-xs font-semibold text-coffee-600">Provider</label>
-     <select id="ai_provider" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none">
-      <option value="gemini" ${state.aiCfg.provider==='gemini'?'selected':''}>Google Gemini (recommended, free)</option>
-      <option value="openai" ${state.aiCfg.provider==='openai'?'selected':''}>OpenAI</option>
-     </select>
+  let totalTodayRev = 0, totalTodayQty = 0;
+  const byBranch = {};
+  allBranches.forEach(b => byBranch[b.id] = {rev:0, qty:0, stockVal:stockValue(b.id), low:lowStockItems(b.id).length, waste:0, checkDone:0, checkTotal:0});
+
+  todaySales.forEach(s => {
+    if (!byBranch[s.branchId]) return;
+    byBranch[s.branchId].rev += s.qty * s.price;
+    byBranch[s.branchId].qty += s.qty;
+    totalTodayRev += s.qty * s.price;
+    totalTodayQty += s.qty;
+  });
+
+  const todayWaste = state.waste.filter(w=>new Date(w.date).toDateString()===today);
+  todayWaste.forEach(w => { if (byBranch[w.branchId]) byBranch[w.branchId].waste += w.qty*w.cost; });
+
+  state.checklists.filter(c=>c.date===todayISO() && c.type==='open').forEach(c => {
+    if (!byBranch[c.branchId]) return;
+    byBranch[c.branchId].checkDone = c.tasks.filter(t=>t.done).length;
+    byBranch[c.branchId].checkTotal = c.tasks.length;
+  });
+
+  const totalStockVal = allBranches.reduce((s,b)=>s+byBranch[b.id].stockVal, 0);
+  const totalLow = allBranches.reduce((s,b)=>s+byBranch[b.id].low, 0);
+  const totalWaste = Object.values(byBranch).reduce((s,x)=>s+x.waste, 0);
+  const totalCheckDone = Object.values(byBranch).reduce((s,x)=>s+x.checkDone, 0);
+  const totalCheckTotal = Object.values(byBranch).reduce((s,x)=>s+x.checkTotal, 0);
+  const calibToday = state.calibrations.filter(c=>new Date(c.date).toDateString()===today).length;
+  const activeStaffToday = new Set(state.attendance.filter(a=>a.date===todayISO() && a.status==='in').map(a=>a.userId)).size;
+
+  const stat = (label, value, sub, color) => `<div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100"><p class="text-xs text-coffee-500 font-medium">${label}</p><p class="text-2xl font-bold mt-1 ${color||'text-coffee-800'}">${value}</p><p class="text-[11px] text-coffee-400 mt-0.5">${sub||''}</p></div>`;
+
+  return `<div class="space-y-5 fade-in">
+    <div class="relative rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-coffee-800 via-coffee-700 to-coffee-900 p-6 text-white">
+      <div class="absolute -right-6 -top-6 text-[120px] opacity-10 select-none">🏢</div>
+      <span class="bg-yellow-400 text-coffee-900 text-[10px] font-bold px-2.5 py-1 rounded-full">HEAD OFFICE VIEW</span>
+      <h2 class="text-2xl sm:text-3xl font-bold mt-2">All Branches</h2>
+      <p class="text-coffee-100 text-xs mt-1">${allBranches.length} active branches · Consolidated view</p>
     </div>
-    <div><label class="text-xs font-semibold text-coffee-600">API Key</label>
-     <input id="ai_key" type="password" value="${esc(state.aiCfg.apiKey||'')}" placeholder="Paste your AIza... key here" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none">
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      ${stat("Today's Revenue", 'QAR '+totalTodayRev.toFixed(0), totalTodayQty+' drinks across all')}
+      ${stat('Total Stock Value', 'QAR '+totalStockVal.toFixed(0), 'all branches')}
+      ${stat('Low Stock Alerts', totalLow, 'across branches', totalLow?'text-red-600':'text-green-600')}
+      ${stat('Staff Present', activeStaffToday, 'checked-in today')}
     </div>
-    <div><label class="text-xs font-semibold text-coffee-600">Model (optional)</label>
-     <input id="ai_model" value="${esc(state.aiCfg.model||'')}" placeholder="gemini-2.0-flash" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none">
+
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
+      <h3 class="font-bold text-coffee-800 mb-3">📊 Branch Performance — Today</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
+            <th class="text-left px-3 py-2">Branch</th>
+            <th class="text-right px-3 py-2">Sales</th>
+            <th class="text-right px-3 py-2">Drinks</th>
+            <th class="text-right px-3 py-2">Stock Val</th>
+            <th class="text-right px-3 py-2">Low Stock</th>
+            <th class="text-right px-3 py-2">Waste</th>
+            <th class="text-right px-3 py-2">Checklist</th>
+          </tr></thead>
+          <tbody>
+            ${allBranches.map(b=>{
+              const s = byBranch[b.id];
+              return `<tr class="border-t border-coffee-50 hover:bg-coffee-50/50">
+                <td class="px-3 py-2 font-medium text-coffee-800">${b.isMain?'⭐ ':''}${esc(b.name)}</td>
+                <td class="px-3 py-2 text-right text-green-700 font-semibold">QAR ${s.rev.toFixed(0)}</td>
+                <td class="px-3 py-2 text-right">${s.qty}</td>
+                <td class="px-3 py-2 text-right text-coffee-700">QAR ${s.stockVal.toFixed(0)}</td>
+                <td class="px-3 py-2 text-right ${s.low?'text-red-600 font-bold':''}">${s.low}</td>
+                <td class="px-3 py-2 text-right text-red-600">QAR ${s.waste.toFixed(0)}</td>
+                <td class="px-3 py-2 text-right">${s.checkDone}/${s.checkTotal}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
     </div>
-    <button onclick="saveAISettings()" class="w-full bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">Save AI Settings</button>
-    <p class="text-[11px] text-coffee-400">Status: ${aiAvailable()?'✅ AI connected ('+esc(state.aiCfg.provider)+')':'⚠️ No API key — using local mode'}</p>
-   </div>
-  </div>
-  <div class="bg-yellow-50 border border-yellow-200 rounded-2xl p-4 text-xs text-yellow-900">💡 <strong>Tip:</strong> Keep at least one Admin. Without an Admin, no one can add new baristas.</div>
- </div>`;
-}
-function saveAISettings(){
- state.aiCfg.provider=document.getElementById('ai_provider').value;
- state.aiCfg.apiKey=document.getElementById('ai_key').value.trim();
- state.aiCfg.model=document.getElementById('ai_model').value.trim();
- saveAICfg();render();
- alert(state.aiCfg.apiKey?'✅ AI settings saved — Barista AI is now connected!':'✅ Settings saved (no key, local mode)');
+
+    <div class="grid md:grid-cols-2 gap-3">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
+        <h3 class="font-bold text-coffee-800 mb-2">⚠️ Low Stock by Branch</h3>
+        ${totalLow===0?`<p class="text-sm text-coffee-400 py-4 text-center">All branches OK ✅</p>`:
+          `<div class="space-y-2 text-sm">
+            ${allBranches.map(b=>{
+              const low = lowStockItems(b.id);
+              if (!low.length) return '';
+              return `<div class="bg-red-50 rounded-xl p-2.5">
+                <p class="font-bold text-red-800 text-xs mb-1">${esc(b.name)} (${low.length})</p>
+                <p class="text-xs text-red-700">${low.slice(0,4).map(x=>esc(x.item?.name||'?')).join(', ')}${low.length>4?' …':''}</p>
+              </div>`;
+            }).join('')}
+          </div>`}
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
+        <h3 class="font-bold text-coffee-800 mb-2">⚙️ Operations</h3>
+        <div class="space-y-2 text-sm">
+          <div class="bg-coffee-50 rounded-xl p-3 flex items-center justify-between">
+            <span>Pending Transfers</span>
+            <span class="font-bold text-coffee-800">${state.transfers.filter(t=>['pending','approved','dispatched'].includes(t.status)).length}</span>
+          </div>
+          <div class="bg-coffee-50 rounded-xl p-3 flex items-center justify-between">
+            <span>Calibrations Today</span>
+            <span class="font-bold text-coffee-800">${calibToday}</span>
+          </div>
+          <div class="bg-coffee-50 rounded-xl p-3 flex items-center justify-between">
+            <span>Checklist Completion</span>
+            <span class="font-bold text-coffee-800">${totalCheckDone}/${totalCheckTotal}</span>
+          </div>
+          <div class="bg-coffee-50 rounded-xl p-3 flex items-center justify-between">
+            <span>Total Waste Today</span>
+            <span class="font-bold text-red-600">QAR ${totalWaste.toFixed(0)}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
 }
 
-const modal=document.getElementById('modal');const modalContent=document.getElementById('modalContent');
-function openModal(html){modalContent.innerHTML=html;modal.style.display='flex'}
-function closeModal(){modal.style.display='none'}
-
-function openBaristaForm(id){
- const b=id?state.baristas.find(x=>x.id===id):null;
- openModal(`<div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-coffee-800">${b?'Edit Barista':'New Barista'}</h3><button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button></div>
- <form onsubmit="saveBarista(event, '${id||''}')" class="space-y-3">
-  <div><label class="text-xs font-semibold text-coffee-600">Name</label><input id="b_name" required value="${b?esc(b.name):''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-  <div><label class="text-xs font-semibold text-coffee-600">Password</label><input id="b_pass" required minlength="4" value="${b?esc(b.password):''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"><p class="text-[10px] text-coffee-400 mt-1">At least 4 characters</p></div>
-  <label class="flex items-center gap-2 cursor-pointer"><input id="b_admin" type="checkbox" ${b?.isAdmin?'checked':''} class="w-4 h-4 accent-coffee-600"><span class="text-sm text-coffee-700">⭐ Make Admin (can manage baristas)</span></label>
-  <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">Save</button></div>
- </form>`);
+/* ═══════ STOCK ═══════ */
+function stockHTML() {
+  if (isAllBranches()) {
+    const branches = activeBranches();
+    return `<div class="space-y-4 fade-in">
+      <div><h2 class="text-xl font-bold text-coffee-800">📦 Stock — All Branches</h2><p class="text-xs text-coffee-500">Select a specific branch to edit stock</p></div>
+      <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
+              <th class="text-left px-3 py-2">Item</th>
+              ${branches.map(b=>`<th class="text-right px-3 py-2">${esc(b.code)}</th>`).join('')}
+            </tr></thead>
+            <tbody>
+              ${state.items.map(it=>`<tr class="border-t border-coffee-50">
+                <td class="px-3 py-2 font-medium text-coffee-800">${esc(it.name)}</td>
+                ${branches.map(b=>{
+                  const s = getStock(b.id, it.id);
+                  const low = s.qty <= s.min;
+                  return `<td class="px-3 py-2 text-right ${low?'text-red-600 font-bold':'text-coffee-700'}">${s.qty}</td>`;
+                }).join('')}
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  }
+  const b = branchById(state.currentBranch);
+  const low = lowStockItems(state.currentBranch);
+  return `<div class="space-y-4 fade-in">
+    <div class="flex items-center justify-between">
+      <div><h2 class="text-xl font-bold text-coffee-800">📦 Stock — ${esc(b.name)}</h2><p class="text-xs text-coffee-500">${state.items.length} items · ${low.length} low</p></div>
+      ${can('stock')?`<button onclick="openStockEdit(null)" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">✏️ Adjust</button>`:''}
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
+            <th class="text-left px-4 py-3">Item</th>
+            <th class="text-left px-4 py-3">Qty</th>
+            <th class="text-left px-4 py-3">Min</th>
+            <th class="text-left px-4 py-3">Unit Cost</th>
+            <th class="text-left px-4 py-3">Value</th>
+            <th class="text-left px-4 py-3">Status</th>
+            ${can('stock')?'<th class="text-right px-4 py-3">Action</th>':''}
+          </tr></thead>
+          <tbody>
+            ${state.items.map(it=>{
+              const s = getStock(state.currentBranch, it.id);
+              const low = s.qty <= s.min;
+              return `<tr class="border-t border-coffee-50">
+                <td class="px-4 py-2 font-medium text-coffee-800">${esc(it.name)} <span class="text-[10px] text-coffee-400">${it.unit}</span></td>
+                <td class="px-4 py-2 ${low?'text-red-600 font-bold':''}">${s.qty}</td>
+                <td class="px-4 py-2 text-coffee-500">${s.min}</td>
+                <td class="px-4 py-2 text-coffee-500">QAR ${(s.cost||0).toFixed(3)}</td>
+                <td class="px-4 py-2 font-semibold">QAR ${((s.qty||0)*(s.cost||0)).toFixed(2)}</td>
+                <td class="px-4 py-2">${low?`<span class="text-[10px] font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-full">● Low</span>`:`<span class="text-[10px] font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">● OK</span>`}</td>
+                ${can('stock')?`<td class="px-4 py-2 text-right"><button onclick="openStockEdit('${it.id}')" class="text-coffee-600 hover:text-coffee-800 text-xs font-semibold">Edit</button></td>`:''}
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
 }
-function saveBarista(e,id){
- e.preventDefault();
- const name=document.getElementById('b_name').value.trim();
- const password=document.getElementById('b_pass').value.trim();
- const isAdmin=document.getElementById('b_admin').checked;
- if(!name||password.length<4){alert('Enter a name and a password of at least 4 characters');return}
- const dup=state.baristas.find(b=>b.password===password&&b.id!==id);
- if(dup){alert('This password is already used by someone else. Please use a different password.');return}
- if(id){
-  const target=state.baristas.find(b=>b.id===id);
-  if(target&&target.isAdmin&&!isAdmin){const adminCount=state.baristas.filter(b=>b.isAdmin).length;if(adminCount<=1){alert('At least one Admin is required!');return}}
-  Object.assign(target,{name,password,isAdmin});
-  if(state.user&&state.user.id===id){state.user=target;sessionStorage.setItem('bm_session',target.id)}
- }else{state.baristas.push({id:uid(),name,password,isAdmin})}
- save();closeModal();render();
+function openStockEdit(itemId) {
+  if (isAllBranches()) { alert('Select a specific branch first'); return; }
+  const item = itemId ? itemById(itemId) : state.items[0];
+  const stock = itemId ? getStock(state.currentBranch, itemId) : {qty:0, min:0, cost:0, expiry:null};
+  openModal(`
+    <h3 class="text-lg font-bold text-coffee-800 mb-4">Adjust Stock — ${esc(item?.name||'')}</h3>
+    <form onsubmit="saveStockEdit(event, '${itemId||''}')" class="space-y-3">
+      <div><label class="text-xs font-semibold text-coffee-600">Item</label>
+        <select id="se_item" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none" ${itemId?'disabled':''}>
+          ${state.items.map(it=>`<option value="${it.id}" ${it.id===itemId?'selected':''}>${esc(it.name)} (${it.unit})</option>`).join('')}
+        </select></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="se_qty" type="number" step="any" required value="${stock.qty}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
+        <div><label class="text-xs font-semibold text-coffee-600">Min</label><input id="se_min" type="number" step="any" value="${stock.min}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
+        <div><label class="text-xs font-semibold text-coffee-600">Cost/Unit (QAR)</label><input id="se_cost" type="number" step="any" value="${stock.cost}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
+        <div><label class="text-xs font-semibold text-coffee-600">Expiry</label><input id="se_expiry" type="date" value="${stock.expiry||''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
+        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button>
+      </div>
+    </form>`);
 }
-function deleteBarista(id){
- if(state.baristas.length<=1){alert('Cannot delete the last barista');return}
- const target=state.baristas.find(b=>b.id===id);
- if(target&&target.isAdmin){const adminCount=state.baristas.filter(b=>b.isAdmin).length;if(adminCount<=1){alert('At least one Admin is required!');return}}
- if(!confirm(`Delete ${target.name}?`))return;
- state.baristas=state.baristas.filter(b=>b.id!==id);save();render();
-}
-
-function openItemForm(id){
- const it=id?itemById(id):null;
- openModal(`<div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-coffee-800">${it?'Edit Item':'New Item'}</h3><button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button></div>
- <form onsubmit="saveItem(event, '${id||''}')" class="space-y-3">
-  <div><label class="text-xs font-semibold text-coffee-600">Name</label><input id="f_name" required value="${it?esc(it.name):''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-  <div class="grid grid-cols-2 gap-3">
-   <div><label class="text-xs font-semibold text-coffee-600">Stock</label><input id="f_stock" type="number" step="any" required value="${it?.stock??0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-   <div><label class="text-xs font-semibold text-coffee-600">Unit</label><input id="f_unit" required value="${it?.unit||'g'}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-   <div><label class="text-xs font-semibold text-coffee-600">Min Stock</label><input id="f_min" type="number" step="any" required value="${it?.min??0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-   <div><label class="text-xs font-semibold text-coffee-600">Cost/Unit (QAR)</label><input id="f_cost" type="number" step="any" value="${it?.cost??0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-  </div>
-  <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">Save</button></div>
- </form>`);
-}
-function saveItem(e,id){
- e.preventDefault();
- const data={name:document.getElementById('f_name').value.trim(),stock:parseFloat(document.getElementById('f_stock').value)||0,unit:document.getElementById('f_unit').value.trim()||'pcs',min:parseFloat(document.getElementById('f_min').value)||0,cost:parseFloat(document.getElementById('f_cost').value)||0};
- if(id)Object.assign(itemById(id),data);else state.items.push({id:uid(),...data});
- save();closeModal();render();
-}
-function deleteItem(id){if(!confirm('Delete this item?'))return;state.items=state.items.filter(i=>i.id!==id);save();render()}
-
-let tempIngredients=[];
-function openRecipeForm(id){
- const r=id?recipeById(id):null;
- tempIngredients=r?r.ingredients.map(x=>({...x})):[{itemId:state.items[0]?.id||'',qty:0}];
- const curCat=r?.category||'Coffee';const curSource=r?.source||'in-house';const curImage=r?.image||'';
- openModal(`<div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-coffee-800">${r?'Edit Recipe':'New Recipe'}</h3><button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button></div>
- <form onsubmit="saveRecipe(event, '${id||''}')" class="space-y-3">
-  <div class="flex items-center gap-3 bg-coffee-50 rounded-xl p-3">
-   <div class="w-20 h-20 rounded-xl overflow-hidden bg-coffee-200 flex-shrink-0 flex items-center justify-center">${curImage?`<img id="rf_img_preview" src="${curImage}" class="w-full h-full object-cover">`:`<span id="rf_img_preview" class="text-3xl">☕</span>`}</div>
-   <div class="flex-1"><p class="text-xs font-bold text-coffee-700">Recipe Photo</p><p class="text-[10px] text-coffee-400 mb-2">Upload your own Wrap & Go photo</p><input type="file" id="rf_img_file" accept="image/*" onchange="handleRecipeFormImage(event)" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-coffee-600 file:text-white file:text-[11px] file:font-semibold"></div>
-  </div>
-  <div><label class="text-xs font-semibold text-coffee-600">Name</label><input id="r_name" required value="${r?esc(r.name):''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-  <div class="grid grid-cols-2 gap-3">
-   <div><label class="text-xs font-semibold text-coffee-600">Price (QAR)</label><input id="r_price" type="number" step="any" required value="${r?.price||0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-   <div><label class="text-xs font-semibold text-coffee-600">Category</label><select id="r_cat" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none">${CATEGORIES.filter(c=>c!=='All').map(c=>`<option value="${c}" ${c===curCat?'selected':''}>${c}</option>`).join('')}</select></div>
-  </div>
-  <div><label class="text-xs font-semibold text-coffee-600">Prepared by</label><select id="r_source" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"><option value="in-house" ${curSource==='in-house'?'selected':''}>👨‍🍳 In-House (Barista makes it)</option><option value="central" ${curSource==='central'?'selected':''}>🚚 Central Kitchen (Ready bottle delivered)</option></select></div>
-  <div><label class="text-xs font-semibold text-coffee-600">Ingredients / Stock Items</label><div id="ing_list" class="space-y-2 mt-1"></div><button type="button" onclick="addIngredient()" class="mt-2 text-xs font-semibold text-coffee-600 hover:text-coffee-800">+ Add ingredient</button></div>
-  <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">Save</button></div>
- </form>`);
- renderIngredients();window._formRecipeImage=curImage;
-}
-async function handleRecipeFormImage(e){
- const file=e.target.files&&e.target.files[0];if(!file)return;
- try{const data=await resizeImage(file,500,0.76);window._formRecipeImage=data;
-  const prev=document.getElementById('rf_img_preview');if(prev)prev.outerHTML=`<img id="rf_img_preview" src="${data}" class="w-full h-full object-cover">`;
- }catch(err){alert('Image failed')}
-}
-function renderIngredients(){
- const list=document.getElementById('ing_list');if(!list)return;
- list.innerHTML=tempIngredients.map((ing,idx)=>`<div class="flex gap-2 items-center">
-  <select onchange="tempIngredients[${idx}].itemId=this.value" class="flex-1 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm outline-none">${state.items.map(i=>`<option value="${i.id}" ${i.id===ing.itemId?'selected':''}>${esc(i.name)} (${i.unit})</option>`).join('')}</select>
-  <input type="number" step="any" value="${ing.qty}" onchange="tempIngredients[${idx}].qty=parseFloat(this.value)||0" class="w-20 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm outline-none">
-  <button type="button" onclick="removeIngredient(${idx})" class="text-red-400 hover:text-red-600 px-1">✕</button>
- </div>`).join('');
-}
-function addIngredient(){tempIngredients.push({itemId:state.items[0]?.id||'',qty:0});renderIngredients()}
-function removeIngredient(idx){tempIngredients.splice(idx,1);renderIngredients()}
-function saveRecipe(e,id){
- e.preventDefault();
- const data={name:document.getElementById('r_name').value.trim(),price:parseFloat(document.getElementById('r_price').value)||0,category:document.getElementById('r_cat').value,source:document.getElementById('r_source').value,image:window._formRecipeImage||'',ingredients:tempIngredients.filter(x=>x.itemId&&x.qty>0)};
- if(id)Object.assign(recipeById(id),data);else state.recipes.push({id:uid(),...data});
- save();closeModal();render();
-}
-function deleteRecipe(id){if(!confirm('Delete this recipe?'))return;state.recipes=state.recipes.filter(r=>r.id!==id);save();render()}
-
-function openLogForm(recipeId){
- const grouped={};state.recipes.forEach(r=>{const c=r.category||'Other';if(!grouped[c])grouped[c]=[];grouped[c].push(r)});
- openModal(`<div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-coffee-800">Log Drink Sale</h3><button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button></div>
- ${aiAvailable()?`<button type="button" onclick="closeModal();openFoodicsImport()" class="w-full mb-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold py-2.5 rounded-xl transition">🌙 Import Foodics Product Mix (screenshot)</button>`:`<button type="button" onclick="closeModal();openFoodicsImport()" class="w-full mb-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold py-2.5 rounded-xl transition">🌙 Import Foodics (manual/AI)</button>`}
- <form onsubmit="saveLog(event)" class="space-y-3">
-  <div><label class="text-xs font-semibold text-coffee-600">Menu Item</label><select id="l_recipe" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none">${Object.keys(grouped).map(cat=>`<optgroup label="${cat}">${grouped[cat].map(r=>`<option value="${r.id}" ${r.id===recipeId?'selected':''}>${esc(r.name)} — ${r.price} QAR (${r.source==='central'?'Central':'In-house'})</option>`).join('')}</optgroup>`).join('')}</select></div>
-  <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="l_qty" type="number" min="1" required value="1" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-  <p class="text-[11px] text-coffee-400">Saving will deduct ingredients/bottles from stock and add revenue in QAR. Logged as: ${esc(state.user.name)}</p>
-  <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">Log Sale</button></div>
- </form>`);
-}
-function saveLog(e){e.preventDefault();const recipeId=document.getElementById('l_recipe').value;const qty=parseInt(document.getElementById('l_qty').value)||1;logConsumption(recipeId,qty);closeModal();render()}
-
-function openWasteForm(){
- if(state.items.length===0){alert('Please add items to stock first');return}
- openModal(`<div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-coffee-800">Log Waste</h3><button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button></div>
- <form onsubmit="saveWaste(event)" class="space-y-3">
-  <div><label class="text-xs font-semibold text-coffee-600">Item</label><select id="w_item" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none">${state.items.map(i=>`<option value="${i.id}">${esc(i.name)} (${i.unit})</option>`).join('')}</select></div>
-  <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="w_qty" type="number" step="any" min="0.01" required value="1" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
-  <div><label class="text-xs font-semibold text-coffee-600">Reason</label><select id="w_reason" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none">${WASTE_REASONS.map(r=>`<option value="${r}">${r}</option>`).join('')}</select></div>
-  <p class="text-[11px] text-coffee-400">Stock will be deducted and cost calculated in QAR. Logged as: ${esc(state.user.name)}</p>
-  <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">Cancel</button><button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">Log Waste</button></div>
- </form>`);
-}
-function saveWaste(e){
- e.preventDefault();
- const itemId=document.getElementById('w_item').value;
- const qty=parseFloat(document.getElementById('w_qty').value)||0;
- const reason=document.getElementById('w_reason').value;
- if(qty<=0){alert('Quantity must be greater than 0');return}
- logWaste(itemId,qty,reason);closeModal();render();
-}
-function deleteWaste(id){
- const w=state.waste.find(x=>x.id===id);if(!w)return;
- if(!confirm('Delete this waste log and restore stock?'))return;
- const item=itemById(w.itemId);if(item)item.stock+=w.qty;
- state.waste=state.waste.filter(x=>x.id!==id);save();render();
+function saveStockEdit(e, itemId) {
+  e.preventDefault();
+  const id = itemId || document.getElementById('se_item').value;
+  setStock(state.currentBranch, id, {
+    qty: parseFloat(document.getElementById('se_qty').value)||0,
+    min: parseFloat(document.getElementById('se_min').value)||0,
+    cost: parseFloat(document.getElementById('se_cost').value)||0,
+    expiry: document.getElementById('se_expiry').value || null
+  });
+  closeModal(); render();
 }
 
-function placeOrder(id,qty){
- const item=itemById(id);if(!item)return;
- if(!confirm(`Confirm order of ${qty} ${item.unit} of ${item.name}?`))return;
- item.stock+=qty;save();render();
+/* ═══════ MENU (shared) ═══════ */
+function menuHTML() {
+  const canEdit = can('manage_menu') || state.user.role === 'super_admin';
+  const categories = ['All', ...new Set(state.menu.map(m=>m.category))];
+  const filtered = state.recipeFilter === 'All' ? state.menu : state.menu.filter(m=>m.category===state.recipeFilter);
+
+  return `<div class="space-y-4 fade-in">
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <div><h2 class="text-xl font-bold text-coffee-800">📖 Central Menu</h2><p class="text-xs text-coffee-500">${state.menu.length} recipes · Shared across all branches${canEdit?' · You can edit':''}</p></div>
+      ${canEdit?`<button onclick="openMenuForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ New Recipe</button>`:''}
+    </div>
+
+    ${isAllBranches()?`<div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900">🏢 You're viewing the central menu. Menu items here apply to all branches (with optional branch-level price/availability overrides in Admin).</div>`:''}
+
+    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+      ${categories.map(c=>`<button onclick="state.recipeFilter='${c}';render()" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap ${state.recipeFilter===c?'bg-coffee-600 text-white':'bg-white border border-coffee-200 text-coffee-700'}">${esc(c)}</button>`).join('')}
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      ${filtered.map(m=>{
+        const cost = menuCost(m);
+        const basePrice = m.price;
+        const price = isAllBranches() ? basePrice : getPrice(m.id, state.currentBranch);
+        const avail = isAllBranches() ? true : isAvailable(m.id, state.currentBranch);
+        const prof = price - cost;
+        const mg = price>0 ? prof/price*100 : 0;
+        const mgColor = mg>=60?'text-green-600':mg>=40?'text-yellow-600':'text-red-600';
+        return `<div class="bg-white rounded-2xl border ${!avail?'border-red-200 opacity-70':'border-coffee-100'} shadow-sm overflow-hidden flex flex-col">
+          <div class="p-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.source==='central'?'bg-blue-100 text-blue-800':'bg-coffee-100 text-coffee-800'}">${m.source==='central'?'🚚 CK':'👨‍🍳 In-House'}</span>
+                <h3 class="font-bold text-coffee-800 mt-1.5">${esc(m.name)}</h3>
+                <p class="text-[11px] text-coffee-400">${esc(m.category)}${avail?'':' · ❌ Not available in this branch'}</p>
+              </div>
+              <span class="text-2xl">☕</span>
+            </div>
+            <div class="mt-3 flex items-center justify-between text-xs">
+              <span class="text-coffee-500">Cost: <strong>QAR ${cost.toFixed(2)}</strong></span>
+              <span class="font-bold text-coffee-800">QAR ${price}</span>
+            </div>
+            <div class="mt-1 text-xs font-semibold ${mgColor}">Profit QAR ${prof.toFixed(2)} (${mg.toFixed(0)}%)</div>
+            ${!isAllBranches() && canEdit?`<button onclick="openOverrideForm('${m.id}')" class="mt-2 w-full text-[11px] bg-coffee-50 hover:bg-coffee-100 text-coffee-700 font-semibold py-1.5 rounded-lg">⚙️ Branch Override</button>`:''}
+            <div class="flex gap-2 mt-3">
+              ${can('sales') && !isAllBranches()?`<button onclick="openSaleForm('${m.id}')" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white text-xs font-semibold py-2 rounded-lg">Log Sale</button>`:''}
+              ${canEdit?`<button onclick="openMenuForm('${m.id}')" class="px-3 bg-coffee-100 text-coffee-700 text-xs font-semibold py-2 rounded-lg">Edit</button>`:''}
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+function openMenuForm(id) {
+  const m = id ? menuById(id) : null;
+  const ing = m ? [...m.ingredients] : [{itemId:state.items[0]?.id||'', qty:0}];
+  window._tmpIng = ing;
+  openModal(`
+    <h3 class="text-lg font-bold text-coffee-800 mb-4">${m?'Edit Recipe':'New Recipe'}</h3>
+    <form onsubmit="saveMenu(event, '${id||''}')" class="space-y-3">
+      <div><label class="text-xs font-semibold text-coffee-600">Name</label><input id="mf_name" required value="${m?esc(m.name):''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs font-semibold text-coffee-600">Category</label><input id="mf_cat" required value="${m?esc(m.category):'Coffee'}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
+        <div><label class="text-xs font-semibold text-coffee-600">Price (QAR)</label><input id="mf_price" type="number" step="any" required value="${m?.price||0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
+      </div>
+      <div><label class="text-xs font-semibold text-coffee-600">Prepared by</label>
+        <select id="mf_source" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none">
+          <option value="in-house" ${(!m||m.source==='in-house')?'selected':''}>👨‍🍳 In-House (Barista makes)</option>
+          <option value="central" ${m?.source==='central'?'selected':''}>🚚 Central Kitchen</option>
+        </select></div>
+      <div><label class="text-xs font-semibold text-coffee-600">Ingredients</label>
+        <div id="mf_ing" class="space-y-2 mt-1"></div>
+        <button type="button" onclick="addMenuIng()" class="mt-2 text-xs font-semibold text-coffee-600">+ Add ingredient</button>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
+        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button>
+      </div>
+    </form>`);
+  renderMenuIng();
+}
+function renderMenuIng() {
+  const box = document.getElementById('mf_ing'); if (!box) return;
+  box.innerHTML = window._tmpIng.map((ing,idx)=>`
+    <div class="flex gap-2 items-center">
+      <select onchange="window._tmpIng[${idx}].itemId=this.value" class="flex-1 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm">
+        ${state.items.map(i=>`<option value="${i.id}" ${i.id===ing.itemId?'selected':''}>${esc(i.name)} (${i.unit})</option>`).join('')}
+      </select>
+      <input type="number" step="any" value="${ing.qty}" onchange="window._tmpIng[${idx}].qty=parseFloat(this.value)||0" class="w-20 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm">
+      <button type="button" onclick="window._tmpIng.splice(${idx},1);renderMenuIng()" class="text-red-400 px-1">✕</button>
+    </div>`).join('');
+}
+function addMenuIng(){ window._tmpIng.push({itemId:state.items[0]?.id||'', qty:0}); renderMenuIng(); }
+function saveMenu(e, id) {
+  e.preventDefault();
+  const data = {
+    name: document.getElementById('mf_name').value.trim(),
+    category: document.getElementById('mf_cat').value.trim() || 'Other',
+    price: parseFloat(document.getElementById('mf_price').value)||0,
+    source: document.getElementById('mf_source').value,
+    ingredients: window._tmpIng.filter(x=>x.itemId&&x.qty>0)
+  };
+  if (id) Object.assign(menuById(id), data);
+  else state.menu.push({id:uid(), ...data});
+  saveAll(); closeModal(); render();
+}
+function openOverrideForm(menuId) {
+  const m = menuById(menuId); if (!m) return;
+  const ov = state.menuOverrides[state.currentBranch]?.[menuId] || {};
+  openModal(`
+    <h3 class="text-lg font-bold text-coffee-800 mb-4">Branch Override — ${esc(m.name)}</h3>
+    <p class="text-xs text-coffee-500 mb-3">Branch: ${esc(branchById(state.currentBranch).name)}</p>
+    <form onsubmit="saveOverride(event, '${menuId}')" class="space-y-3">
+      <div><label class="text-xs font-semibold text-coffee-600">Custom Price (leave empty to use central)</label>
+        <input id="of_price" type="number" step="any" value="${ov.price??''}" placeholder="${m.price}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <label class="flex items-center gap-2"><input id="of_avail" type="checkbox" ${ov.available===false?'':'checked'} class="w-4 h-4 accent-coffee-600"><span class="text-sm">Available in this branch</span></label>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
+        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button>
+      </div>
+    </form>`);
+}
+function saveOverride(e, menuId) {
+  e.preventDefault();
+  if (!state.menuOverrides[state.currentBranch]) state.menuOverrides[state.currentBranch] = {};
+  const p = document.getElementById('of_price').value;
+  const ov = {};
+  if (p !== '') ov.price = parseFloat(p);
+  if (!document.getElementById('of_avail').checked) ov.available = false;
+  if (Object.keys(ov).length === 0) delete state.menuOverrides[state.currentBranch][menuId];
+  else state.menuOverrides[state.currentBranch][menuId] = ov;
+  saveAll(); closeModal(); render();
 }
 
-function toggleCheck(id){const t=state.checklist.find(x=>x.id===id);if(t){t.done=!t.done;save();render()}}
-function deleteCheck(id){state.checklist=state.checklist.filter(x=>x.id!==id);save();render()}
-function openChecklistForm(){
- openModal(`<div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-coffee-800">New Task</h3><button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button></div>
- <form onsubmit="saveCheck(event)" class="space-y-3">
-  <div><label class="text-xs font-semibold text-coffee-600">Task Name</label><input id="c_text" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none" placeholder="e.g., Prepare Laban batch"></div>
-  <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">Add</button></div>
- </form>`);
+/* ═══════ SALES ═══════ */
+function salesHTML() {
+  const list = scope(state.sales).slice().reverse();
+  return `<div class="space-y-4 fade-in">
+    <div class="flex items-center justify-between">
+      <div><h2 class="text-xl font-bold text-coffee-800">🧾 Sales ${isAllBranches()?'— All Branches':''}</h2><p class="text-xs text-coffee-500">${list.length} records</p></div>
+      ${!isAllBranches()&&can('sales')?`<button onclick="openSaleForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ Log Sale</button>`:''}
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
+            <th class="text-left px-3 py-2">Date</th>
+            ${isAllBranches()?'<th class="text-left px-3 py-2">Branch</th>':''}
+            <th class="text-left px-3 py-2">Item</th>
+            <th class="text-right px-3 py-2">Qty</th>
+            <th class="text-right px-3 py-2">Total</th>
+            <th class="text-left px-3 py-2">By</th>
+          </tr></thead>
+          <tbody>
+            ${list.length===0?`<tr><td colspan="6" class="text-center py-8 text-coffee-400">No sales yet</td></tr>`:
+              list.slice(0,100).map(s=>{
+                const m = menuById(s.menuId);
+                const b = branchById(s.branchId);
+                return `<tr class="border-t border-coffee-50">
+                  <td class="px-3 py-2 text-xs text-coffee-500">${fmtDT(s.date)}</td>
+                  ${isAllBranches()?`<td class="px-3 py-2 text-xs">${esc(b?.name||'?')}</td>`:''}
+                  <td class="px-3 py-2 font-medium text-coffee-800">${m?esc(m.name):'?'}</td>
+                  <td class="px-3 py-2 text-right">${s.qty}</td>
+                  <td class="px-3 py-2 text-right font-semibold">QAR ${(s.qty*s.price).toFixed(2)}</td>
+                  <td class="px-3 py-2 text-xs text-coffee-400">${esc(s.by||'')}</td>
+                </tr>`;
+              }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
 }
-function saveCheck(e){e.preventDefault();const text=document.getElementById('c_text').value.trim();if(text)state.checklist.push({id:uid(),text,done:false});save();closeModal();render()}
-
-function render(){
- stopSlideshow();
- if(!state.user)return;
- document.getElementById('userLabel').textContent=`👤 ${state.user.name}${state.user.isAdmin?' ⭐':''}`;
- renderNav();
- const main=document.getElementById('main');
- if(state.tab==='dashboard'){main.innerHTML=dashboardHTML();startSlideshow()}
- else if(state.tab==='stock')main.innerHTML=stockHTML();
- else if(state.tab==='recipes')main.innerHTML=recipesHTML();
- else if(state.tab==='order')main.innerHTML=orderHTML();
- else if(state.tab==='waste')main.innerHTML=wasteHTML();
- else if(state.tab==='cost')main.innerHTML=costHTML();
- else if(state.tab==='checklist')main.innerHTML=checklistHTML();
- else if(state.tab==='ai'){main.innerHTML=aiHTML();setTimeout(()=>{const b=document.getElementById('aiChatBox');if(b)b.scrollTop=b.scrollHeight},50)}
- else if(state.tab==='admin'&&state.user.isAdmin)main.innerHTML=adminHTML();
- else{state.tab='dashboard';main.innerHTML=dashboardHTML();startSlideshow()}
+function openSaleForm(menuId) {
+  if (isAllBranches()) { alert('Select a specific branch'); return; }
+  const availMenu = state.menu.filter(m=>isAvailable(m.id, state.currentBranch));
+  openModal(`
+    <h3 class="text-lg font-bold text-coffee-800 mb-4">Log Sale</h3>
+    <form onsubmit="saveSale(event)" class="space-y-3">
+      <div><label class="text-xs font-semibold text-coffee-600">Menu Item</label>
+        <select id="sf_menu" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">
+          ${availMenu.map(m=>`<option value="${m.id}" ${m.id===menuId?'selected':''}>${esc(m.name)} — QAR ${getPrice(m.id, state.currentBranch)}</option>`).join('')}
+        </select></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="sf_qty" type="number" min="1" value="1" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+        <div><label class="text-xs font-semibold text-coffee-600">Shift</label><select id="sf_shift" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
+      </div>
+      <div><label class="text-xs font-semibold text-coffee-600">Note (optional)</label><input id="sf_note" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
+        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Log Sale</button>
+      </div>
+    </form>`);
+}
+function saveSale(e) {
+  e.preventDefault();
+  logSale(state.currentBranch, document.getElementById('sf_menu').value, parseInt(document.getElementById('sf_qty').value)||1, document.getElementById('sf_note').value.trim(), document.getElementById('sf_shift').value);
+  closeModal(); render();
 }
 
-seed();
-resetChecklistIfNewDay();
-if(checkSession()){document.getElementById('loginScreen').style.display='none';document.getElementById('appScreen').style.display='block';render()}
-</script>
-</body>
-</html>
+/* ═══════ ORDER ═══════ */
+function orderHTML() {
+  if (isAllBranches()) return `<div class="fade-in"><h2 class="text-xl font-bold text-coffee-800 mb-3">🛒 Order Suggestions</h2><div class="bg-white rounded-2xl p-6 text-center text-sm text-coffee-500 shadow-sm border border-coffee-100">Select a specific branch to see order suggestions.</div></div>`;
+  const b = branchById(state.currentBranch);
+  const weekAgo = Date.now()-7*24*3600*1000;
+  const usage = {};
+  scope(state.sales).filter(s=>new Date(s.date).getTime()>=weekAgo).forEach(s=>{
+    const m = menuById(s.menuId); if (!m) return;
+    m.ingredients.forEach(ing=>{ usage[ing.itemId]=(usage[ing.itemId]||0)+ing.qty*s.qty; });
+  });
+  scope(state.waste).filter(w=>new Date(w.date).getTime()>=weekAgo).forEach(w=>{ usage[w.itemId]=(usage[w.itemId]||0)+w.qty; });
+  const suggestions = state.items.map(it=>{
+    const s = getStock(state.currentBranch, it.id);
+    const avg = (usage[it.id]||0)/7;
+    const sug = Math.max(0, Math.ceil(avg*3 + s.min - s.qty));
+    return {...it, avg, sug, cur:s.qty, min:s.min};
+  }).filter(x=>x.sug>0).sort((a,b)=>b.sug-a.sug);
+
+  return `<div class="space-y-4 fade-in">
+    <div><h2 class="text-xl font-bold text-coffee-800">🛒 Order Suggestions — ${esc(b.name)}</h2><p class="text-xs text-coffee-500">Based on 7-day usage (${suggestions.length} items)</p></div>
+    ${suggestions.length===0?`<div class="bg-white rounded-2xl p-10 text-center shadow-sm border border-coffee-100"><p class="text-4xl mb-2">✅</p><p class="font-semibold text-coffee-800">No orders needed</p></div>`:
+      `<div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
+        <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr><th class="text-left px-3 py-2">Item</th><th class="text-right px-3 py-2">Stock</th><th class="text-right px-3 py-2">Daily Avg</th><th class="text-right px-3 py-2">Suggested</th><th class="text-right px-3 py-2">Est Cost</th><th class="text-right px-3 py-2">Action</th></tr></thead>
+        <tbody>${suggestions.map(i=>`<tr class="border-t border-coffee-50">
+          <td class="px-3 py-2 font-medium">${esc(i.name)}</td>
+          <td class="px-3 py-2 text-right">${i.cur} ${i.unit}</td>
+          <td class="px-3 py-2 text-right text-coffee-500">${i.avg.toFixed(1)}</td>
+          <td class="px-3 py-2 text-right"><span class="bg-coffee-100 text-coffee-800 font-bold px-2 py-1 rounded-lg">+${i.sug}</span></td>
+          <td class="px-3 py-2 text-right">QAR ${(i.sug*i.cost).toFixed(0)}</td>
+          <td class="px-3 py-2 text-right"><button onclick="receiveOrder('${i.id}',${i.sug})" class="bg-coffee-600 hover:bg-coffee-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Order</button></td>
+        </tr>`).join('')}</tbody>
+      </table></div></div>`}
+  </div>`;
+}
+function receiveOrder(itemId, qty) {
+  const it = itemById(itemId); if (!it) return;
+  if (!confirm(`Add ${qty} ${it.unit} of ${it.name} to ${branchById(state.currentBranch).name}?`)) return;
+  const s = getStock(state.currentBranch, itemId);
+  setStock(state.currentBranch, itemId, {qty:s.qty+qty});
+  render();
+}
+
+/* ═══════ WASTE ═══════ */
+function wasteHTML() {
+  const list = scope(state.waste).slice().reverse();
+  const total = list.reduce((s,w)=>s+w.qty*w.cost, 0);
+  return `<div class="space-y-4 fade-in">
+    <div class="flex items-center justify-between">
+      <div><h2 class="text-xl font-bold text-coffee-800">🗑️ Waste ${isAllBranches()?'— All Branches':''}</h2><p class="text-xs text-coffee-500">Total: QAR ${total.toFixed(0)} · ${list.length} events</p></div>
+      ${!isAllBranches()&&can('waste')?`<button onclick="openWasteForm()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ Log Waste</button>`:''}
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden">
+      <div class="overflow-x-auto"><table class="w-full text-sm">
+        <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
+          <th class="text-left px-3 py-2">Date</th>
+          ${isAllBranches()?'<th class="text-left px-3 py-2">Branch</th>':''}
+          <th class="text-left px-3 py-2">Item</th>
+          <th class="text-right px-3 py-2">Qty</th>
+          <th class="text-left px-3 py-2">Reason</th>
+          <th class="text-right px-3 py-2">Cost</th>
+          <th class="text-left px-3 py-2">By</th>
+        </tr></thead>
+        <tbody>${list.length===0?`<tr><td colspan="7" class="text-center py-8 text-coffee-400">No waste recorded</td></tr>`:list.slice(0,100).map(w=>`
+          <tr class="border-t border-coffee-50">
+            <td class="px-3 py-2 text-xs text-coffee-500">${fmtDT(w.date)}</td>
+            ${isAllBranches()?`<td class="px-3 py-2 text-xs">${esc(branchById(w.branchId)?.name||'?')}</td>`:''}
+            <td class="px-3 py-2 font-medium">${esc(w.itemName)}</td>
+            <td class="px-3 py-2 text-right">${w.qty} ${w.unit}</td>
+            <td class="px-3 py-2"><span class="text-[10px] bg-red-50 text-red-700 px-2 py-1 rounded-full font-semibold">${esc(w.reason)}</span></td>
+            <td class="px-3 py-2 text-right font-semibold text-red-600">QAR ${(w.qty*w.cost).toFixed(2)}</td>
+            <td class="px-3 py-2 text-xs text-coffee-400">${esc(w.by)}</td>
+          </tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+  </div>`;
+}
+function openWasteForm() {
+  if (isAllBranches()) { alert('Select a specific branch'); return; }
+  openModal(`
+    <h3 class="text-lg font-bold text-coffee-800 mb-4">Log Waste</h3>
+    <form onsubmit="saveWaste(event)" class="space-y-3">
+      <div><label class="text-xs font-semibold text-coffee-600">Item</label>
+        <select id="wf_item" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">
+          ${state.items.map(i=>`<option value="${i.id}">${esc(i.name)} (${i.unit})</option>`).join('')}
+        </select></div>
+      <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="wf_qty" type="number" step="any" min="0.01" required value="1" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold text-coffee-600">Reason</label>
+        <select id="wf_reason" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">
+          ${WASTE_REASONS.map(r=>`<option>${r}</option>`).join('')}
+        </select></div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
+        <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm py-2.5 rounded-xl">Log Waste</button>
+      </div>
+    </form>`);
+}
+function saveWaste(e) {
+  e.preventDefault();
+  logWaste(state.currentBranch, document.getElementById('wf_item').value, parseFloat(document.getElementById('wf_qty').value)||0, document.getElementById('wf_reason').value);
+  closeModal(); render();
+}
+
+/* ═══════ TRANSFERS ═══════ */
+function transfersHTML() {
+  const list = state.transfers.slice().reverse();
+  return `<div class="space-y-4 fade-in">
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <div><h2 class="text-xl font-bold text-coffee-800">🔄 Stock Transfers</h2><p class="text-xs text-coffee-500">Between branches · Workflow: pending → approved → dispatched → received</p></div>
+      ${can('transfer')?`<button onclick="openTransferForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ New Transfer</button>`:''}
+    </div>
+    ${list.length===0?`<div class="bg-white rounded-2xl p-8 text-center shadow-sm border border-coffee-100"><p class="text-4xl mb-2">🔄</p><p class="font-semibold text-coffee-800">No transfers yet</p></div>`:
+      `<div class="space-y-3">${list.map(t=>{
+        const from = branchById(t.fromId), to = branchById(t.toId);
+        const statusColors = {pending:'bg-yellow-100 text-yellow-800', approved:'bg-blue-100 text-blue-800', dispatched:'bg-purple-100 text-purple-800', received:'bg-green-100 text-green-800', rejected:'bg-red-100 text-red-800'};
+        const canAct = can('transfer') || state.user.branchIds.includes(t.fromId) || state.user.branchIds.includes(t.toId);
+        return `<div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100">
+          <div class="flex items-start justify-between gap-2 flex-wrap">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] font-mono text-coffee-400">${esc(t.id.slice(0,10))}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${statusColors[t.status]}">${t.status.toUpperCase()}</span>
+              </div>
+              <p class="text-sm font-bold text-coffee-800 mt-1">${esc(from?.name||'?')} → ${esc(to?.name||'?')}</p>
+              <p class="text-xs text-coffee-500 mt-0.5">${t.items.length} item${t.items.length>1?'s':''} · Reason: ${esc(t.reason||'—')}</p>
+              <p class="text-[10px] text-coffee-400 mt-1">By ${esc(t.createdBy)} · ${fmtDT(t.createdAt)}</p>
+            </div>
+            ${canAct && ['pending','approved','dispatched'].includes(t.status)?`<div class="flex flex-col gap-1">
+              ${t.status==='pending'?`<button onclick="transferAction('${t.id}','approved')" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg">Approve</button>`:''}
+              ${t.status==='approved'?`<button onclick="transferAction('${t.id}','dispatched')" class="text-xs bg-purple-600 hover:bg-purple-700 text-white font-semibold px-3 py-1.5 rounded-lg">Dispatch</button>`:''}
+              ${t.status==='dispatched'?`<button onclick="transferAction('${t.id}','received')" class="text-xs bg-green-600 hover:bg-green-700 text-white font-semibold px-3 py-1.5 rounded-lg">Mark Received</button>`:''}
+              <button onclick="transferAction('${t.id}','rejected')" class="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-semibold px-3 py-1.5 rounded-lg">Reject</button>
+            </div>`:''}
+          </div>
+          <div class="mt-3 pt-3 border-t border-coffee-100 space-y-1">
+            ${t.items.map(it=>{
+              const item = itemById(it.itemId);
+              return `<div class="flex justify-between text-xs"><span>${item?esc(item.name):'?'}</span><span class="font-semibold">${it.qty} ${item?.unit||''}</span></div>`;
+            }).join('')}
+          </div>
+          <details class="mt-2"><summary class="text-[10px] text-coffee-400 cursor-pointer">History (${t.log?.length||0})</summary>
+            <div class="mt-1 space-y-0.5">${(t.log||[]).map(l=>`<div class="text-[10px] text-coffee-500">${l.status} · ${esc(l.by)} · ${fmtDT(l.date)}</div>`).join('')}</div>
+          </details>
+        </div>`;
+      }).join('')}</div>`}
+  </div>`;
+}
+function openTransferForm() {
+  const branches = activeBranches();
+  if (branches.length<2) { alert('Need at least 2 branches'); return; }
+  openModal(`
+    <h3 class="text-lg font-bold text-coffee-800 mb-4">New Stock Transfer</h3>
+    <form onsubmit="submitTransfer(event)" class="space-y-3">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs font-semibold text-coffee-600">From</label>
+          <select id="tf_from" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">
+            ${branches.map(b=>`<option value="${b.id}" ${b.id===state.currentBranch?'selected':''}>${b.isMain?'⭐ ':''}${esc(b.name)}</option>`).join('')}
+          </select></div>
+        <div><label class="text-xs font-semibold text-coffee-600">To</label>
+          <select id="tf_to" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">
+            ${branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}
+          </select></div>
+      </div>
+      <div><label class="text-xs font-semibold text-coffee-600">Reason</label><input id="tf_reason" required placeholder="e.g. Stock replenishment" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold text-coffee-600">Items</label>
+        <div id="tf_items" class="space-y-2 mt-1"></div>
+        <button type="button" onclick="window._tfItems.push({itemId:state.items[0].id, qty:1});renderTfItems()" class="mt-2 text-xs font-semibold text-coffee-600">+ Add item</button>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button>
+        <button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl">Create Transfer</button>
+      </div>
+    </form>`);
+  window._tfItems = [{itemId:state.items[0].id, qty:1}];
+  renderTfItems();
+}
+function renderTfItems() {
+  const box = document.getElementById('tf_items'); if (!box) return;
+  box.innerHTML = window._tfItems.map((it,idx)=>`
+    <div class="flex gap-2 items-center">
+      <select onchange="window._tfItems[${idx}].itemId=this.value" class="flex-1 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm">
+        ${state.items.map(i=>`<option value="${i.id}" ${i.id===it.itemId?'selected':''}>${esc(i.name)}</option>`).join('')}
+      </select>
+      <input type="number" step="any" min="0.01" value="${it.qty}" onchange="window._tfItems[${idx}].qty=parseFloat(this.value)||0" class="w-20 px-2 py-1.5 rounded-lg border border-coffee-200 text-sm">
+      <button type="button" onclick="window._tfItems.splice(${idx},1);renderTfItems()" class="text-red-400 px-1">✕</button>
+    </div>`).join('');
+}
+function submitTransfer(e) {
+  e.preventDefault();
+  const from = document.getElementById('tf_from').value;
+  const to = document.getElementById('tf_to').value;
+  if (from === to) { alert('Source and destination must differ'); return; }
+  const items = window._tfItems.filter(x=>x.itemId && x.qty>0);
+  if (!items.length) { alert('Add at least one item'); return; }
+  createTransfer(from, to, items, document.getElementById('tf_reason').value.trim());
+  closeModal(); render();
+}
+function transferAction(id, newStatus) {
+  if (!confirm(`Mark this transfer as ${newStatus}?`)) return;
+  advanceTransfer(id, newStatus);
+  render();
+}
+
+/* ═══════ CALIBRATION ═══════ */
+function calibrationHTML() {
+  const list = scope(state.calibrations).slice().reverse();
+  return `<div class="space-y-4 fade-in">
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <div><h2 class="text-xl font-bold text-coffee-800">⚙️ Barista Calibration ${isAllBranches()?'— All Branches':''}</h2><p class="text-xs text-coffee-500">${list.length} records</p></div>
+      ${!isAllBranches()&&can('calibration')?`<button onclick="openCalibForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ New Calibration</button>`:''}
+    </div>
+    ${list.length===0?`<div class="bg-white rounded-2xl p-8 text-center shadow-sm border border-coffee-100"><p class="text-4xl mb-2">⚙️</p><p class="font-semibold text-coffee-800">No calibrations yet</p></div>`:
+      `<div class="grid md:grid-cols-2 gap-3">${list.slice(0,50).map(c=>{
+        const statusColors = {Optimal:'bg-green-100 text-green-800', 'Needs Adjustment':'bg-yellow-100 text-yellow-800', Adjusted:'bg-blue-100 text-blue-800', Failed:'bg-red-100 text-red-800'};
+        return `<div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-100">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${statusColors[c.status]||'bg-gray-100'}">${esc(c.status)}</span>
+              <p class="font-bold text-coffee-800 mt-1.5 text-sm">${esc(c.barista)} · ${esc(c.shift)} shift</p>
+              <p class="text-[11px] text-coffee-500">${isAllBranches()?esc(branchById(c.branchId)?.name||'?'):''} ${isAllBranches()?'·':''} ${fmtDT(c.date)}</p>
+            </div>
+            <span class="text-2xl">⚙️</span>
+          </div>
+          <div class="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+            <div><span class="text-coffee-400">Machine:</span> <span class="font-medium">${esc(c.machine
