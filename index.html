@@ -1005,4 +1005,78 @@ function openLogForm(recipeId){
  openModal(`<div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-coffee-800">Log Drink Sale</h3><button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button></div>
  ${aiAvailable()?`<button type="button" onclick="closeModal();openFoodicsImport()" class="w-full mb-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold py-2.5 rounded-xl transition">🌙 Import Foodics Product Mix (screenshot)</button>`:`<button type="button" onclick="closeModal();openFoodicsImport()" class="w-full mb-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold py-2.5 rounded-xl transition">🌙 Import Foodics (manual/AI)</button>`}
  <form onsubmit="saveLog(event)" class="space-y-3">
-  <div><label class="text-xs font-semibold text-coffee-600">Menu Item</label><select id="l_recipe" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none">${Object.keys(grouped).map(cat=>`<optgroup label="${cat}">${grouped[cat].map(r=>`<option value="${r.id}" ${r.id===recipeId?'selected':''
+  <div><label class="text-xs font-semibold text-coffee-600">Menu Item</label><select id="l_recipe" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none">${Object.keys(grouped).map(cat=>`<optgroup label="${cat}">${grouped[cat].map(r=>`<option value="${r.id}" ${r.id===recipeId?'selected':''}>${esc(r.name)} — ${r.price} QAR (${r.source==='central'?'Central':'In-house'})</option>`).join('')}</optgroup>`).join('')}</select></div>
+  <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="l_qty" type="number" min="1" required value="1" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
+  <p class="text-[11px] text-coffee-400">Saving will deduct ingredients/bottles from stock and add revenue in QAR. Logged as: ${esc(state.user.name)}</p>
+  <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">Log Sale</button></div>
+ </form>`);
+}
+function saveLog(e){e.preventDefault();const recipeId=document.getElementById('l_recipe').value;const qty=parseInt(document.getElementById('l_qty').value)||1;logConsumption(recipeId,qty);closeModal();render()}
+
+function openWasteForm(){
+ if(state.items.length===0){alert('Please add items to stock first');return}
+ openModal(`<div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-coffee-800">Log Waste</h3><button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button></div>
+ <form onsubmit="saveWaste(event)" class="space-y-3">
+  <div><label class="text-xs font-semibold text-coffee-600">Item</label><select id="w_item" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none">${state.items.map(i=>`<option value="${i.id}">${esc(i.name)} (${i.unit})</option>`).join('')}</select></div>
+  <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="w_qty" type="number" step="any" min="0.01" required value="1" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none"></div>
+  <div><label class="text-xs font-semibold text-coffee-600">Reason</label><select id="w_reason" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none">${WASTE_REASONS.map(r=>`<option value="${r}">${r}</option>`).join('')}</select></div>
+  <p class="text-[11px] text-coffee-400">Stock will be deducted and cost calculated in QAR. Logged as: ${esc(state.user.name)}</p>
+  <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">Cancel</button><button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">Log Waste</button></div>
+ </form>`);
+}
+function saveWaste(e){
+ e.preventDefault();
+ const itemId=document.getElementById('w_item').value;
+ const qty=parseFloat(document.getElementById('w_qty').value)||0;
+ const reason=document.getElementById('w_reason').value;
+ if(qty<=0){alert('Quantity must be greater than 0');return}
+ logWaste(itemId,qty,reason);closeModal();render();
+}
+function deleteWaste(id){
+ const w=state.waste.find(x=>x.id===id);if(!w)return;
+ if(!confirm('Delete this waste log and restore stock?'))return;
+ const item=itemById(w.itemId);if(item)item.stock+=w.qty;
+ state.waste=state.waste.filter(x=>x.id!==id);save();render();
+}
+
+function placeOrder(id,qty){
+ const item=itemById(id);if(!item)return;
+ if(!confirm(`Confirm order of ${qty} ${item.unit} of ${item.name}?`))return;
+ item.stock+=qty;save();render();
+}
+
+function toggleCheck(id){const t=state.checklist.find(x=>x.id===id);if(t){t.done=!t.done;save();render()}}
+function deleteCheck(id){state.checklist=state.checklist.filter(x=>x.id!==id);save();render()}
+function openChecklistForm(){
+ openModal(`<div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-coffee-800">New Task</h3><button onclick="closeModal()" class="text-coffee-400 hover:text-coffee-800 text-xl">✕</button></div>
+ <form onsubmit="saveCheck(event)" class="space-y-3">
+  <div><label class="text-xs font-semibold text-coffee-600">Task Name</label><input id="c_text" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none" placeholder="e.g., Prepare Laban batch"></div>
+  <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 hover:bg-coffee-200 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl transition">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">Add</button></div>
+ </form>`);
+}
+function saveCheck(e){e.preventDefault();const text=document.getElementById('c_text').value.trim();if(text)state.checklist.push({id:uid(),text,done:false});save();closeModal();render()}
+
+function render(){
+ stopSlideshow();
+ if(!state.user)return;
+ document.getElementById('userLabel').textContent=`👤 ${state.user.name}${state.user.isAdmin?' ⭐':''}`;
+ renderNav();
+ const main=document.getElementById('main');
+ if(state.tab==='dashboard'){main.innerHTML=dashboardHTML();startSlideshow()}
+ else if(state.tab==='stock')main.innerHTML=stockHTML();
+ else if(state.tab==='recipes')main.innerHTML=recipesHTML();
+ else if(state.tab==='order')main.innerHTML=orderHTML();
+ else if(state.tab==='waste')main.innerHTML=wasteHTML();
+ else if(state.tab==='cost')main.innerHTML=costHTML();
+ else if(state.tab==='checklist')main.innerHTML=checklistHTML();
+ else if(state.tab==='ai'){main.innerHTML=aiHTML();setTimeout(()=>{const b=document.getElementById('aiChatBox');if(b)b.scrollTop=b.scrollHeight},50)}
+ else if(state.tab==='admin'&&state.user.isAdmin)main.innerHTML=adminHTML();
+ else{state.tab='dashboard';main.innerHTML=dashboardHTML();startSlideshow()}
+}
+
+seed();
+resetChecklistIfNewDay();
+if(checkSession()){document.getElementById('loginScreen').style.display='none';document.getElementById('appScreen').style.display='block';render()}
+</script>
+</body>
+</html>
