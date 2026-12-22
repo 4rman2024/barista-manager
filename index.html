@@ -109,7 +109,7 @@ const fmtDT=d=>new Date(d).toLocaleString('en-GB',{day:'2-digit',month:'short',h
 const ROLE_LABELS={super_admin:'Super Admin / Owner',ho_manager:'Head Office Manager',branch_manager:'Branch Manager',head_barista:'Head Barista',barista:'Barista',inventory_staff:'Inventory Staff'};
 const ROLE_PERMS={super_admin:['*'],ho_manager:['*'],branch_manager:['sales','waste','stock','order','checklist','cost','calibration','transfer'],head_barista:['sales','waste','stock','order','checklist','cost','calibration','transfer'],barista:['sales','waste','checklist'],inventory_staff:['stock','order','transfer']};
 
-/* BRANCHES (5) */
+/* BRANCHES */
 const BRANCHES_SEED=[
  {id:'ww',name:'West Walk',code:'WW',address:'West Walk Mall, Doha',status:'active',isMain:true},
  {id:'bh',name:'Bani Hajar',code:'BH',address:'Bani Hajar, Doha',status:'active',isMain:false},
@@ -118,7 +118,7 @@ const BRANCHES_SEED=[
  {id:'ic',name:'Iconic',code:'IC',address:'Iconic, Doha',status:'active',isMain:false}
 ];
 
-/* USERS: Head Barista assigned to all 5 branches */
+/* USERS */
 const USERS_SEED=[
  {id:'u_admin',name:'Admin (Owner)',email:'admin@wrapandgo.qa',password:'YWRtaW4xMjM=',role:'super_admin',branchIds:['ww','bh','gm','am','ic'],isActive:true},
  {id:'u_hb',name:'Head Barista',email:'hb@wrapandgo.qa',password:'aGIxMjM=',role:'head_barista',branchIds:['ww','bh','gm','am','ic'],isActive:true},
@@ -129,75 +129,167 @@ const USERS_SEED=[
  {id:'u_inv',name:'Inventory WW',email:'inv@wrapandgo.qa',password:'aW52MTIz',role:'inventory_staff',branchIds:['ww'],isActive:true}
 ];
 
-/* ITEMS */
+/* ITEMS SEED: Recipe items + Foodics Dec 21 inventory items */
 const ITEMS_SEED=[
+ // Recipe base items
  {id:'beans',name:'Espresso Beans',unit:'g',cost:.08,min:1000,defaultStock:5000},
- {id:'milk',name:'Fresh Milk',unit:'g',cost:.006,min:6000,defaultStock:30000},
- {id:'almond_milk',name:'Almond Milk',unit:'ml',cost:.012,min:2000,defaultStock:12000},
- {id:'oats_milk',name:'Oats Milk',unit:'g',cost:.011,min:2000,defaultStock:12000},
+ {id:'milk',name:'Fresh Milk Full FAT (W-0001)',unit:'g',cost:.006,min:6000,defaultStock:30000},
+ {id:'almond_milk',name:'Alpro Almond Milk Barista (W-0216)',unit:'ml',cost:.012,min:2000,defaultStock:12000},
+ {id:'oats_milk',name:'Oatly Oat Milk Barista (W-0228)',unit:'g',cost:.011,min:2000,defaultStock:12000},
+ {id:'coconut_milk',name:'Oatly Coconut Milk Barista (W-0042)',unit:'ml',cost:.012,min:2000,defaultStock:10000},
  {id:'spanish_mix',name:'Spanish Latte Mix',unit:'g',cost:.02,min:2000,defaultStock:10000},
  {id:'condensed',name:'Condensed Milk',unit:'ml',cost:.015,min:1500,defaultStock:6000},
  {id:'water',name:'Filtered Water',unit:'g',cost:0,min:10000,defaultStock:99999},
  {id:'ice',name:'Ice',unit:'g',cost:.001,min:4000,defaultStock:20000},
- {id:'honey',name:'Honey',unit:'g',cost:.04,min:300,defaultStock:1500},
- {id:'agave',name:'Agave Syrup',unit:'g',cost:.04,min:300,defaultStock:1500},
- {id:'chia',name:'Chia Seeds',unit:'g',cost:.03,min:200,defaultStock:1000},
+ {id:'honey',name:'Honey Comb (W-0297)',unit:'g',cost:.04,min:300,defaultStock:1500},
+ {id:'agave',name:'Biona Agave Syrup (W-0203)',unit:'g',cost:.04,min:300,defaultStock:1500},
+ {id:'chia',name:'Chia Seed (W-0360)',unit:'g',cost:.03,min:200,defaultStock:1000},
+ {id:'pumpkin_seeds',name:'Pumpkin Seeds (W-0384)',unit:'g',cost:.03,min:200,defaultStock:500},
+ {id:'cranberry',name:'Cranberry (W-0357)',unit:'g',cost:.03,min:500,defaultStock:1400},
  {id:'dates',name:'Dates',unit:'g',cost:.015,min:500,defaultStock:3000},
- {id:'cocoa',name:'Cocoa Powder',unit:'g',cost:.03,min:200,defaultStock:1000},
- {id:'strawberry',name:'Strawberry',unit:'g',cost:.02,min:500,defaultStock:2000},
+ {id:'date_syrup',name:'Date Syrup Doha (W-0687)',unit:'g',cost:.03,min:300,defaultStock:1000},
+ {id:'maple_syrup',name:'Pancake Maple Syrup (W-0746)',unit:'g',cost:.04,min:300,defaultStock:1000},
+ {id:'cocoa',name:'Coco Powder Hershey (W-0788)',unit:'g',cost:.03,min:200,defaultStock:1000},
+ {id:'strawberry',name:'Strawberry Driscolls (W-0084)',unit:'g',cost:.02,min:500,defaultStock:2000},
+ {id:'berries',name:'Mixed Berries Frozen (W-0785)',unit:'g',cost:.025,min:600,defaultStock:3000},
+ {id:'blueberry',name:'Blueberry Fresh (W-0078)',unit:'g',cost:.06,min:200,defaultStock:600},
+ {id:'blackberry',name:'Blackberry Fresh (W-0077)',unit:'g',cost:.07,min:200,defaultStock:500},
+ {id:'raspberry',name:'Raspberry Fresh (W-0083)',unit:'g',cost:.08,min:200,defaultStock:1000},
+ {id:'passion',name:'Passion Fruit Fresh (W-0080)',unit:'g',cost:.03,min:300,defaultStock:900},
+ {id:'kiwi',name:'Kiwi (W-0153)',unit:'g',cost:.02,min:200,defaultStock:500},
+ {id:'avocado',name:'Avocado Hass (W-0075)',unit:'g',cost:.03,min:300,defaultStock:1000},
  {id:'vanilla',name:'Vanilla Syrup',unit:'ml',cost:.025,min:400,defaultStock:2000},
  {id:'choc',name:'Chocolate Syrup',unit:'g',cost:.03,min:400,defaultStock:2000},
+ {id:'white_choc_sauce',name:'White Chocolate Sauce',unit:'ml',cost:.03,min:300,defaultStock:1000},
+ {id:'dulce_sauce',name:'Dulce de Leche Sauce',unit:'ml',cost:.03,min:300,defaultStock:1000},
+ {id:'caramel_sauce',name:'Caramel Sauce',unit:'ml',cost:.03,min:300,defaultStock:1000},
  {id:'matcha_mix',name:'Matcha Mix',unit:'g',cost:.18,min:500,defaultStock:3000},
  {id:'matcha',name:'Matcha Powder',unit:'g',cost:.45,min:200,defaultStock:800},
  {id:'pink',name:'Pink Puree',unit:'ml',cost:.03,min:300,defaultStock:1500},
- {id:'banana',name:'Frozen Banana',unit:'g',cost:.008,min:1000,defaultStock:5000},
- {id:'berries',name:'Mixed Berries',unit:'g',cost:.025,min:600,defaultStock:3000},
+ {id:'banana',name:'Banana Fresh Fruit (W-0076)',unit:'g',cost:.008,min:1000,defaultStock:5000},
  {id:'cocoberry',name:'Cocoberry Puree',unit:'g',cost:.025,min:500,defaultStock:2500},
  {id:'protein',name:'Protein Powder',unit:'g',cost:.12,min:300,defaultStock:1500},
  {id:'choc_protein',name:'Chocolate Protein Powder',unit:'g',cost:.13,min:300,defaultStock:1500},
  {id:'peanut',name:'Peanut Butter',unit:'g',cost:.03,min:300,defaultStock:1500},
  {id:'collagen',name:'Berry Collagen',unit:'g',cost:.08,min:200,defaultStock:1000},
  {id:'yogurt_base',name:'Frozen Yogurt Mix',unit:'g',cost:.015,min:3000,defaultStock:15000},
- {id:'mango',name:'Mango Puree',unit:'g',cost:.02,min:500,defaultStock:2500},
- {id:'laban',name:'Laban Base',unit:'ml',cost:.008,min:2000,defaultStock:10000},
- {id:'mint',name:'Fresh Mint',unit:'g',cost:.02,min:100,defaultStock:500},
+ {id:'greek_yogurt',name:'Greek Yoghurt Dodoni (W-0369)',unit:'g',cost:.025,min:500,defaultStock:1000},
+ {id:'ice_cream_powder',name:'Rubicon Soft Ice Cream Powder (W-0784)',unit:'g',cost:.02,min:500,defaultStock:1000},
+ {id:'mango',name:'Boiron Mango Puree (W-0379)',unit:'g',cost:.02,min:500,defaultStock:2500},
+ {id:'laban',name:'Yogurt 2kg LF (W-0185)',unit:'ml',cost:.008,min:2000,defaultStock:10000},
+ {id:'mint',name:'Mint Fresh Veg (W-0128)',unit:'g',cost:.02,min:100,defaultStock:500},
+ {id:'lemon_veg',name:'Lemon Fresh Veg (W-0121)',unit:'g',cost:.02,min:300,defaultStock:1000},
+ {id:'rocket',name:'Rocket Baby Fresh Veg (W-0142)',unit:'g',cost:.05,min:200,defaultStock:500},
+ {id:'rocca',name:'Rocca Jerjer Leaves (W-0141)',unit:'g',cost:.05,min:100,defaultStock:300},
+ {id:'jalapeno',name:'Jalapeno Sliced (W-0311)',unit:'g',cost:.01,min:5000,defaultStock:20000},
+ {id:'sundried_tomato',name:'Sundried Tomato DAMICO (W-0246)',unit:'g',cost:.03,min:3000,defaultStock:12000},
+ {id:'red_colour',name:'Red Food Colour Foster (W-0498)',unit:'ml',cost:.05,min:50,defaultStock:200},
+ {id:'mango_essence',name:'Mango Essence Foster (W-0499)',unit:'ml',cost:.05,min:200,defaultStock:1000},
+ {id:'yellow_colour',name:'Yellow Food Colour Foster (W-0500)',unit:'ml',cost:.05,min:50,defaultStock:300},
+ {id:'vellutina',name:'Pregel Setagel Vellutina (W-0673)',unit:'g',cost:.03,min:1000,defaultStock:3000},
+ {id:'feuilletine',name:'Feuilletine Crispy Crepes (W-0702)',unit:'g',cost:.04,min:500,defaultStock:1000},
+ {id:'tabasco',name:'Tabasco Pepper Sauce (W-0300)',unit:'ml',cost:.04,min:1000,defaultStock:3500},
+ {id:'black_pepper',name:'Sachet Black Pepper (W-0706)',unit:'pcs',cost:.02,min:20,defaultStock:50},
+ // Dairy / Cheese
+ {id:'mozzarella',name:'Baladna Mozzarella Shredded (W-0187)',unit:'g',cost:.02,min:5000,defaultStock:12000},
+ {id:'burrata',name:'Burrata Cheese Murgella (W-0343)',unit:'g',cost:.04,min:500,defaultStock:1000},
+ {id:'feta',name:'Dodoni Feta Cheese (W-0680)',unit:'g',cost:.03,min:500,defaultStock:1000},
+ {id:'cream_cheese',name:'Philadelphia Cream Cheese (W-0750)',unit:'g',cost:.03,min:300,defaultStock:1000},
+ {id:'butter',name:'Elle & Vire Butter (W-0206)',unit:'g',cost:.02,min:1000,defaultStock:3000},
+ // CK Bottles
  {id:'ck_carrot',name:'[CK] Carrot Juice Bottle',unit:'pcs',cost:9,min:10,defaultStock:40},
  {id:'ck_lemon',name:'[CK] Lemon & Mint Bottle',unit:'pcs',cost:7,min:10,defaultStock:40},
  {id:'ck_orange',name:'[CK] Orange Juice Bottle',unit:'pcs',cost:8.5,min:10,defaultStock:40},
  {id:'ck_earthy',name:'[CK] Earthy Shot Bottle',unit:'pcs',cost:6,min:8,defaultStock:30},
  {id:'ck_pom',name:'[CK] Pomegranate Bottle',unit:'pcs',cost:12,min:8,defaultStock:30},
- {id:'hot_cup',name:'Hot Paper Cup',unit:'pcs',cost:.4,min:100,defaultStock:500},
+ // Packaging / Cups / Lids
+ {id:'hot_cup',name:'Wrap&GO 8oz Hot Cup Orange (W-1207)',unit:'pcs',cost:.4,min:100,defaultStock:500},
  {id:'hot_lid',name:'Hot Cup Lid',unit:'pcs',cost:.15,min:100,defaultStock:500},
- {id:'cold_cup',name:'Cold PET Cup',unit:'pcs',cost:.45,min:120,defaultStock:600},
+ {id:'cold_cup',name:'Wrap&Go 12oz U Shape PET Cup (W-1239)',unit:'pcs',cost:.45,min:120,defaultStock:600},
  {id:'cold_lid',name:'Cold Cup Lid',unit:'pcs',cost:.15,min:120,defaultStock:600},
+ {id:'cup_4oz',name:'Wrap&Go 4oz Cup Orange (W-0980)',unit:'pcs',cost:.3,min:100,defaultStock:500},
+ {id:'portion_cup_4oz',name:'Portion Cup 4oz (W-1027)',unit:'pcs',cost:.08,min:500,defaultStock:2000},
+ {id:'portion_cup_2oz',name:'Portion Cup 2oz (W-0066)',unit:'pcs',cost:.055,min:300,defaultStock:600},
+ {id:'deli_cup_12oz',name:'Wrap & Go 12oz Deli Container (W-1073)',unit:'pcs',cost:.68,min:100,defaultStock:400},
+ {id:'deli_cup_8oz',name:'Wrap & Go 8oz Deli Container (W-0969)',unit:'pcs',cost:.33,min:100,defaultStock:400},
+ {id:'pillow_box',name:'Wrap&GO Pillow Box Orange (W-0963)',unit:'pcs',cost:.28,min:500,defaultStock:1000},
+ {id:'sandwich_box_big',name:'Wrap&go Sandwich Box Big (W-1152)',unit:'pcs',cost:12.5,min:5,defaultStock:10},
+ {id:'styrofoam_box',name:'Wrap&Go Styrofoam Box (W-1193)',unit:'pcs',cost:5,min:5,defaultStock:10},
+ {id:'butter_paper',name:'Butter Paper Large w/logo (W-1040)',unit:'pcs',cost:.11,min:500,defaultStock:3000},
+ {id:'pastry_bag',name:'Pastry Bag Orange (W-1058)',unit:'pcs',cost:.2,min:200,defaultStock:700},
+ {id:'cutlery_set',name:'Bio Degradable Cutlery Set (W-0987)',unit:'pcs',cost:.37,min:200,defaultStock:1500},
+ {id:'napkin',name:'Napkin Plain 24x24 (W-0063)',unit:'pcs',cost:.0225,min:1000,defaultStock:5000},
  {id:'bottle',name:'Laban Bottle',unit:'pcs',cost:.5,min:80,defaultStock:300},
  {id:'bcap',name:'Bottle Cap & Label',unit:'pcs',cost:.2,min:80,defaultStock:300},
- {id:'fy_cup',name:'FY Cup',unit:'pcs',cost:.4,min:100,defaultStock:400},
+ {id:'fy_cup',name:'Wrap&Go Ice Cream Cup 6oz (W-1159)',unit:'pcs',cost:.64,min:100,defaultStock:400},
  {id:'fy_box6',name:'FY Box 6pc',unit:'pcs',cost:4,min:10,defaultStock:50},
  {id:'fy_box12',name:'FY Box 12pc',unit:'pcs',cost:7,min:8,defaultStock:30},
- {id:'acai_base',name:'Acai Base',unit:'g',cost:.05,min:500,defaultStock:2000},
- {id:'coconut_milk',name:'Coconut Milk',unit:'ml',cost:.012,min:2000,defaultStock:10000},
- {id:'redbull',name:'Redbull',unit:'ml',cost:.03,min:1000,defaultStock:5000},
- {id:'sf_redbull',name:'SF Redbull',unit:'ml',cost:.03,min:500,defaultStock:2500},
+ // Stickers
+ {id:'sticker_pom',name:'Sticker Pomegranate (W-1196)',unit:'pcs',cost:.33,min:500,defaultStock:2000},
+ {id:'sticker_carrot',name:'Sticker Carrot Juice (W-1197)',unit:'pcs',cost:.33,min:500,defaultStock:1000},
+ {id:'sticker_earthy',name:'Sticker Earthy Shot (W-1198)',unit:'pcs',cost:.08,min:500,defaultStock:1500},
+ {id:'sticker_ginger',name:'Sticker Ginger Shot (W-1199)',unit:'pcs',cost:.08,min:100,defaultStock:200},
+ {id:'sticker_laban',name:'Sticker Laban (W-1200)',unit:'pcs',cost:.33,min:500,defaultStock:2500},
+ {id:'sticker_laban_mint',name:'Sticker Laban & Mint (W-1201)',unit:'pcs',cost:.33,min:500,defaultStock:2000},
+ {id:'sticker_lemon_mint',name:'Sticker Fresh Lemon & Mint (W-1202)',unit:'pcs',cost:.12,min:500,defaultStock:1500},
+ {id:'sticker_orange',name:'Juice Sticker Orange 330ml (W-0978)',unit:'pcs',cost:.12,min:100,defaultStock:300},
+ {id:'sticker_date',name:'Date Gun Sticker Roll (W-1279)',unit:'pcs',cost:1.85,min:15,defaultStock:40},
+ // Cleaning / PPE / Misc
+ {id:'gloves',name:'Gloves Vinyl Clear Large (W-0064)',unit:'pcs',cost:.067,min:1000,defaultStock:5000},
+ {id:'hairnet',name:'Hairnet Black (W-1028)',unit:'pcs',cost:.04,min:200,defaultStock:600},
+ {id:'maxiroll',name:'Maxiroll Tissue 450g (W-0062)',unit:'pcs',cost:3.17,min:20,defaultStock:40},
+ {id:'garbage_bag',name:'Garbage Bag Black 90x110 (W-1254)',unit:'kg',cost:4.2,min:5,defaultStock:16},
+ {id:'dishwashing_k1',name:'Dishwashing Liquid K1 (W-0069)',unit:'ltr',cost:8,min:2,defaultStock:8},
+ {id:'kitchen_k2',name:'Kitchen Cleaner K2 (W-0072)',unit:'ltr',cost:8,min:3,defaultStock:10},
+ {id:'oven_k3',name:'K3 Oven Cleaner (W-1015)',unit:'pcs',cost:15,min:1,defaultStock:2},
+ {id:'glass_cleaner',name:'Glass Cleaner 4x5L (W-0497)',unit:'ltr',cost:10,min:1,defaultStock:5},
+ {id:'sanitizer',name:'Hand Sanitizer (W-0071)',unit:'ltr',cost:2.85,min:2,defaultStock:5},
+ {id:'thermal_roll',name:'Thermal Roll 80x80 MM (W-0942)',unit:'pcs',cost:2.5,min:30,defaultStock:100},
+ {id:'cello_tape',name:'Cello Tape Small 3/4 (W-1281)',unit:'pcs',cost:1,min:2,defaultStock:5},
+ {id:'date_gun',name:'Date Gun Machine Atlas 1010 (W-1282)',unit:'pcs',cost:50,min:1,defaultStock:2},
+ {id:'scissor',name:'Scissor 21cm (W-1285)',unit:'pcs',cost:5,min:1,defaultStock:2},
+ // Food / Bakery / Water / Extras
+ {id:'swedish_bread',name:'Swedish Bread Wrap & Go (W-0603)',unit:'pcs',cost:1.2,min:100,defaultStock:600},
+ {id:'smoked_turkey',name:'Smoked Turkey Volys (W-0642)',unit:'kg',cost:68,min:2,defaultStock:6},
+ {id:'acqua_panna',name:'Acqua Panna Water Still Glass (W-0204)',unit:'pcs',cost:4.42,min:24,defaultStock:144},
+ {id:'filette',name:'Filette Sparkling Water (W-0789)',unit:'pcs',cost:4.75,min:12,defaultStock:48},
+ {id:'stellar_water',name:'Stellar Rose Pure Water 500ml (W-0666)',unit:'pcs',cost:2,min:12,defaultStock:66},
+ // Misc recipe items not in Foodics p1-7 (keep defaults so recipes work)
  {id:'blue_lagoon',name:'Blue Lagoon Syrup',unit:'ml',cost:.03,min:300,defaultStock:1000},
  {id:'cherry_syrup',name:'Cherry Syrup',unit:'ml',cost:.03,min:300,defaultStock:1000},
  {id:'marshmallow',name:'Marshmallow',unit:'g',cost:.02,min:200,defaultStock:1000},
  {id:'blue_sugar',name:'Blue Sugar Topping',unit:'g',cost:.02,min:100,defaultStock:500},
  {id:'frappe_powder',name:'Frappe Powder',unit:'g',cost:.04,min:500,defaultStock:3000},
  {id:'frappuccino_powder',name:'Frappuccino Powder',unit:'g',cost:.04,min:300,defaultStock:2000},
- {id:'white_choc_sauce',name:'White Chocolate Sauce',unit:'ml',cost:.03,min:300,defaultStock:1000},
- {id:'dulce_sauce',name:'Dulce de Leche Sauce',unit:'ml',cost:.03,min:300,defaultStock:1000},
  {id:'choc_chips',name:'Chocolate Chips',unit:'pcs',cost:.05,min:100,defaultStock:500},
  {id:'whip_cream',name:'Whipped Cream',unit:'g',cost:.02,min:300,defaultStock:1000},
- {id:'caramel_sauce',name:'Caramel Sauce',unit:'ml',cost:.03,min:300,defaultStock:1000},
  {id:'ice_cream',name:'Ice Cream Scoop',unit:'pcs',cost:.5,min:20,defaultStock:100},
  {id:'ice_cone',name:'Ice Cream Cone',unit:'pcs',cost:.2,min:20,defaultStock:100},
  {id:'caramel_popcorn',name:'Caramel Popcorn',unit:'g',cost:.03,min:100,defaultStock:500},
- {id:'red_colour',name:'Red Food Colour',unit:'ml',cost:.05,min:50,defaultStock:200},
  {id:'v60_filter',name:'V60 Filter Paper',unit:'pcs',cost:.3,min:20,defaultStock:100}
 ];
 
-/* MENU (compact but complete) */
+/* WEST WALK FOODICS DEC 21 OVERRIDES (units normalized to g/ml/pcs/kg) */
+const WEST_WALK_FOODICS = {
+ milk:4000, almond_milk:12000, oats_milk:14000, coconut_milk:19000, agave:5200, honey:200,
+ chia:930, pumpkin_seeds:550, cocoa:300, banana:4600, strawberry:3400, berries:4200,
+ blueberry:650, blackberry:370, raspberry:1250, passion:500, kiwi:100, avocado:1000,
+ mango:3000, laban:6000, greek_yogurt:0, ice_cream_powder:0, mint:200, lemon_veg:950,
+ rocket:400, rocca:0, jalapeno:17500, sundried_tomato:12600, red_colour:364,
+ mango_essence:952, yellow_colour:280, vellutina:2000, feuilletine:800, tabasco:3660,
+ black_pepper:40, cranberry:1400, date_syrup:630, maple_syrup:900, mozzarella:6300,
+ burrata:120, feta:240, cream_cheese:900, butter:1500, hot_cup:326, cold_cup:325,
+ cup_4oz:100, portion_cup_4oz:2050, portion_cup_2oz:250, deli_cup_12oz:350, deli_cup_8oz:300,
+ pillow_box:1650, sandwich_box_big:6, styrofoam_box:9, butter_paper:3600, pastry_bag:735,
+ cutlery_set:1430, napkin:4500, fy_cup:355, sticker_pom:1905, sticker_carrot:1162,
+ sticker_earthy:1317, sticker_ginger:120, sticker_laban:2934, sticker_laban_mint:2078,
+ sticker_lemon_mint:1412, sticker_orange:265, sticker_date:24, gloves:2400, hairnet:600,
+ maxiroll:18, garbage_bag:8, dishwashing_k1:7.8, kitchen_k2:12, oven_k3:1.2,
+ glass_cleaner:0.34, sanitizer:5, thermal_roll:55, cello_tape:4, date_gun:2, scissor:2,
+ swedish_bread:575, smoked_turkey:4, acqua_panna:144, filette:42, stellar_water:66
+};
+
+/* MENU SEED (compact) */
 const MENU_SEED=[
  {id:'m_esp',name:'Espresso',category:'Coffee (Hot)',price:12,notes:'Dose 20g · Out 35g · 30-35s',ingredients:[{itemId:'beans',qty:20},{itemId:'hot_cup',qty:1}]},
  {id:'m_am',name:'Americano (Hot)',category:'Coffee (Hot)',price:15,notes:'Dose 20g · Out 35g · 160g Hot Water',ingredients:[{itemId:'beans',qty:20},{itemId:'water',qty:160},{itemId:'hot_cup',qty:1},{itemId:'hot_lid',qty:1}]},
@@ -245,20 +337,27 @@ const CALIB_TASTE=['Balanced','Sour (under-extracted)','Bitter (over-extracted)'
 const CALIB_STATUS=['Optimal','Needs Adjustment','Adjusted','Failed'];
 
 /* STATE */
-const state={tab:'dashboard',user:null,profile:null,currentBranch:null,recipeFilter:'All',branches:[],users:[],items:[],menu:[],stock:{},sales:[],waste:[],calibrations:[],checklists:[],expenses:[],personalRecipes:LS.get('wg_personal_recipes',[]),personalUnlocked:false};
-const DB_KEYS={ver:'wg_headbarista_v1',branches:'wg_hb_branches',users:'wg_hb_users',items:'wg_hb_items',menu:'wg_hb_menu',stock:'wg_hb_stock',sales:'wg_hb_sales',waste:'wg_hb_waste',calibs:'wg_hb_calibs',checklists:'wg_hb_checklists',expenses:'wg_hb_expenses'};
+const state={tab:'dashboard',user:null,profile:null,currentBranch:null,recipeFilter:'All',stockSearch:'',branches:[],users:[],items:[],menu:[],stock:{},sales:[],waste:[],calibrations:[],checklists:[],expenses:[],personalRecipes:LS.get('wg_personal_recipes',[]),personalUnlocked:false};
+const DB_KEYS={ver:'wg_headbarista_foodics_v2',branches:'wg_hb_branches',users:'wg_hb_users',items:'wg_hb_items',menu:'wg_hb_menu',stock:'wg_hb_stock',sales:'wg_hb_sales',waste:'wg_hb_waste',calibs:'wg_hb_calibs',checklists:'wg_hb_checklists',expenses:'wg_hb_expenses'};
 
 function seedDatabase(force=false){
  const ver=LS.get(DB_KEYS.ver,'');
- if(force||ver!=='v1'){
+ if(force||ver!=='v2'){
   state.branches=BRANCHES_SEED.map(b=>({...b}));
   state.users=USERS_SEED.map(u=>({...u}));
   state.items=ITEMS_SEED.map(i=>({...i}));
   state.menu=MENU_SEED.map(m=>({...m,ingredients:m.ingredients.map(x=>({...x}))}));
   state.stock={};
-  state.branches.forEach(b=>{state.stock[b.id]={};ITEMS_SEED.forEach(it=>{state.stock[b.id][it.id]={qty:it.defaultStock,min:it.min,cost:it.cost,expiry:null}})});
+  state.branches.forEach(b=>{
+    state.stock[b.id]={};
+    ITEMS_SEED.forEach(it=>{ state.stock[b.id][it.id]={qty:it.defaultStock,min:it.min,cost:it.cost,expiry:null}; });
+  });
+  // Apply West Walk Foodics overrides
+  Object.entries(WEST_WALK_FOODICS).forEach(([itemId,qty])=>{
+    if(state.stock['ww'] && state.stock['ww'][itemId]) state.stock['ww'][itemId].qty=qty;
+  });
   state.sales=[];state.waste=[];state.calibrations=[];state.checklists=[];state.expenses=[];
-  resetDailyChecklists(); LS.set(DB_KEYS.ver,'v1'); saveAll();
+  resetDailyChecklists(); LS.set(DB_KEYS.ver,'v2'); saveAll();
  }else{
   state.branches=LS.get(DB_KEYS.branches,BRANCHES_SEED);
   state.users=LS.get(DB_KEYS.users,USERS_SEED);
@@ -386,11 +485,25 @@ function allBranchesDash(){
  </div>`;
 }
 
-/* STOCK */
+/* STOCK with Search */
 function stockHTML(){
- if(isAllBranches()){const bs=accessibleBranches();return `<div class="space-y-4 fade-in"><h2 class="text-xl font-bold">📦 Stock — All Branches</h2><div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-coffee-100 text-xs uppercase"><tr><th class="text-left px-3 py-2">Item</th>${bs.map(b=>`<th class="text-right px-3 py-2">${esc(b.code)}</th>`).join('')}</tr></thead><tbody>${state.items.map(it=>`<tr class="border-t border-coffee-50"><td class="px-3 py-2 font-medium">${esc(it.name)} <span class="text-[10px] text-coffee-400">${it.unit}</span></td>${bs.map(b=>{const s=getStock(b.id,it.id);return `<td class="px-3 py-2 text-right ${s.qty<=s.min?'text-red-600 font-bold':''}">${s.qty}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div></div>`;}
+ if(isAllBranches()){const bs=accessibleBranches();return `<div class="space-y-4 fade-in"><h2 class="text-xl font-bold">📦 Stock — All Branches</h2><p class="text-xs text-coffee-500 -mt-2">${state.items.length} items · Select a branch to edit</p><div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-coffee-100 text-xs uppercase"><tr><th class="text-left px-3 py-2">Item</th>${bs.map(b=>`<th class="text-right px-3 py-2">${esc(b.code)}</th>`).join('')}</tr></thead><tbody>${state.items.map(it=>`<tr class="border-t border-coffee-50"><td class="px-3 py-2 font-medium">${esc(it.name)} <span class="text-[10px] text-coffee-400">${it.unit}</span></td>${bs.map(b=>{const s=getStock(b.id,it.id);return `<td class="px-3 py-2 text-right ${s.qty<=s.min?'text-red-600 font-bold':''}">${s.qty}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div></div>`;}
  const b=branchById(state.currentBranch),low=lowStockItems(state.currentBranch);
- return `<div class="space-y-4 fade-in"><h2 class="text-xl font-bold">📦 Stock — ${esc(b.name)}</h2><p class="text-xs text-coffee-500 -mt-2">${state.items.length} items · ${low.length} low</p><div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-coffee-100 text-xs uppercase"><tr><th class="text-left px-4 py-3">Item</th><th class="text-left px-4 py-3">Qty</th><th class="text-left px-4 py-3">Min</th><th class="text-left px-4 py-3">Value</th><th class="text-left px-4 py-3">Status</th>${can('stock')?'<th class="text-right px-4 py-3">Action</th>':''}</tr></thead><tbody>${state.items.map(it=>{const s=getStock(state.currentBranch,it.id),lw=s.qty<=s.min;return `<tr class="border-t border-coffee-50"><td class="px-4 py-2 font-medium">${esc(it.name)} <span class="text-[10px] text-coffee-400">${it.unit}</span></td><td class="px-4 py-2 ${lw?'text-red-600 font-bold':''}">${s.qty}</td><td class="px-4 py-2 text-coffee-500">${s.min}</td><td class="px-4 py-2 font-semibold">QAR ${((s.qty||0)*(s.cost||0)).toFixed(2)}</td><td class="px-4 py-2">${lw?`<span class="text-[10px] font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-full">● Low</span>`:`<span class="text-[10px] font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">● OK</span>`}</td>${can('stock')?`<td class="px-4 py-2 text-right"><button onclick="openStockEdit('${it.id}')" class="text-coffee-600 text-xs font-semibold">Edit</button></td>`:''}</tr>`}).join('')}</tbody></table></div></div></div>`;
+ const q=(state.stockSearch||'').toLowerCase();
+ const filtered=state.items.filter(it=>!q || it.name.toLowerCase().includes(q) || it.id.toLowerCase().includes(q));
+ return `<div class="space-y-4 fade-in">
+  <div class="flex items-center justify-between flex-wrap gap-2">
+   <div><h2 class="text-xl font-bold">📦 Stock — ${esc(b.name)}</h2><p class="text-xs text-coffee-500">${state.items.length} items · ${low.length} low</p></div>
+   <input id="stockSearch" placeholder="🔍 Search item..." value="${esc(state.stockSearch||'')}" oninput="state.stockSearch=this.value;render()" class="px-3 py-2 rounded-xl border border-coffee-200 text-sm outline-none w-48 bg-white">
+  </div>
+  <div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
+   <thead class="bg-coffee-100 text-xs uppercase"><tr><th class="text-left px-4 py-3">Item</th><th class="text-left px-4 py-3">Qty</th><th class="text-left px-4 py-3">Min</th><th class="text-left px-4 py-3">Value</th><th class="text-left px-4 py-3">Status</th>${can('stock')?'<th class="text-right px-4 py-3">Action</th>':''}</tr></thead>
+   <tbody>${filtered.length===0?`<tr><td colspan="6" class="text-center py-8 text-coffee-400">No items match search</td></tr>`:filtered.map(it=>{
+    const s=getStock(state.currentBranch,it.id),lw=s.qty<=s.min;
+    return `<tr class="border-t border-coffee-50"><td class="px-4 py-2 font-medium">${esc(it.name)} <span class="text-[10px] text-coffee-400">${it.unit}</span></td><td class="px-4 py-2 ${lw?'text-red-600 font-bold':''}">${s.qty}</td><td class="px-4 py-2 text-coffee-500">${s.min}</td><td class="px-4 py-2 font-semibold">QAR ${((s.qty||0)*(s.cost||0)).toFixed(2)}</td><td class="px-4 py-2">${lw?`<span class="text-[10px] font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-full">● Low</span>`:`<span class="text-[10px] font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">● OK</span>`}</td>${can('stock')?`<td class="px-4 py-2 text-right"><button onclick="openStockEdit('${it.id}')" class="text-coffee-600 text-xs font-semibold">Edit</button></td>`:''}</tr>`;
+   }).join('')}</tbody>
+  </table></div></div>
+ </div>`;
 }
 function openStockEdit(itemId){const item=itemById(itemId),s=getStock(state.currentBranch,itemId);openModal(`<h3 class="text-lg font-bold mb-4">Adjust — ${esc(item.name)}</h3><form onsubmit="saveStockEdit(event,'${itemId}')" class="space-y-3"><div class="grid grid-cols-2 gap-3"><div><label class="text-xs font-semibold">Quantity (${item.unit})</label><input id="se_qty" type="number" step="any" required value="${s.qty}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div><div><label class="text-xs font-semibold">Min</label><input id="se_min" type="number" step="any" value="${s.min}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div><div><label class="text-xs font-semibold">Cost/Unit</label><input id="se_cost" type="number" step="any" value="${s.cost}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div><div><label class="text-xs font-semibold">Expiry</label><input id="se_expiry" type="date" value="${s.expiry||''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div></div><div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button></div></form>`);}
 function saveStockEdit(e,itemId){e.preventDefault();setStock(state.currentBranch,itemId,{qty:parseFloat(document.getElementById('se_qty').value)||0,min:parseFloat(document.getElementById('se_min').value)||0,cost:parseFloat(document.getElementById('se_cost').value)||0,expiry:document.getElementById('se_expiry').value||null});saveAll();closeModal();render();}
