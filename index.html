@@ -1,364 +1,424 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="theme-color" content="#0a0a0f" />
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="theme-color" content="#080a0f"/>
 <title>WRAP & GO — QUANTUM OS</title>
-<link rel="manifest" href="manifest.json" />
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="manifest" href="manifest.json"/>
 <style>
-:root {
-  --bg: #080a0f;
-  --panel: rgba(16, 22, 34, 0.78);
-  --border: rgba(201, 168, 76, 0.35);
-  --accent: #c9a84c;
-  --cyan: #22d3ee;
-  --text: #f3f4f6;
-  --muted: #94a3b8;
-  --danger: #ef4444;
-  --success: #10b981;
-  --warn: #f59e0b;
-}
-[data-theme="cyber"] {
-  --accent: #22d3ee;
-  --border: rgba(34, 211, 238, 0.4);
-  --cyan: #38bdf8;
-  --bg: #040b14;
-}
-[data-theme="stealth"] {
-  --accent: #e2e8f0;
-  --border: rgba(226, 232, 240, 0.25);
-  --cyan: #94a3b8;
-  --bg: #050505;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-body {
-  background: radial-gradient(circle at 50% 0%, #141b2d 0%, var(--bg) 70%);
-  color: var(--text);
-  font-family: 'Inter', sans-serif;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-.performance-mode * { animation: none !important; transition: none !important; box-shadow: none !important; backdrop-filter: none !important; }
-
-h1, h2, h3, .font-display { font-family: 'Orbitron', sans-serif; letter-spacing: 0.06em; }
-.glass {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(12px);
-  border-radius: 14px;
-  box-shadow: 0 0 22px rgba(0,0,0,0.45);
-}
-.btn {
-  padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border);
-  background: rgba(255,255,255,0.04); color: var(--text); cursor: pointer;
-  font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
-}
-.btn:hover { border-color: var(--accent); box-shadow: 0 0 12px rgba(201,168,76,0.25); }
-.btn-primary {
-  background: linear-gradient(90deg, var(--accent), var(--cyan));
-  color: #000; border: none; font-weight: 800;
-}
-.btn-danger { background: rgba(239,68,68,0.2); border-color: #ef4444; color: #fca5a5; }
-.input, select, textarea {
-  width: 100%; padding: 9px 11px; border-radius: 8px;
-  background: rgba(0,0,0,0.45); border: 1px solid rgba(148,163,184,0.25);
-  color: #fff; font-size: 13px; outline: none;
-}
-.input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
-.badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-.badge-low { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid #f59e0b; }
-.badge-crit { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid #ef4444; }
-.badge-ok { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid #10b981; }
-.badge-cyan { background: rgba(34,211,238,0.15); color: #22d3ee; border: 1px solid #22d3ee; }
-
-/* Boot Screen */
-#boot-screen {
-  position: fixed; inset: 0; z-index: 9999; background: #05070c;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; padding: 20px;
-}
-.ring {
-  width: 130px; height: 130px; border-radius: 50%;
-  border: 2px solid transparent; border-top-color: var(--accent); border-right-color: var(--cyan);
-  animation: spin 2.4s linear infinite; display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 0 30px rgba(34,211,238,0.25);
-}
-.ring-inner {
-  width: 92px; height: 92px; border-radius: 50%;
-  border: 1px dashed var(--accent); animation: spinRev 3.5s linear infinite;
-  display: flex; align-items: center; justify-content: center; font-size: 32px;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes spinRev { to { transform: rotate(-360deg); } }
-
-/* Login */
-#login-screen {
-  position: fixed; inset: 0; z-index: 900; background: radial-gradient(circle at center, #111827, #05070c);
-  display: flex; align-items: center; justify-content: center; padding: 16px;
-}
-
-/* App Shell */
-#app-shell { display: none; min-height: 100vh; padding-bottom: 76px; }
-.topbar {
-  position: sticky; top: 0; z-index: 100; display: flex; flex-wrap: wrap;
-  align-items: center; justify-content: space-between; gap: 8px;
-  padding: 10px 16px; background: rgba(8,10,15,0.92); border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(10px);
-}
-.nav-scroll {
-  display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px;
-  border-bottom: 1px solid rgba(255,255,255,0.06); scrollbar-width: none;
-}
-.nav-scroll::-webkit-scrollbar { display: none; }
-.nav-tab {
-  white-space: nowrap; padding: 7px 12px; border-radius: 999px;
-  background: rgba(255,255,255,0.04); border: 1px solid transparent;
-  color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
-  display: flex; align-items: center; gap: 5px;
-}
-.nav-tab.active {
-  color: #000; background: linear-gradient(90deg, var(--accent), var(--cyan));
-  border-color: transparent; font-weight: 800;
-}
-.main { padding: 14px; max-width: 1400px; margin: 0 auto; }
-.grid { display: grid; gap: 12px; }
-.grid-4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
-.grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-.grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-.kpi-val { font-size: 24px; font-weight: 900; color: var(--accent); margin-top: 4px; font-family: 'Orbitron'; }
-.kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cyan); }
-
-/* Table */
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-th, td { padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left; }
-th { color: var(--cyan); font-size: 11px; text-transform: uppercase; }
-
-/* JARVIS Floating AI */
-#jarvis-btn {
-  position: fixed; bottom: 18px; right: 18px; z-index: 500;
-  width: 58px; height: 58px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), var(--cyan));
-  color: #000; font-weight: 900; font-family: 'Orbitron'; border: none;
-  box-shadow: 0 0 24px rgba(34,211,238,0.5); cursor: pointer;
-}
-#jarvis-panel {
-  position: fixed; bottom: 86px; right: 16px; z-index: 500;
-  width: min(390px, calc(100vw - 32px)); height: 480px;
-  display: none; flex-direction: column; padding: 12px;
-}
-.chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
-.msg { padding: 8px 11px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; max-width: 90%; white-space: pre-wrap; }
-.msg.user { align-self: flex-end; background: rgba(34,211,238,0.16); border: 1px solid rgba(34,211,238,0.4); }
-.msg.ai { align-self: flex-start; background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.35); }
-
-/* Modal */
-#modal { position: fixed; inset: 0; z-index: 800; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; padding: 14px; }
-.modal-box { width: min(520px, 100%); max-height: 86vh; overflow-y: auto; padding: 18px; }
-.hidden { display: none !important; }
-.section-title { font-size: 16px; margin-bottom: 10px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+:root{--bg:#080a0f;--panel:rgba(16,22,34,.85);--bd:rgba(201,168,76,.4);--gold:#c9a84c;--cyan:#22d3ee;--txt:#f3f4f6;--mut:#94a3b8}
+[data-theme="cyber"]{--gold:#22d3ee;--cyan:#38bdf8;--bg:#040b14;--bd:rgba(34,211,238,.45)}
+[data-theme="stealth"]{--gold:#e2e8f0;--cyan:#94a3b8;--bg:#050505;--bd:rgba(226,232,240,.25)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at 50% 0,#141b2d 0,var(--bg) 70%);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+h1,h2,h3,.fd{font-family:Impact,'Arial Black',sans-serif;letter-spacing:.06em}
+.glass{background:var(--panel);border:1px solid var(--bd);border-radius:14px;box-shadow:0 0 18px rgba(0,0,0,.5);padding:14px}
+.btn{padding:9px 13px;border-radius:8px;border:1px solid var(--bd);background:rgba(255,255,255,.06);color:var(--txt);font-weight:700;font-size:13px;cursor:pointer}
+.btn-p{background:linear-gradient(90deg,var(--gold),var(--cyan));color:#000;border:none}
+.btn-d{background:rgba(239,68,68,.2);border-color:#ef4444;color:#fca5a5}
+.inp{width:100%;padding:9px 10px;border-radius:8px;background:rgba(0,0,0,.5);border:1px solid rgba(148,163,184,.3);color:#fff;font-size:13px;margin-bottom:8px}
+.badge{padding:2px 7px;border-radius:99px;font-size:11px;font-weight:700}
+.b-ok{background:rgba(16,185,129,.2);color:#34d399;border:1px solid #10b981}
+.b-low{background:rgba(245,158,11,.2);color:#fbbf24;border:1px solid #f59e0b}
+.b-crit{background:rgba(239,68,68,.2);color:#f87171;border:1px solid #ef4444}
+.b-cy{background:rgba(34,211,238,.15);color:#22d3ee;border:1px solid #22d3ee}
+#boot{position:fixed;inset:0;z-index:9999;background:#05070c;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.ring{width:120px;height:120px;border-radius:50%;border:2px solid transparent;border-top-color:var(--gold);border-right-color:var(--cyan);animation:sp 2s linear infinite;display:flex;align-items:center;justify-content:center;font-size:38px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#login{position:fixed;inset:0;z-index:900;background:#05070c;display:none;align-items:center;justify-content:center;padding:14px}
+#app{display:none;min-height:100vh;padding-bottom:80px}
+.top{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:9px 12px;background:rgba(8,10,15,.95);border-bottom:1px solid var(--bd)}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07);scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;padding:7px 11px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid transparent;color:var(--mut);font-size:12px;font-weight:700;cursor:pointer}
+.tab.on{color:#000;background:linear-gradient(90deg,var(--gold),var(--cyan))}
+.main{padding:12px;max-width:1300px;margin:0 auto}
+.grid{display:grid;gap:10px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.kv{font-size:22px;font-weight:900;color:var(--gold);font-family:Impact,sans-serif;margin-top:4px}
+.kl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--cyan)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+th{color:var(--cyan);font-size:11px;text-transform:uppercase}
+#jbtn{position:fixed;bottom:16px;right:16px;z-index:500;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--cyan));color:#000;font-weight:900;font-size:16px;border:none;box-shadow:0 0 20px rgba(34,211,238,.5);cursor:pointer}
+#jpanel{position:fixed;bottom:82px;right:12px;z-index:500;width:min(370px,calc(100vw - 24px));height:460px;display:none;flex-direction:column;padding:10px}
+.clog{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.msg{padding:7px 10px;border-radius:9px;font-size:12.5px;white-space:pre-wrap;line-height:1.4}
+.msg.u{align-self:flex-end;background:rgba(34,211,238,.18);border:1px solid rgba(34,211,238,.4)}
+.msg.a{align-self:flex-start;background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.4)}
+.bar{height:14px;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--cyan));margin:4px 0}
+.hide{display:none!important}
 </style>
 </head>
 <body>
 
-<!-- BOOT SEQUENCE -->
-<div id="boot-screen">
-  <div class="ring"><div class="ring-inner">☕</div></div>
-  <h1 style="margin-top:22px;color:var(--accent);font-size:22px;">WRAP &amp; GO</h1>
-  <p style="color:var(--cyan);letter-spacing:0.2em;font-size:12px;margin-top:4px;">QUANTUM OS · HEAD BARISTA</p>
-  <div id="boot-log" style="margin-top:18px;color:var(--muted);font-size:12px;min-height:40px;">Initializing neural coffee core...</div>
-  <div style="margin-top:16px;display:flex;gap:10px;">
-    <button class="btn btn-primary" onclick="skipBoot()">SKIP BOOT</button>
-  </div>
+<div id="boot">
+  <div class="ring">☕</div>
+  <h1 style="margin-top:18px;color:var(--gold)">WRAP &amp; GO</h1>
+  <p style="color:var(--cyan);font-size:12px;letter-spacing:.18em">QUANTUM OS · HEAD BARISTA</p>
+  <p id="blog" style="color:var(--mut);font-size:12px;margin-top:14px">Initializing neural coffee core...</p>
+  <button class="btn btn-p" style="margin-top:18px" onclick="skipBoot()">SKIP BOOT</button>
 </div>
 
-<!-- LOGIN -->
-<div id="login-screen" class="hidden">
-  <div class="glass" style="width:min(420px,100%);padding:24px;">
-    <div style="text-align:center;margin-bottom:16px;">
-      <div style="width:78px;height:78px;margin:0 auto 10px;border-radius:50%;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 0 20px rgba(34,211,238,0.3);">☕</div>
-      <h1 style="color:var(--accent);font-size:20px;">WRAP &amp; GO</h1>
-      <p style="color:var(--cyan);font-size:11px;letter-spacing:0.18em;">QUANTUM OS · SECURE ACCESS</p>
+<div id="login">
+  <div class="glass" style="width:min(400px,100%)">
+    <div style="text-align:center;margin-bottom:12px">
+      <div style="font-size:36px">☕</div>
+      <h1 style="color:var(--gold);font-size:19px">WRAP &amp; GO</h1>
+      <p style="color:var(--cyan);font-size:11px;letter-spacing:.15em">QUANTUM OS · SECURE ACCESS</p>
     </div>
-    <div style="display:grid;gap:10px;">
-      <input id="login-email" class="input" type="email" placeholder="Email (e.g. head@wrapgo.com)" value="head@wrapgo.com" />
-      <div style="position:relative;">
-        <input id="login-pass" class="input" type="password" placeholder="Password" value="quantum123" style="padding-right:56px;" />
-        <button type="button" onclick="togglePass()" style="position:absolute;right:8px;top:7px;background:none;border:none;color:var(--cyan);cursor:pointer;font-size:12px;">Show</button>
-      </div>
-      <button class="btn btn-primary" style="justify-content:center;padding:12px;" onclick="doLogin()">AUTHENTICATE →</button>
-      <p id="login-err" style="color:#f87171;font-size:12px;text-align:center;"></p>
-      <div style="font-size:11px;color:var(--muted);border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;line-height:1.5;">
-        <strong>Default Accounts:</strong><br/>
-        Head Barista: <code>head@wrapgo.com</code> / <code>quantum123</code><br/>
-        Super Admin: <code>admin@wrapgo.com</code> / <code>quantum123</code><br/>
-        Branch Manager (West Walk): <code>west@wrapgo.com</code> / <code>quantum123</code>
-      </div>
+    <input id="lemail" class="inp" value="head@wrapgo.com" placeholder="Email"/>
+    <input id="lpass" class="inp" type="password" value="quantum123" placeholder="Password"/>
+    <button class="btn btn-p" style="width:100%;padding:11px;text-align:center" onclick="doLogin()">AUTHENTICATE →</button>
+    <p id="lerr" style="color:#f87171;font-size:12px;text-align:center;margin-top:6px"></p>
+    <div style="font-size:11px;color:var(--mut);border-top:1px solid rgba(255,255,255,.1);margin-top:10px;padding-top:8px;line-height:1.5">
+      Default Head Barista:<br/><code>head@wrapgo.com</code> / <code>quantum123</code><br/>
+      Super Admin: <code>admin@wrapgo.com</code> / <code>quantum123</code>
     </div>
   </div>
 </div>
 
-<!-- MAIN APP -->
-<div id="app-shell">
-  <div class="topbar">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <span style="font-family:Orbitron;font-weight:900;color:var(--accent);font-size:15px;">WRAP &amp; GO</span>
-      <span class="badge badge-cyan">QUANTUM OS</span>
+<div id="app">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:6px">
+      <strong style="color:var(--gold);font-family:Impact">WRAP &amp; GO</strong>
+      <span class="badge b-cy">QUANTUM OS</span>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <select id="branch-selector" class="input" style="width:auto;padding:6px 8px;font-size:12px;" onchange="changeBranch(this.value)"></select>
-      <select id="theme-selector" class="input" style="width:auto;padding:6px 8px;font-size:12px;" onchange="changeTheme(this.value)">
-        <option value="gold">Quantum Gold</option>
+    <div style="display:flex;gap:5px;flex-wrap:wrap">
+      <select id="bsel" class="inp" style="width:auto;margin:0;padding:5px 7px" onchange="chBranch(this.value)"></select>
+      <select class="inp" style="width:auto;margin:0;padding:5px 7px" onchange="chTheme(this.value)">
+        <option value="">Quantum Gold</option>
         <option value="cyber">Cyber Blue</option>
         <option value="stealth">Stealth Black</option>
       </select>
-      <button class="btn" onclick="togglePerf()" id="perf-btn" style="padding:6px 10px;font-size:12px;">⚡ Perf</button>
-      <button class="btn" onclick="logout()" style="padding:6px 10px;font-size:12px;">Logout</button>
+      <button class="btn" style="padding:5px 8px;font-size:11px" onclick="logout()">Logout</button>
     </div>
   </div>
-
-  <div class="nav-scroll" id="nav-tabs"></div>
-  <div class="main" id="main-view"></div>
+  <div class="nav" id="nav"></div>
+  <div class="main" id="view"></div>
 </div>
 
-<!-- JARVIS AI -->
-<button id="jarvis-btn" onclick="toggleJarvis()">AI</button>
-<div id="jarvis-panel" class="glass">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-    <span style="font-family:Orbitron;color:var(--accent);font-size:13px;">W&amp;G JARVIS</span>
-    <div style="display:flex;gap:6px;">
-      <button class="btn" style="padding:4px 8px;font-size:11px;" onclick="toggleVoiceOut()" id="tts-btn">🔊 Voice</button>
-      <button class="btn" style="padding:4px 8px;font-size:11px;" onclick="startVoiceInput()">🎤 Mic</button>
+<button id="jbtn" onclick="toggleJ()">AI</button>
+<div id="jpanel" class="glass">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <strong style="color:var(--gold);font-size:13px">W&amp;G JARVIS</strong>
+    <div style="display:flex;gap:5px">
+      <button class="btn" style="padding:3px 7px;font-size:11px" onclick="toggleVoice()" id="vbtn">🔇 Voice</button>
+      <button class="btn" style="padding:3px 7px;font-size:11px" onclick="mic()">🎤 Mic</button>
     </div>
   </div>
-  <div id="chat-log" class="chat-log"></div>
-  <div style="display:flex;gap:6px;margin-top:8px;">
-    <input id="jarvis-input" class="input" placeholder="Ask JARVIS about sales, stock, calibration..." onkeydown="if(event.key==='Enter')sendJarvis()" />
-    <button class="btn btn-primary" onclick="sendJarvis()">Send</button>
+  <div id="clog" class="clog"></div>
+  <div style="display:flex;gap:5px;margin-top:6px">
+    <input id="jin" class="inp" style="margin:0" placeholder="Ask JARVIS..." onkeydown="if(event.key==='Enter')sendJ()"/>
+    <button class="btn btn-p" onclick="sendJ()">Send</button>
   </div>
 </div>
-
-<!-- MODAL -->
-<div id="modal"><div class="glass modal-box" id="modal-content"></div></div>
 
 <script>
-// ==================== SEED & STORE ====================
-const STORE_KEY = 'wrapgo_quantum_os_v1';
-const DEFAULT_BRANCHES = [
-  { id: 'b1', name: 'West Walk', location: 'Main Branch', isMain: true },
-  { id: 'b2', name: 'Bani Hajar', location: 'Bani Hajar', isMain: false },
-  { id: 'b3', name: 'Gate Mall', location: 'Gate Mall', isMain: false },
-  { id: 'b4', name: 'Al Mashaf', location: 'Al Mashaf', isMain: false },
-  { id: 'b5', name: 'Iconic', location: 'Iconic', isMain: false }
+const KEY='wg_quantum_v2';
+const DEF_BRANCHES=[
+ {id:'b1',name:'West Walk'},{id:'b2',name:'Bani Hajar'},
+ {id:'b3',name:'Gate Mall'},{id:'b4',name:'Al Mashaf'},{id:'b5',name:'Iconic'}
+];
+const DEF_USERS=[
+ {email:'admin@wrapgo.com',pass:'quantum123',role:'super_admin',branchId:'b1',name:'Super Admin'},
+ {email:'head@wrapgo.com',pass:'quantum123',role:'head_barista',branchId:'b1',name:'Head Barista'},
+ {email:'west@wrapgo.com',pass:'quantum123',role:'branch_manager',branchId:'b1',name:'West Manager'},
+ {email:'barista@wrapgo.com',pass:'quantum123',role:'barista',branchId:'b1',name:'Barista Staff'}
+];
+const RECIPES=[
+ {c:'HOT',n:'Espresso',d:20,o:35,t:'30–35s',m:'-',i:0,p:10,note:'-'},
+ {c:'HOT',n:'Americano',d:20,o:35,t:'30–35s',m:'160g Hot Water',i:0,p:14,note:'-'},
+ {c:'HOT',n:'Cortado',d:20,o:30,t:'30–35s',m:'65g Milk',i:0,p:15,note:'-'},
+ {c:'HOT',n:'Flat White',d:20,o:25,t:'30–35s',m:'125g Milk',i:0,p:17,note:'Smooth milk texture'},
+ {c:'HOT',n:'Cappuccino',d:20,o:25,t:'30–35s',m:'125g Milk',i:0,p:17,note:'Extra foam'},
+ {c:'HOT',n:'Latte',d:20,o:35,t:'30–35s',m:'180g Milk',i:0,p:18,note:'Light smooth foam'},
+ {c:'HOT',n:'Spanish Latte',d:20,o:40,t:'30–35s',m:'185g Spanish Mix',i:0,p:20,note:'-'},
+ {c:'HOT',n:'Matcha',d:0,o:0,t:'-',m:'55g Matcha Mix + 15g Agave + 180g Oat Milk',i:0,p:22,note:'Mix matcha+agave, steam oat milk'},
+ {c:'ICED',n:'Americano',d:20,o:35,t:'30–35s',m:'160g Room-Temp Water',i:6,p:15,note:'-'},
+ {c:'ICED',n:'Latte',d:20,o:35,t:'30–35s',m:'180g Milk',i:4,p:19,note:'-'},
+ {c:'ICED',n:'Flat White',d:20,o:25,t:'30–35s',m:'125g Milk',i:3,p:18,note:'-'},
+ {c:'ICED',n:'Cappuccino',d:20,o:25,t:'30–35s',m:'125g Milk',i:4,p:18,note:'Add foam on top'},
+ {c:'ICED',n:'Spanish Latte',d:20,o:40,t:'30–35s',m:'200g Spanish Mix',i:4,p:21,note:'-'},
+ {c:'ICED',n:'Matcha',d:0,o:0,t:'-',m:'55g Matcha Mix + 15g Agave + 180g Oat Milk',i:0,p:23,note:'Cold matcha'},
+ {c:'SMOOTHIE',n:'Golden Fuel',d:18,o:0,t:'-',m:'170g Almond Milk,18g Protein,5g Honey,4g Chia,10g PB,60g Banana,2 Dates,1.8g Collagen,3 Ice',i:3,p:26,note:'Garnish Peanut Butter (316 kcal)'},
+ {c:'SMOOTHIE',n:'Pink Power Blend',d:18,o:0,t:'-',m:'170g Oats Milk,18g Protein,20g Banana,2 Dates,5g Honey,4 Strawberry,1.8g Collagen,3 Ice',i:3,p:26,note:'Garnish Mix Berries (226 kcal)'},
+ {c:'SMOOTHIE',n:'Berry Collagen',d:18,o:0,t:'-',m:'130g Almond Milk,20g Banana,2 Dates,1.8g Collagen,70g Berries,5g Honey,4g Chia,18g Protein,3 Ice',i:3,p:27,note:'Garnish Coconut Cream (242 kcal)'},
+ {c:'SMOOTHIE',n:'Chocolate Boost',d:21,o:0,t:'-',m:'210g Almond Milk,21g Choc Protein,75g Banana,2 Dates,10g PB,5g Honey,4 Ice,2g Cocoa',i:4,p:27,note:'356 kcal'}
 ];
 
-const DEFAULT_USERS = [
-  { id: 'u1', email: 'admin@wrapgo.com', pass: 'quantum123', role: 'super_admin', branchId: 'b1', name: 'Arman (Creator)' },
-  { id: 'u2', email: 'head@wrapgo.com', pass: 'quantum123', role: 'head_barista', branchId: 'b1', name: 'Head Barista' },
-  { id: 'u3', email: 'west@wrapgo.com', pass: 'quantum123', role: 'branch_manager', branchId: 'b1', name: 'West Walk Manager' },
-  { id: 'u4', email: 'barista@wrapgo.com', pass: 'quantum123', role: 'barista', branchId: 'b1', name: 'Barista Staff' }
-];
-
-const BEVERAGE_STANDARDS = [
-  { id: 'r1', category: 'HOT', name: 'Espresso', doseG: 20, outG: 35, time: '30–35 sec', mix: '-', ice: 0, notes: '-', price: 10 },
-  { id: 'r2', category: 'HOT', name: 'Americano', doseG: 20, outG: 35, time: '30–35 sec', mix: '160 g Hot Water', ice: 0, notes: '-', price: 14 },
-  { id: 'r3', category: 'HOT', name: 'Cortado', doseG: 20, outG: 30, time: '30–35 sec', mix: '65 g Milk', ice: 0, notes: '-', price: 15 },
-  { id: 'r4', category: 'HOT', name: 'Flat White', doseG: 20, outG: 25, time: '30–35 sec', mix: '125 g Milk', ice: 0, notes: 'Smooth milk texture', price: 17 },
-  { id: 'r5', category: 'HOT', name: 'Cappuccino', doseG: 20, outG: 25, time: '30–35 sec', mix: '125 g Milk', ice: 0, notes: 'Extra foam', price: 17 },
-  { id: 'r6', category: 'HOT', name: 'Latte', doseG: 20, outG: 35, time: '30–35 sec', mix: '180 g Milk', ice: 0, notes: 'Light & smooth foam', price: 18 },
-  { id: 'r7', category: 'HOT', name: 'Spanish Latte', doseG: 20, outG: 40, time: '30–35 sec', mix: '185 g Spanish Mix', ice: 0, notes: '-', price: 20 },
-  { id: 'r8', category: 'HOT', name: 'Matcha', doseG: 0, outG: 0, time: '-', mix: '55 g Matcha Mix + 15 g Agave + 180 g Oat Milk', ice: 0, notes: 'Mix matcha + agave. Steam oat milk and pour over.', price: 22 },
-  { id: 'r9', category: 'ICED', name: 'Americano', doseG: 20, outG: 35, time: '30–35 sec', mix: '160 g Room-Temp Water', ice: 6, notes: '-', price: 15 },
-  { id: 'r10', category: 'ICED', name: 'Latte', doseG: 20, outG: 35, time: '30–35 sec', mix: '180 g Milk', ice: 4, notes: '-', price: 19 },
-  { id: 'r11', category: 'ICED', name: 'Flat White', doseG: 20, outG: 25, time: '30–35 sec', mix: '125 g Milk', ice: 3, notes: '-', price: 18 },
-  { id: 'r12', category: 'ICED', name: 'Cappuccino', doseG: 20, outG: 25, time: '30–35 sec', mix: '125 g Milk', ice: 4, notes: 'Add foam on top', price: 18 },
-  { id: 'r13', category: 'ICED', name: 'Spanish Latte', doseG: 20, outG: 40, time: '30–35 sec', mix: '200 g Spanish Mix', ice: 4, notes: '-', price: 21 },
-  { id: 'r14', category: 'ICED', name: 'Matcha', doseG: 0, outG: 0, time: '-', mix: '55 g Matcha Mix + 15 g Agave + 180 g Oat Milk', ice: 0, notes: 'Cold matcha recipe', price: 23 },
-  { id: 's1', category: 'SMOOTHIE', name: 'Golden Fuel', doseG: 18, outG: 0, time: '-', mix: '170g Almond Milk, 18g Protein, 5g Honey, 4g Chia, 10g PB, 60g Banana, 2 Dates, 1.8g Collagen, 3 Ice', ice: 3, notes: 'Garnish with Peanut butter. 316 kcal', price: 26 },
-  { id: 's2', category: 'SMOOTHIE', name: 'Pink Power Blend', doseG: 18, outG: 0, time: '-', mix: '170g Oats Milk, 18g Protein, 20g Banana, 2 Dates, 5g Honey, 4 Strawberry, 1.8g Collagen, 3 Ice', ice: 3, notes: 'Garnish with Mix Berries. 226 kcal', price: 26 },
-  { id: 's3', category: 'SMOOTHIE', name: 'Berry Collagen', doseG: 18, outG: 0, time: '-', mix: '130g Almond Milk, 20g Banana, 2 Dates, 1.8g Collagen, 70g Mixed Berries, 5g Honey, 4g Chia, 18g Protein, 3 Ice', ice: 3, notes: 'Garnish with Coconut Cream. 242 kcal', price: 27 },
-  { id: 's4', category: 'SMOOTHIE', name: 'Chocolate Boost', doseG: 21, outG: 0, time: '-', mix: '210g Almond Milk, 21g Choc Protein, 75g Banana, 2 Dates, 10g PB, 5g Honey, 4 Ice, 2g Cocoa', ice: 4, notes: '356 kcal', price: 27 }
-];
-
-function createInitialState() {
-  const inv = [];
-  const baseItems = [
-    { name: 'Almond Milk', unit: 'g', stock: 1800, min: 600, cost: 0.03, supplier: 'Almarai' },
-    { name: 'Oat Milk', unit: 'g', stock: 420, min: 500, cost: 0.035, supplier: 'Oatly' },
-    { name: 'Fresh Milk', unit: 'g', stock: 2500, min: 800, cost: 0.015, supplier: 'Saudi Dairy' },
-    { name: 'Coffee Beans', unit: 'g', stock: 1500, min: 500, cost: 0.08, supplier: 'Roast Co' },
-    { name: 'Spanish Mix', unit: 'g', stock: 900, min: 400, cost: 0.05, supplier: 'SweetLab' },
-    { name: 'Matcha Mix', unit: 'g', stock: 300, min: 350, cost: 0.14, supplier: 'Kyoto Tea' },
-    { name: 'Protein Powder', unit: 'g', stock: 700, min: 300, cost: 0.09, supplier: 'NutriFit' },
-    { name: 'Peanut Butter', unit: 'g', stock: 180, min: 200, cost: 0.06, supplier: 'NutriFit' },
-    { name: 'Honey', unit: 'g', stock: 650, min: 250, cost: 0.04, supplier: 'Local' }
-  ];
-  DEFAULT_BRANCHES.forEach((b, bi) => {
-    baseItems.forEach((it, idx) => {
-      const factor = bi === 0 ? 1 : (bi === 2 ? 0.25 : 0.65);
-      inv.push({
-        id: `inv-${b.id}-${idx}`,
-        branchId: b.id,
-        ingredient: it.name,
-        unit: it.unit,
-        stock: Math.round(it.stock * factor),
-        minStock: it.min,
-        unitCost: it.cost,
-        supplier: it.supplier,
-        expiry: '2026-12-31'
-      });
-    });
-  });
-
-  const today = new Date().toISOString().slice(0, 10);
-  const sales = [
-    { id: 'sale1', branchId: 'b1', beverage: 'Spanish Latte', qty: 24, price: 20, date: today },
-    { id: 'sale2', branchId: 'b1', beverage: 'Iced Latte', qty: 18, price: 19, date: today },
-    { id: 'sale3', branchId: 'b3', beverage: 'Flat White', qty: 12, price: 17, date: today },
-    { id: 'sale4', branchId: 'b4', beverage: 'Matcha', qty: 9, price: 22, date: today }
-  ];
-
-  const calibrations = [
-    { id: 'cal1', branchId: 'b1', barista: 'Arman', shift: 'opening', bean: 'House Blend', grinder: 'Eureka Mignon', setting: '2.4', dose: 20, out: 35, timeSec: 32, taste: 'Sweet & Balanced', status: 'PASS', date: today },
-    { id: 'cal2', branchId: 'b4', barista: 'Saleh', shift: 'opening', bean: 'House Blend', grinder: 'Eureka Mignon', setting: '3.1', dose: 20, out: 44, timeSec: 22, taste: 'Sour / Under-extracted', status: 'REVIEW', date: today }
-  ];
-
-  const checklists = [
-    { id: 'c1', branchId: 'b1', type: 'Opening Shift', completed: true, assigned: 'Arman', time: '07:15' },
-    { id: 'c2', branchId: 'b3', type: 'Closing Shift', completed: false, assigned: 'Bani Team', time: '--' },
-    { id: 'c3', branchId: 'b4', type: 'Closing Shift', completed: false, assigned: 'Al Mashaf Team', time: '--' }
-  ];
-
-  const waste = [
-    { id: 'w1', branchId: 'b1', type: 'Milk Waste', item: 'Fresh Milk', qty: 350, unit: 'g', cost: 5.25, employee: 'Arman', reason: 'Steaming practice', date: today },
-    { id: 'w2', branchId: 'b3', type: 'Espresso Waste', item: 'Coffee Beans', qty: 60, unit: 'g', cost: 4.8, employee: 'Staff', reason: 'Grinder dial-in', date: today }
-  ];
-
-  const transfers = [
-    { id: 'tr1', from: 'b1', to: 'b3', item: 'Oat Milk', qty: 400, unit: 'g', status: 'PENDING', date: today }
-  ];
-
-  return {
-    branches: DEFAULT_BRANCHES,
-    users: DEFAULT_USERS,
-    inventory: inv,
-    recipes: BEVERAGE_STANDARDS,
-    sales,
-    calibrations,
-    checklists,
-    waste,
-    transfers,
-    equipment: [
-      { id: 'eq1', branchId: 'b1', name: 'La Marzocco Linea', brand: 'La Marzocco', serial: 'LM-2024-01', status: 'operational', nextService: '2026-11-01' },
-      { id: 'eq2', branchId: 'b3', name: 'Mahlkonig Grinder', brand: 'Mahlkonig', serial: 'MK-88', status: 'maintenance', nextService: '2026-10-15' }
-    ],
-    auditLogs: []
-  };
+function initState(){
+ const inv=[];
+ const items=[
+  ['Almond Milk','g',1800,600,.03],['Oat Milk','g',420,500,.035],
+  ['Fresh Milk','g',2500,800,.015],['Coffee Beans','g',1500,500,.08],
+  ['Spanish Mix','g',900,400,.05],['Matcha Mix','g',300,350,.14],
+  ['Protein Powder','g',700,300,.09],['Peanut Butter','g',180,200,.06],['Honey','g',650,250,.04]
+ ];
+ DEF_BRANCHES.forEach((b,bi)=>items.forEach((it,idx)=>inv.push({
+  id:`inv-${b.id}-${idx}`,branchId:b.id,ing:it[0],unit:it[1],
+  stock:Math.round(it[2]*(bi===0?1:bi===2?.25:.65)),min:it[3],cost:it[4]
+ })));
+ const td=new Date().toISOString().slice(0,10);
+ return{
+  branches:DEF_BRANCHES,users:DEF_USERS,inventory:inv,recipes:RECIPES,
+  sales:[
+   {id:'s1',branchId:'b1',bev:'Spanish Latte',qty:24,price:20,date:td},
+   {id:'s2',branchId:'b1',bev:'Iced Latte',qty:18,price:19,date:td},
+   {id:'s3',branchId:'b3',bev:'Flat White',qty:12,price:17,date:td}
+  ],
+  cals:[
+   {id:'c1',branchId:'b1',barista:'Arman',dose:20,out:35,sec:32,taste:'Sweet',date:td},
+   {id:'c2',branchId:'b4',barista:'Saleh',dose:20,out:44,sec:22,taste:'Sour',date:td}
+  ],
+  checks:[
+   {id:'k1',branchId:'b1',type:'Opening Shift',done:true,who:'Arman'},
+   {id:'k2',branchId:'b3',type:'Closing Shift',done:false,who:'Gate Mall'},
+   {id:'k3',branchId:'b4',type:'Closing Shift',done:false,who:'Al Mashaf'}
+  ],
+  waste:[{id:'w1',branchId:'b1',type:'Milk Waste',item:'Fresh Milk',qty:350,cost:5.25,reason:'Training'}],
+  transfers:[{id:'t1',from:'b1',to:'b3',item:'Oat Milk',qty:400,status:'PENDING'}],
+  equip:[{id:'e1',branchId:'b1',name:'La Marzocco Linea',serial:'LM-01',status:'operational'}]
+ };
 }
 
-let s
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||initState();
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+let user=JSON.parse(sessionStorage.getItem('wg_u')||'null');
+let bId='b1',tab='dash',voiceOn=false;
+
+// BOOT
+let bi=0;
+const bsteps=['Initializing neural coffee core...','Connecting 5 branches...','Loading QC Recipes & Smoothies...','Mounting W&G JARVIS...','System Ready.'];
+const bt=setInterval(()=>{
+ bi++;
+ const el=document.getElementById('blog');
+ if(el && bi<bsteps.length) el.textContent=bsteps[bi];
+ else{clearInterval(bt);skipBoot();}
+},500);
+function skipBoot(){
+ clearInterval(bt);
+ document.getElementById('boot').style.display='none';
+ if(user){enterApp();}else{document.getElementById('login').style.display='flex';}
+}
+function doLogin(){
+ const em=document.getElementById('lemail').value.trim().toLowerCase();
+ const pw=document.getElementById('lpass').value;
+ const u=state.users.find(x=>x.email===em&&x.pass===pw);
+ if(!u){document.getElementById('lerr').textContent='Invalid credentials';return;}
+ user=u;sessionStorage.setItem('wg_u',JSON.stringify(u));
+ document.getElementById('login').style.display='none';
+ enterApp();
+}
+function logout(){sessionStorage.removeItem('wg_u');user=null;document.getElementById('app').style.display='none';document.getElementById('login').style.display='flex';}
+function chBranch(v){bId=v;render();}
+function chTheme(v){document.documentElement.setAttribute('data-theme',v);}
+
+const TABS=[
+ ['dash','Dashboard'],['inv','Inventory'],['rec','Recipes'],['cal','Calibration'],
+ ['chk','Checklists'],['wst','Waste'],['sal','Sales'],['tr','Transfers'],['eq','Equipment'],['rep','Reports']
+];
+function enterApp(){
+ document.getElementById('app').style.display='block';
+ bId=user.branchId||'b1';
+ const bs=document.getElementById('bsel');
+ const list=(user.role==='branch_manager'||user.role==='barista')?state.branches.filter(b=>b.id===user.branchId):state.branches;
+ bs.innerHTML=list.map(b=>`<option value="${b.id}" ${b.id===bId?'selected':''}>${b.name}</option>`).join('');
+ renderNav();render();
+ if(!localStorage.getItem('wg_w')){localStorage.setItem('wg_w','1');addMsg('a','Welcome to Wrap & Go Quantum OS. Head Barista access recognized. Your command center is ready.');}
+}
+function renderNav(){
+ document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="tab ${tab===t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');
+}
+function go(t){tab=t;renderNav();render();}
+function bn(id){return (state.branches.find(b=>b.id===id)||{}).name||id;}
+function canSee(id){return user.role==='super_admin'||user.role==='head_barista'||id===user.branchId;}
+
+function render(){
+ const v=document.getElementById('view');
+ if(tab==='dash'){
+  const sl=state.sales.filter(s=>canSee(s.branchId));
+  const tot=sl.reduce((a,b)=>a+b.qty*b.price,0);
+  const iv=state.inventory.filter(i=>canSee(i.branchId));
+  const low=iv.filter(i=>i.stock<i.min);
+  const waste=state.waste.filter(w=>canSee(w.branchId)).reduce((a,b)=>a+b.cost,0);
+  const chk=state.checks.filter(c=>canSee(c.branchId));
+  const pct=chk.length?Math.round(chk.filter(c=>c.done).length/chk.length*100):100;
+  const badCal=state.cals.filter(c=>canSee(c.branchId)&&(c.out>40||c.out<30||c.sec<28)).length;
+  const bars=state.branches.filter(b=>canSee(b.id)).map(b=>{
+   const t=state.sales.filter(s=>s.branchId===b.id).reduce((a,x)=>a+x.qty*x.price,0);
+   const max=Math.max(1,...state.branches.map(x=>state.sales.filter(s=>s.branchId===x.id).reduce((a,y)=>a+y.qty*y.price,0)));
+   return `<div style="font-size:12px;margin-bottom:6px">${b.name}: <b>${t.toFixed(0)} SAR</b><div class="bar" style="width:${Math.max(5,Math.round(t/max*100))}%"></div></div>`;
+  }).join('');
+  v.innerHTML=`
+   <div class="grid" style="gap:12px">
+    <div class="glass"><div class="kl">COMMAND CENTER · ${bn(bId)}</div><h2 style="color:var(--gold);margin-top:4px">Operational Briefing — ${user.name}</h2></div>
+    <div class="grid g4">
+     <div class="glass"><div class="kl">Daily Sales</div><div class="kv">${tot.toFixed(0)} SAR</div></div>
+     <div class="glass"><div class="kl">Low Stock</div><div class="kv" style="color:${low.length?'#fbbf24':'#34d399'}">${low.length}</div></div>
+     <div class="glass"><div class="kl">Waste Cost</div><div class="kv" style="color:#f87171">${waste.toFixed(1)}</div></div>
+     <div class="glass"><div class="kl">Checklists</div><div class="kv">${pct}%</div></div>
+     <div class="glass"><div class="kl">Calibration Alerts</div><div class="kv" style="color:${badCal?'#f87171':'#34d399'}">${badCal}</div></div>
+    </div>
+    <div class="grid g2">
+     <div class="glass"><h3 style="color:var(--gold);font-size:15px;margin-bottom:8px">Branch Sales Network</h3>${bars}</div>
+     <div class="glass"><h3 style="color:var(--gold);font-size:15px;margin-bottom:8px">AI Alerts</h3>
+      <div style="font-size:12.5px;line-height:1.7">
+       ⚠️ Low stock: ${low.slice(0,3).map(i=>i.ing+' ('+bn(i.branchId)+')').join(', ')||'None'}<br/>
+       🔧 Extraction review: ${badCal} record(s)<br/>
+       📋 Incomplete checklists: ${chk.filter(c=>!c.done).length}
+      </div>
+     </div>
+    </div>
+   </div>`;
+ }
+ else if(tab==='inv'){
+  const list=state.inventory.filter(i=>i.branchId===bId&&canSee(i.branchId));
+  v.innerHTML=`<div class="glass">
+   <h3 style="color:var(--gold);margin-bottom:8px">Inventory · ${bn(bId)}</h3>
+   <div class="tw"><table><thead><tr><th>Ingredient</th><th>Stock</th><th>Min</th><th>Value</th><th>Status</th><th>Adjust</th></tr></thead><tbody>
+   ${list.map(i=>{
+    const st=i.stock<i.min*.5?'<span class="badge b-crit">CRIT</span>':i.stock<i.min?'<span class="badge b-low">LOW</span>':'<span class="badge b-ok">OK</span>';
+    return `<tr><td><b>${i.ing}</b></td><td>${i.stock} ${i.unit}</td><td>${i.min}</td><td>${(i.stock*i.cost).toFixed(1)}</td><td>${st}</td>
+    <td><button class="btn" style="padding:3px 6px;font-size:11px" onclick="adj('${i.id}',100)">+100</button>
+    <button class="btn" style="padding:3px 6px;font-size:11px" onclick="adj('${i.id}',-100)">-100</button></td></tr>`;
+   }).join('')}
+   </tbody></table></div></div>`;
+ }
+ else if(tab==='rec'){
+  v.innerHTML=`<div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Beverage Standard Recipes (QC Saleh) &amp; Smoothies</h3>
+   <div class="grid g3">${state.recipes.map(r=>`
+    <div class="glass">
+     <div style="display:flex;justify-content:space-between"><b style="color:var(--gold)">${r.n}</b><span class="badge b-cy">${r.c}</span></div>
+     <div style="font-size:12px;color:var(--mut);margin-top:5px;line-height:1.5">
+      ${r.d?`Dose ${r.d}g → Out ${r.o}g (${r.t})<br/>`:''}
+      Mix: ${r.m}<br/>${r.i?`Ice: ${r.i} cubes<br/>`:''}${r.note}
+     </div>
+     <div style="margin-top:6px"><span class="badge b-ok">${r.p} SAR</span></div>
+    </div>`).join('')}</div></div>`;
+ }
+ else if(tab==='cal'){
+  const list=state.cals.filter(c=>canSee(c.branchId));
+  v.innerHTML=`<div class="grid" style="gap:12px">
+   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">New Calibration (Target 20g→35g, 30–35s)</h3>
+    <input id="cbar" class="inp" value="${user.name}" placeholder="Barista"/>
+    <div class="grid g2">
+     <input id="cdose" class="inp" type="number" value="20" placeholder="Dose g"/>
+     <input id="cout" class="inp" type="number" value="35" placeholder="Out g"/>
+     <input id="csec" class="inp" type="number" value="32" placeholder="Time sec"/>
+     <input id="ctaste" class="inp" value="Sweet &amp; Balanced" placeholder="Taste"/>
+    </div>
+    <button class="btn btn-p" onclick="saveCal()">Save Calibration</button></div>
+   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">History</h3>
+    <div class="tw"><table><thead><tr><th>Branch</th><th>Barista</th><th>Dose→Out</th><th>Time</th><th>Taste</th><th>Status</th></tr></thead><tbody>
+    ${list.map(c=>{const ok=c.out>=30&&c.out<=40&&c.sec>=29&&c.sec<=36;
+     return `<tr><td>${bn(c.branchId)}</td><td>${c.barista}</td><td>${c.dose}→${c.out}g</td><td>${c.sec}s</td><td>${c.taste}</td><td>${ok?'<span class="badge b-ok">PASS</span>':'<span class="badge b-crit">ADJUST</span>'}</td></tr>`;
+    }).join('')}</tbody></table></div></div></div>`;
+ }
+ else if(tab==='chk'){
+  const list=state.checks.filter(c=>canSee(c.branchId));
+  v.innerHTML=`<div class="glass"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3 style="color:var(--gold)">Shift Checklists</h3><button class="btn btn-p" onclick="addChk()">+ Task</button></div>
+   <div class="grid g2">${list.map(c=>`<div class="glass" style="display:flex;justify-content:space-between;align-items:center">
+    <div><b>${c.type}</b> · ${bn(c.branchId)}<br/><span style="font-size:12px;color:var(--mut)">${c.done?'✅ Done':'⏳ Pending'} (${c.who})</span></div>
+    <button class="btn ${c.done?'':'btn-p'}" onclick="togChk('${c.id}')">${c.done?'Undo':'Complete'}</button>
+   </div>`).join('')}</div></div>`;
+ }
+ else if(tab==='wst'){
+  const list=state.waste.filter(w=>canSee(w.branchId));
+  v.innerHTML=`<div class="grid" style="gap:12px">
+   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Log Waste</h3>
+    <input id="wi" class="inp" value="Fresh Milk" placeholder="Item"/>
+    <input id="wq" class="inp" type="number" value="200" placeholder="Qty"/>
+    <input id="wc" class="inp" type="number" value="3.5" placeholder="Cost SAR"/>
+    <input id="wr" class="inp" value="Training" placeholder="Reason"/>
+    <button class="btn btn-p" onclick="saveWaste()">Save Waste</button></div>
+   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Waste Log</h3>
+    <div class="tw"><table><thead><tr><th>Branch</th><th>Item</th><th>Qty</th><th>Cost</th><th>Reason</th></tr></thead><tbody>
+    ${list.map(w=>`<tr><td>${bn(w.branchId)}</td><td>${w.item}</td><td>${w.qty}g</td><td>${w.cost} SAR</td><td>${w.reason}</td></tr>`).join('')}
+    </tbody></table></div></div></div>`;
+ }
+ else if(tab==='sal'){
+  const list=state.sales.filter(s=>canSee(s.branchId));
+  v.innerHTML=`<div class="grid" style="gap:12px">
+   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Record Sale</h3>
+    <select id="sb" class="inp">${state.recipes.map(r=>`<option value="${r.n}|${r.p}">${r.c} · ${r.n} (${r.p} SAR)</option>`).join('')}</select>
+    <input id="sq" class="inp" type="number" value="1"/>
+    <button class="btn btn-p" onclick="saveSale()">Record Sale</button></div>
+   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Sales History</h3>
+    <div class="tw"><table><thead><tr><th>Branch</th><th>Beverage</th><th>Qty</th><th>Total</th><th>Date</th></tr></thead><tbody>
+    ${list.map(s=>`<tr><td>${bn(s.branchId)}</td><td>${s.bev}</td><td>${s.qty}</td><td>${s.qty*s.price} SAR</td><td>${s.date}</td></tr>`).join('')}
+    </tbody></table></div></div></div>`;
+ }
+ else if(tab==='tr'){
+  v.innerHTML=`<div class="grid" style="gap:12px">
+   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Stock Transfers</h3>
+    <div class="tw"><table><thead><tr><th>From</th><th>To</th><th>Item</th><th>Qty</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    ${state.transfers.map(t=>`<tr><td>${bn(t.from)}</td><td>${bn(t.to)}</td><td>${t.item}</td><td>${t.qty}g</td><td>${t.status}</td>
+    <td>${t.status==='PENDING'?`<button class="btn btn-p" onclick="okTr('${t.id}')">Approve</button>`:'Done'}</td></tr>`).join('')}
+    </tbody></table></div></div></div>`;
+ }
+ else if(tab==='eq'){
+  v.innerHTML=`<div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Equipment Status</h3>
+   <div class="tw"><table><thead><tr><th>Branch</th><th>Equipment</th><th>Serial</th><th>Status</th></tr></thead><tbody>
+   ${state.equip.map(e=>`<tr><td>${bn(e.branchId)}</td><td>${e.name}</td><td>${e.serial}</td><td><span class="badge b-ok">${e.status}</span></td></tr>`).join('')}
+   </tbody></table></div></div>`;
+ }
+ else if(tab==='rep'){
+  v.innerHTML=`<div class="grid g2">
+   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Daily Command Report</h3>
+    <button class="btn btn-p" onclick="makeReport()">Generate Report</button>
+    <pre id="repbox" style="margin-top:10px;white-space:pre-wrap;font-size:12.5px;color:#e2e8f0"></pre></div>
+   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Backup &amp; Migration</h3>
+    <button class="btn btn-p" onclick="expJSON()">Export Backup JSON</button>
+    <button class="btn" onclick="expCSV()">Export Sales CSV</button>
+    <button class="btn btn-d" onclick="resetAll()">Reset Data</button></div></div>`;
+ }
+}
+
+function adj(id,d){const i=state.inventory.find(x=>x.id===id);if(i){i.stock=Math.max(0,i.stock+d);save();render();}}
+function saveCal(){
+ const dose=+document.getElementById('cdose').value,out=+document.getElementById('cout').value,sec=+document.getElementById('csec').value;
+ state.cals.unshift({id:'c'+Date.now(),branchId:bId,barista:document.getElementById('cbar').value,dose,out,sec,taste:document.getElementById('ctaste').value,date:new Date().toISOString().slice(0,10)});
+ save();render();addMsg('a',`Calibration saved: ${dose}g→${out}g in ${sec}s. ${out>40||sec<26?'Grind FINER.':out<30||sec>38?'Grind COARSER.':'Within target!'}`);
+}
+function togChk(id){const c=state.checks.find(x=>x.id===id);if(c){c.done=!c.done;save();render();}}
+function addChk(){const t=prompt('Task name:','Closing Shift');if(t){state.checks.unshift({id:'k'+Date.now(),branchId:bId,type:t,done:false,who:user.name});save();render();}}
+function saveWaste(){state.waste.unshift({id:'w'+Date.now(),branchId:bId,type:'Waste',item:document.getElementById('wi').value,qty:+document.getElementById('wq').value,cost:+document.getElementById('wc').value,reason:document.getElementById('wr').value});save();render();}
+function saveSale(){const[b,p]=document.getElementById('sb').value.split('|');const q=+document.getElementById('sq').value||1;state.sales.unshift({id:'s'+Date.now(),branchId:bId,bev:b,qty:q,price:+p,date:new Date().toISOString().slice(0,10)});save();render();}
+function okTr(id){const t=state.transfers.find(x=>x.id===id);if(t){t.status='RECEIVED';save();render();}}
+function makeReport(){
+ const tot=state.sales.reduce((a,b)=>a+b.qty*b.price,0);
+ const low=state.inventory.filter(i=>i.stock<i.min).length;
+ const inc=state.checks.filter(c=>!c.done).length;
+ const txt=`Good evening, Head Barista.\n• Total Sales: ${tot.toFixed(2)} SAR\n• Low Stock Items: ${low}\n• Incomplete Checklists: ${inc}\nRecommended: Review stock & calibration.`;
+ document.getElementById('repbox').textContent=txt;addMsg('a',txt);
+}
+function expJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='wrapgo-backup.json';a.click();}
+function expCSV(){const rows=[['Branch','Beverage','Qty','Total','Date'],...state.sales.map(s=>[bn(s.branchId),s.bev,s.qty,s.qty*s.price,s.date])];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='sales.csv';a.click();}
+function resetAll(){if(confirm('Reset to default data?')){state=initState();save();render();}}
+
+// JARVIS AI
+function toggleJ(){const p=document.getElementById('jpanel');p.style.display=p.style.display==='flex'?'none':'flex';}
+function addMsg(r,t){const d=document.createElement('div');d.className='msg '+r;d.textContent=t;document.getElementById('clog').appendChild(d);document.getElementById('clog').scrollTop=1e6;if(r==='a'&&voiceOn&&'speechSynthesis'in window)speechSynthesis.speak(new SpeechSynthesisUtterance(t));}
+function toggleVoice(){voiceOn=!voiceOn;document.getElementById('vbtn').textContent=voiceOn?'🔊 On':'🔇 Off';}
+function mic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){addMsg('a','Voice not supported in this browser.');return;}const r=new SR();r.onresult=e=>{document.getElementById('jin').value=e.results[0][0].transcript;sendJ();};r.start();}
+function sendJ(){
+ const i=document.getElementById('jin'),q=i.value.trim();if(!q)return;i.value='';addMsg('u',q);
+ const l=q.toLowerCase();let ans='';
+ if(l.includes('sale')){const t=state.sales.filter(s=>s.date===new Date().toISOString().slice(0,10)).reduce((a,b)=>a+b.qty*b.price,0);ans=`Today's sales: ${t.toFixed(2)} SAR.`;}
+ else if(l.includes('compare')||l.includes('branch')||l.includes('best')){ans='Branch Sales:\n'+state.branches.map(b=>`• ${b.name}: ${state.sales.filter(s=>s.branchId===b.id).reduce((a,x)=>a+x.qty*x.price,0).toFixed(0)} SAR`).join('\n');}
+ else if(l.includes('stock')||l.includes('inventory')){const low=state.inventory.filter(i=>i.stock<i.min);ans=low.length?'Low Stock:\n'+low.slice(0,6).map(i=>`• ${i.ing} (${bn(i.branchId)}): ${i.stock}/${i.min}`).join('\n'):'All stock above minimum.';}
+ else if(l.includes('calib')||l.includes('extract')){const b=state.cals.filter(c=>c.out>40||c.out<30||c.sec<28);ans=b.length?'Calibration Alerts:\n'+b.map(c=>`• ${bn(c.branchId)}: ${c.dose}→${c.out}g ${c.sec}s`).join('\n'):'All calibrations within range.';}
+ else if(l.includes('checklist')||l.includes('task')){const inc=state.checks.filter(c=>!c.done);ans=inc.length?'Pending:\n'+inc.map(c=>`• ${c.type} (${bn(c.branchId)})`).join('\n'):'All checklists done.';}
+ else if(l.includes('spanish')){ans='Spanish Latte: 20g→40g (30-35s) + 185g Spanish Mix (Hot) or 200g + 4 ice (Iced). Price: 20-21 SAR.';}
+ else if(l.includes('report')||l.includes('brief')){makeReport();ans='Daily briefing generated in Reports tab.';}
+ else{ans='Try: "show today sales", "compare branches", "low stock", "calibration", "pending checklists", "spanish latte".';}
+ setTimeout(()=>addMsg('a',ans),150);
+}
+</script>
+</body>
+</html>
