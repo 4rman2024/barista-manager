@@ -1,1 +1,364 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0a0a0f" />
+<title>WRAP & GO — QUANTUM OS</title>
+<link rel="manifest" href="manifest.json" />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root {
+  --bg: #080a0f;
+  --panel: rgba(16, 22, 34, 0.78);
+  --border: rgba(201, 168, 76, 0.35);
+  --accent: #c9a84c;
+  --cyan: #22d3ee;
+  --text: #f3f4f6;
+  --muted: #94a3b8;
+  --danger: #ef4444;
+  --success: #10b981;
+  --warn: #f59e0b;
+}
+[data-theme="cyber"] {
+  --accent: #22d3ee;
+  --border: rgba(34, 211, 238, 0.4);
+  --cyan: #38bdf8;
+  --bg: #040b14;
+}
+[data-theme="stealth"] {
+  --accent: #e2e8f0;
+  --border: rgba(226, 232, 240, 0.25);
+  --cyan: #94a3b8;
+  --bg: #050505;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  background: radial-gradient(circle at 50% 0%, #141b2d 0%, var(--bg) 70%);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.performance-mode * { animation: none !important; transition: none !important; box-shadow: none !important; backdrop-filter: none !important; }
+
+h1, h2, h3, .font-display { font-family: 'Orbitron', sans-serif; letter-spacing: 0.06em; }
+.glass {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  border-radius: 14px;
+  box-shadow: 0 0 22px rgba(0,0,0,0.45);
+}
+.btn {
+  padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border);
+  background: rgba(255,255,255,0.04); color: var(--text); cursor: pointer;
+  font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--accent); box-shadow: 0 0 12px rgba(201,168,76,0.25); }
+.btn-primary {
+  background: linear-gradient(90deg, var(--accent), var(--cyan));
+  color: #000; border: none; font-weight: 800;
+}
+.btn-danger { background: rgba(239,68,68,0.2); border-color: #ef4444; color: #fca5a5; }
+.input, select, textarea {
+  width: 100%; padding: 9px 11px; border-radius: 8px;
+  background: rgba(0,0,0,0.45); border: 1px solid rgba(148,163,184,0.25);
+  color: #fff; font-size: 13px; outline: none;
+}
+.input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+.badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.badge-low { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+.badge-crit { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid #ef4444; }
+.badge-ok { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid #10b981; }
+.badge-cyan { background: rgba(34,211,238,0.15); color: #22d3ee; border: 1px solid #22d3ee; }
+
+/* Boot Screen */
+#boot-screen {
+  position: fixed; inset: 0; z-index: 9999; background: #05070c;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 20px;
+}
+.ring {
+  width: 130px; height: 130px; border-radius: 50%;
+  border: 2px solid transparent; border-top-color: var(--accent); border-right-color: var(--cyan);
+  animation: spin 2.4s linear infinite; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 30px rgba(34,211,238,0.25);
+}
+.ring-inner {
+  width: 92px; height: 92px; border-radius: 50%;
+  border: 1px dashed var(--accent); animation: spinRev 3.5s linear infinite;
+  display: flex; align-items: center; justify-content: center; font-size: 32px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spinRev { to { transform: rotate(-360deg); } }
+
+/* Login */
+#login-screen {
+  position: fixed; inset: 0; z-index: 900; background: radial-gradient(circle at center, #111827, #05070c);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+
+/* App Shell */
+#app-shell { display: none; min-height: 100vh; padding-bottom: 76px; }
+.topbar {
+  position: sticky; top: 0; z-index: 100; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 16px; background: rgba(8,10,15,0.92); border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+}
+.nav-scroll {
+  display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.06); scrollbar-width: none;
+}
+.nav-scroll::-webkit-scrollbar { display: none; }
+.nav-tab {
+  white-space: nowrap; padding: 7px 12px; border-radius: 999px;
+  background: rgba(255,255,255,0.04); border: 1px solid transparent;
+  color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+}
+.nav-tab.active {
+  color: #000; background: linear-gradient(90deg, var(--accent), var(--cyan));
+  border-color: transparent; font-weight: 800;
+}
+.main { padding: 14px; max-width: 1400px; margin: 0 auto; }
+.grid { display: grid; gap: 12px; }
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.kpi-val { font-size: 24px; font-weight: 900; color: var(--accent); margin-top: 4px; font-family: 'Orbitron'; }
+.kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cyan); }
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left; }
+th { color: var(--cyan); font-size: 11px; text-transform: uppercase; }
+
+/* JARVIS Floating AI */
+#jarvis-btn {
+  position: fixed; bottom: 18px; right: 18px; z-index: 500;
+  width: 58px; height: 58px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--cyan));
+  color: #000; font-weight: 900; font-family: 'Orbitron'; border: none;
+  box-shadow: 0 0 24px rgba(34,211,238,0.5); cursor: pointer;
+}
+#jarvis-panel {
+  position: fixed; bottom: 86px; right: 16px; z-index: 500;
+  width: min(390px, calc(100vw - 32px)); height: 480px;
+  display: none; flex-direction: column; padding: 12px;
+}
+.chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+.msg { padding: 8px 11px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; max-width: 90%; white-space: pre-wrap; }
+.msg.user { align-self: flex-end; background: rgba(34,211,238,0.16); border: 1px solid rgba(34,211,238,0.4); }
+.msg.ai { align-self: flex-start; background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.35); }
+
+/* Modal */
+#modal { position: fixed; inset: 0; z-index: 800; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; padding: 14px; }
+.modal-box { width: min(520px, 100%); max-height: 86vh; overflow-y: auto; padding: 18px; }
+.hidden { display: none !important; }
+.section-title { font-size: 16px; margin-bottom: 10px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+</style>
+</head>
+<body>
+
+<!-- BOOT SEQUENCE -->
+<div id="boot-screen">
+  <div class="ring"><div class="ring-inner">☕</div></div>
+  <h1 style="margin-top:22px;color:var(--accent);font-size:22px;">WRAP &amp; GO</h1>
+  <p style="color:var(--cyan);letter-spacing:0.2em;font-size:12px;margin-top:4px;">QUANTUM OS · HEAD BARISTA</p>
+  <div id="boot-log" style="margin-top:18px;color:var(--muted);font-size:12px;min-height:40px;">Initializing neural coffee core...</div>
+  <div style="margin-top:16px;display:flex;gap:10px;">
+    <button class="btn btn-primary" onclick="skipBoot()">SKIP BOOT</button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen" class="hidden">
+  <div class="glass" style="width:min(420px,100%);padding:24px;">
+    <div style="text-align:center;margin-bottom:16px;">
+      <div style="width:78px;height:78px;margin:0 auto 10px;border-radius:50%;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 0 20px rgba(34,211,238,0.3);">☕</div>
+      <h1 style="color:var(--accent);font-size:20px;">WRAP &amp; GO</h1>
+      <p style="color:var(--cyan);font-size:11px;letter-spacing:0.18em;">QUANTUM OS · SECURE ACCESS</p>
+    </div>
+    <div style="display:grid;gap:10px;">
+      <input id="login-email" class="input" type="email" placeholder="Email (e.g. head@wrapgo.com)" value="head@wrapgo.com" />
+      <div style="position:relative;">
+        <input id="login-pass" class="input" type="password" placeholder="Password" value="quantum123" style="padding-right:56px;" />
+        <button type="button" onclick="togglePass()" style="position:absolute;right:8px;top:7px;background:none;border:none;color:var(--cyan);cursor:pointer;font-size:12px;">Show</button>
+      </div>
+      <button class="btn btn-primary" style="justify-content:center;padding:12px;" onclick="doLogin()">AUTHENTICATE →</button>
+      <p id="login-err" style="color:#f87171;font-size:12px;text-align:center;"></p>
+      <div style="font-size:11px;color:var(--muted);border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;line-height:1.5;">
+        <strong>Default Accounts:</strong><br/>
+        Head Barista: <code>head@wrapgo.com</code> / <code>quantum123</code><br/>
+        Super Admin: <code>admin@wrapgo.com</code> / <code>quantum123</code><br/>
+        Branch Manager (West Walk): <code>west@wrapgo.com</code> / <code>quantum123</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app-shell">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-family:Orbitron;font-weight:900;color:var(--accent);font-size:15px;">WRAP &amp; GO</span>
+      <span class="badge badge-cyan">QUANTUM OS</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <select id="branch-selector" class="input" style="width:auto;padding:6px 8px;font-size:12px;" onchange="changeBranch(this.value)"></select>
+      <select id="theme-selector" class="input" style="width:auto;padding:6px 8px;font-size:12px;" onchange="changeTheme(this.value)">
+        <option value="gold">Quantum Gold</option>
+        <option value="cyber">Cyber Blue</option>
+        <option value="stealth">Stealth Black</option>
+      </select>
+      <button class="btn" onclick="togglePerf()" id="perf-btn" style="padding:6px 10px;font-size:12px;">⚡ Perf</button>
+      <button class="btn" onclick="logout()" style="padding:6px 10px;font-size:12px;">Logout</button>
+    </div>
+  </div>
+
+  <div class="nav-scroll" id="nav-tabs"></div>
+  <div class="main" id="main-view"></div>
+</div>
+
+<!-- JARVIS AI -->
+<button id="jarvis-btn" onclick="toggleJarvis()">AI</button>
+<div id="jarvis-panel" class="glass">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <span style="font-family:Orbitron;color:var(--accent);font-size:13px;">W&amp;G JARVIS</span>
+    <div style="display:flex;gap:6px;">
+      <button class="btn" style="padding:4px 8px;font-size:11px;" onclick="toggleVoiceOut()" id="tts-btn">🔊 Voice</button>
+      <button class="btn" style="padding:4px 8px;font-size:11px;" onclick="startVoiceInput()">🎤 Mic</button>
+    </div>
+  </div>
+  <div id="chat-log" class="chat-log"></div>
+  <div style="display:flex;gap:6px;margin-top:8px;">
+    <input id="jarvis-input" class="input" placeholder="Ask JARVIS about sales, stock, calibration..." onkeydown="if(event.key==='Enter')sendJarvis()" />
+    <button class="btn btn-primary" onclick="sendJarvis()">Send</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal"><div class="glass modal-box" id="modal-content"></div></div>
+
+<script>
+// ==================== SEED & STORE ====================
+const STORE_KEY = 'wrapgo_quantum_os_v1';
+const DEFAULT_BRANCHES = [
+  { id: 'b1', name: 'West Walk', location: 'Main Branch', isMain: true },
+  { id: 'b2', name: 'Bani Hajar', location: 'Bani Hajar', isMain: false },
+  { id: 'b3', name: 'Gate Mall', location: 'Gate Mall', isMain: false },
+  { id: 'b4', name: 'Al Mashaf', location: 'Al Mashaf', isMain: false },
+  { id: 'b5', name: 'Iconic', location: 'Iconic', isMain: false }
+];
+
+const DEFAULT_USERS = [
+  { id: 'u1', email: 'admin@wrapgo.com', pass: 'quantum123', role: 'super_admin', branchId: 'b1', name: 'Arman (Creator)' },
+  { id: 'u2', email: 'head@wrapgo.com', pass: 'quantum123', role: 'head_barista', branchId: 'b1', name: 'Head Barista' },
+  { id: 'u3', email: 'west@wrapgo.com', pass: 'quantum123', role: 'branch_manager', branchId: 'b1', name: 'West Walk Manager' },
+  { id: 'u4', email: 'barista@wrapgo.com', pass: 'quantum123', role: 'barista', branchId: 'b1', name: 'Barista Staff' }
+];
+
+const BEVERAGE_STANDARDS = [
+  { id: 'r1', category: 'HOT', name: 'Espresso', doseG: 20, outG: 35, time: '30–35 sec', mix: '-', ice: 0, notes: '-', price: 10 },
+  { id: 'r2', category: 'HOT', name: 'Americano', doseG: 20, outG: 35, time: '30–35 sec', mix: '160 g Hot Water', ice: 0, notes: '-', price: 14 },
+  { id: 'r3', category: 'HOT', name: 'Cortado', doseG: 20, outG: 30, time: '30–35 sec', mix: '65 g Milk', ice: 0, notes: '-', price: 15 },
+  { id: 'r4', category: 'HOT', name: 'Flat White', doseG: 20, outG: 25, time: '30–35 sec', mix: '125 g Milk', ice: 0, notes: 'Smooth milk texture', price: 17 },
+  { id: 'r5', category: 'HOT', name: 'Cappuccino', doseG: 20, outG: 25, time: '30–35 sec', mix: '125 g Milk', ice: 0, notes: 'Extra foam', price: 17 },
+  { id: 'r6', category: 'HOT', name: 'Latte', doseG: 20, outG: 35, time: '30–35 sec', mix: '180 g Milk', ice: 0, notes: 'Light & smooth foam', price: 18 },
+  { id: 'r7', category: 'HOT', name: 'Spanish Latte', doseG: 20, outG: 40, time: '30–35 sec', mix: '185 g Spanish Mix', ice: 0, notes: '-', price: 20 },
+  { id: 'r8', category: 'HOT', name: 'Matcha', doseG: 0, outG: 0, time: '-', mix: '55 g Matcha Mix + 15 g Agave + 180 g Oat Milk', ice: 0, notes: 'Mix matcha + agave. Steam oat milk and pour over.', price: 22 },
+  { id: 'r9', category: 'ICED', name: 'Americano', doseG: 20, outG: 35, time: '30–35 sec', mix: '160 g Room-Temp Water', ice: 6, notes: '-', price: 15 },
+  { id: 'r10', category: 'ICED', name: 'Latte', doseG: 20, outG: 35, time: '30–35 sec', mix: '180 g Milk', ice: 4, notes: '-', price: 19 },
+  { id: 'r11', category: 'ICED', name: 'Flat White', doseG: 20, outG: 25, time: '30–35 sec', mix: '125 g Milk', ice: 3, notes: '-', price: 18 },
+  { id: 'r12', category: 'ICED', name: 'Cappuccino', doseG: 20, outG: 25, time: '30–35 sec', mix: '125 g Milk', ice: 4, notes: 'Add foam on top', price: 18 },
+  { id: 'r13', category: 'ICED', name: 'Spanish Latte', doseG: 20, outG: 40, time: '30–35 sec', mix: '200 g Spanish Mix', ice: 4, notes: '-', price: 21 },
+  { id: 'r14', category: 'ICED', name: 'Matcha', doseG: 0, outG: 0, time: '-', mix: '55 g Matcha Mix + 15 g Agave + 180 g Oat Milk', ice: 0, notes: 'Cold matcha recipe', price: 23 },
+  { id: 's1', category: 'SMOOTHIE', name: 'Golden Fuel', doseG: 18, outG: 0, time: '-', mix: '170g Almond Milk, 18g Protein, 5g Honey, 4g Chia, 10g PB, 60g Banana, 2 Dates, 1.8g Collagen, 3 Ice', ice: 3, notes: 'Garnish with Peanut butter. 316 kcal', price: 26 },
+  { id: 's2', category: 'SMOOTHIE', name: 'Pink Power Blend', doseG: 18, outG: 0, time: '-', mix: '170g Oats Milk, 18g Protein, 20g Banana, 2 Dates, 5g Honey, 4 Strawberry, 1.8g Collagen, 3 Ice', ice: 3, notes: 'Garnish with Mix Berries. 226 kcal', price: 26 },
+  { id: 's3', category: 'SMOOTHIE', name: 'Berry Collagen', doseG: 18, outG: 0, time: '-', mix: '130g Almond Milk, 20g Banana, 2 Dates, 1.8g Collagen, 70g Mixed Berries, 5g Honey, 4g Chia, 18g Protein, 3 Ice', ice: 3, notes: 'Garnish with Coconut Cream. 242 kcal', price: 27 },
+  { id: 's4', category: 'SMOOTHIE', name: 'Chocolate Boost', doseG: 21, outG: 0, time: '-', mix: '210g Almond Milk, 21g Choc Protein, 75g Banana, 2 Dates, 10g PB, 5g Honey, 4 Ice, 2g Cocoa', ice: 4, notes: '356 kcal', price: 27 }
+];
+
+function createInitialState() {
+  const inv = [];
+  const baseItems = [
+    { name: 'Almond Milk', unit: 'g', stock: 1800, min: 600, cost: 0.03, supplier: 'Almarai' },
+    { name: 'Oat Milk', unit: 'g', stock: 420, min: 500, cost: 0.035, supplier: 'Oatly' },
+    { name: 'Fresh Milk', unit: 'g', stock: 2500, min: 800, cost: 0.015, supplier: 'Saudi Dairy' },
+    { name: 'Coffee Beans', unit: 'g', stock: 1500, min: 500, cost: 0.08, supplier: 'Roast Co' },
+    { name: 'Spanish Mix', unit: 'g', stock: 900, min: 400, cost: 0.05, supplier: 'SweetLab' },
+    { name: 'Matcha Mix', unit: 'g', stock: 300, min: 350, cost: 0.14, supplier: 'Kyoto Tea' },
+    { name: 'Protein Powder', unit: 'g', stock: 700, min: 300, cost: 0.09, supplier: 'NutriFit' },
+    { name: 'Peanut Butter', unit: 'g', stock: 180, min: 200, cost: 0.06, supplier: 'NutriFit' },
+    { name: 'Honey', unit: 'g', stock: 650, min: 250, cost: 0.04, supplier: 'Local' }
+  ];
+  DEFAULT_BRANCHES.forEach((b, bi) => {
+    baseItems.forEach((it, idx) => {
+      const factor = bi === 0 ? 1 : (bi === 2 ? 0.25 : 0.65);
+      inv.push({
+        id: `inv-${b.id}-${idx}`,
+        branchId: b.id,
+        ingredient: it.name,
+        unit: it.unit,
+        stock: Math.round(it.stock * factor),
+        minStock: it.min,
+        unitCost: it.cost,
+        supplier: it.supplier,
+        expiry: '2026-12-31'
+      });
+    });
+  });
+
+  const today = new Date().toISOString().slice(0, 10);
+  const sales = [
+    { id: 'sale1', branchId: 'b1', beverage: 'Spanish Latte', qty: 24, price: 20, date: today },
+    { id: 'sale2', branchId: 'b1', beverage: 'Iced Latte', qty: 18, price: 19, date: today },
+    { id: 'sale3', branchId: 'b3', beverage: 'Flat White', qty: 12, price: 17, date: today },
+    { id: 'sale4', branchId: 'b4', beverage: 'Matcha', qty: 9, price: 22, date: today }
+  ];
+
+  const calibrations = [
+    { id: 'cal1', branchId: 'b1', barista: 'Arman', shift: 'opening', bean: 'House Blend', grinder: 'Eureka Mignon', setting: '2.4', dose: 20, out: 35, timeSec: 32, taste: 'Sweet & Balanced', status: 'PASS', date: today },
+    { id: 'cal2', branchId: 'b4', barista: 'Saleh', shift: 'opening', bean: 'House Blend', grinder: 'Eureka Mignon', setting: '3.1', dose: 20, out: 44, timeSec: 22, taste: 'Sour / Under-extracted', status: 'REVIEW', date: today }
+  ];
+
+  const checklists = [
+    { id: 'c1', branchId: 'b1', type: 'Opening Shift', completed: true, assigned: 'Arman', time: '07:15' },
+    { id: 'c2', branchId: 'b3', type: 'Closing Shift', completed: false, assigned: 'Bani Team', time: '--' },
+    { id: 'c3', branchId: 'b4', type: 'Closing Shift', completed: false, assigned: 'Al Mashaf Team', time: '--' }
+  ];
+
+  const waste = [
+    { id: 'w1', branchId: 'b1', type: 'Milk Waste', item: 'Fresh Milk', qty: 350, unit: 'g', cost: 5.25, employee: 'Arman', reason: 'Steaming practice', date: today },
+    { id: 'w2', branchId: 'b3', type: 'Espresso Waste', item: 'Coffee Beans', qty: 60, unit: 'g', cost: 4.8, employee: 'Staff', reason: 'Grinder dial-in', date: today }
+  ];
+
+  const transfers = [
+    { id: 'tr1', from: 'b1', to: 'b3', item: 'Oat Milk', qty: 400, unit: 'g', status: 'PENDING', date: today }
+  ];
+
+  return {
+    branches: DEFAULT_BRANCHES,
+    users: DEFAULT_USERS,
+    inventory: inv,
+    recipes: BEVERAGE_STANDARDS,
+    sales,
+    calibrations,
+    checklists,
+    waste,
+    transfers,
+    equipment: [
+      { id: 'eq1', branchId: 'b1', name: 'La Marzocco Linea', brand: 'La Marzocco', serial: 'LM-2024-01', status: 'operational', nextService: '2026-11-01' },
+      { id: 'eq2', branchId: 'b3', name: 'Mahlkonig Grinder', brand: 'Mahlkonig', serial: 'MK-88', status: 'maintenance', nextService: '2026-10-15' }
+    ],
+    auditLogs: []
+  };
+}
+
+let s
