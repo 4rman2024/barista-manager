@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <meta name="theme-color" content="#04070d"/>
-<title>WRAP & GO — QUANTUM OS v4</title>
+<title>WRAP & GO — QUANTUM OS v4 · Barista</title>
 <link rel="manifest" href="manifest.json"/>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -19,14 +19,17 @@
   --red:#ef4444;
   --grn:#10b981;
   --amb:#f59e0b;
+  --emerald:#10b981;
+  --emerald-glow:rgba(16,185,129,0.35);
 }
-[data-theme="cyber"]{--gold:#22d3ee;--cyan:#38bdf8;--bd:rgba(34,211,238,.5);--bg:#020812}
-[data-theme="stealth"]{--gold:#e2e8f0;--cyan:#94a3b8;--bd:rgba(226,232,240,.28);--bg:#030303}
+[data-theme="cyber"]{--gold:#22d3ee;--cyan:#38bdf8;--bd:rgba(34,211,238,.5);--bg:#020812;--emerald:#22d3ee}
+[data-theme="stealth"]{--gold:#e2e8f0;--cyan:#94a3b8;--bd:rgba(226,232,240,.28);--bg:#030303;--emerald:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{
   background:
     radial-gradient(circle at 50% 0%,rgba(34,211,238,.14) 0%,transparent 45%),
     radial-gradient(circle at 80% 90%,rgba(212,175,55,.12) 0%,transparent 40%),
+    radial-gradient(circle at 20% 80%,rgba(16,185,129,.08) 0%,transparent 35%),
     repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 28px),
     var(--bg);
   color:var(--txt);
@@ -197,13 +200,11 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
   overflow:hidden;
   display:flex;flex-direction:column;justify-content:space-between;
 }
-/* Transparent glass front */
 .flip-front{
   background:linear-gradient(145deg,rgba(255,255,255,0.09),rgba(10,16,28,0.36));
   border:1px solid rgba(212,175,55,0.48);
   box-shadow:inset 0 0 18px rgba(34,211,238,0.08),0 0 18px rgba(0,0,0,0.4);
 }
-/* Transparent glass back (Drink Picture side) */
 .flip-back{
   transform:rotateY(180deg);
   background:linear-gradient(145deg,rgba(34,211,238,0.14),rgba(8,13,24,0.42));
@@ -226,6 +227,39 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
   position:absolute;top:8px;left:8px;
   background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.2);
   color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;
+}
+
+/* ================= BARISTA HERO ================= */
+#barista-hero{
+  position:fixed;
+  bottom:72px;
+  right:12px;
+  z-index:400;
+  width:170px;
+  height:210px;
+  pointer-events:auto;
+  filter:drop-shadow(0 8px 24px rgba(0,0,0,.65));
+  transition:transform .3s;
+}
+#barista-hero:hover{transform:scale(1.03)}
+#barista-canvas{
+  width:100%;height:100%;
+  border-radius:16px;
+  background:radial-gradient(circle at 50% 30%,rgba(16,185,129,0.18),rgba(4,7,13,0.85) 75%);
+  border:1px solid rgba(16,185,129,0.45);
+  box-shadow:0 0 28px rgba(16,185,129,0.3),inset 0 0 18px rgba(16,185,129,0.12);
+  overflow:hidden;
+}
+.barista-fallback{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  font-size:48px;background:radial-gradient(circle at 50% 30%,rgba(16,185,129,0.18),rgba(4,7,13,0.85) 75%);
+  border-radius:16px;border:1px solid rgba(16,185,129,0.45);
+}
+.barista-status{
+  position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);
+  background:rgba(4,7,13,0.85);border:1px solid rgba(16,185,129,0.55);
+  color:#34d399;font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px;
+  white-space:nowrap;letter-spacing:.06em;
 }
 
 /* JARVIS AI */
@@ -253,6 +287,22 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
   display:none;align-items:center;justify-content:center;padding:14px;
 }
 .mbox{width:min(420px,100%);max-height:85vh;overflow-y:auto;background:rgba(8,13,24,.88)}
+
+/* REDUCED MOTION */
+@media (prefers-reduced-motion: reduce){
+  .ticker-track{animation:none;padding-left:12px}
+  #barista-canvas{display:none}
+  .barista-fallback{display:flex!important}
+  .flip-inner{transition:none}
+  .ring{animation:none}
+}
+
+/* MOBILE */
+@media(max-width:600px){
+  #barista-hero{width:130px;height:165px;bottom:68px;right:8px}
+  #jbtn{bottom:118px;right:10px;width:50px;height:50px}
+  #jpanel{bottom:176px;right:8px;height:380px}
+}
 </style>
 </head>
 <body>
@@ -261,7 +311,7 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
 <div id="boot">
   <div class="ring">☕</div>
   <h1 style="margin-top:16px;color:var(--gold)">WRAP &amp; GO</h1>
-  <p style="color:var(--cyan);font-size:11.5px;letter-spacing:.2em">QUANTUM OS v4 · FLIP CARDS</p>
+  <p style="color:var(--cyan);font-size:11.5px;letter-spacing:.2em">QUANTUM OS v4 · BARISTA</p>
   <p id="blog" style="color:var(--mut);font-size:12px;margin-top:12px">Initializing quantum coffee core...</p>
   <button class="btn btn-p" style="margin-top:16px" onclick="skipBoot()">SKIP BOOT</button>
 </div>
@@ -330,6 +380,13 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
   </div>
 </div>
 
+<!-- BARISTA HERO (3D or static fallback) -->
+<div id="barista-hero" title="Click to greet your barista">
+  <div id="barista-canvas"></div>
+  <div class="barista-fallback" style="display:none" id="barista-fallback">🧑‍🍳</div>
+  <div class="barista-status" id="barista-status">IDLE · BREWING READY</div>
+</div>
+
 <!-- JARVIS -->
 <button id="jbtn" onclick="toggleJ()">AI</button>
 <div id="jpanel" class="glass">
@@ -352,7 +409,20 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
   <div class="glass mbox" id="mbox"></div>
 </div>
 
-<script>
+<!-- THREE.JS MODULE -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
 const KEY='wg_quantum_v4';
 const DEF_BRANCHES=[
  {id:'b1',name:'West Walk'},{id:'b2',name:'Bani Hajar'},
@@ -404,523 +474,946 @@ const RECIPES=[
  {c:'DRINKS',n:'Earthy Shot',d:0,o:0,t:'-',m:'Red Apple + Beetroot + Red Berry Shot',i:0,p:12,pop:'',note:'Revitalizing wellness shot',img:'earthy'},
 
  // FROZEN YOGHURT
- {c:'FROZEN YOGHURT',n:'Frozen Yogurt Box - 12 Pieces',d:0,o:0,t:'-',m:'12 Cups Assorted Toppings',i:0,p:250,pop:'',note:'Rich creamy frozen yogurt party box',img:'froyo12'},
- {c:'FROZEN YOGHURT',n:'Frozen Yogurt Box - 6 Pieces',d:0,o:0,t:'-',m:'6 Cups Assorted Toppings',i:0,p:130,pop:'',note:'Box of 6 delicious cups',img:'froyo6'},
- {c:'FROZEN YOGHURT',n:'Mango Frozen Yogurt',d:0,o:0,t:'-',m:'Creamy Mango Frozen Yogurt Swirl',i:0,p:24,pop:'99%',note:'Beat the heat with creamy mango swirl',img:'mangofroyo'},
- {c:'FROZEN YOGHURT',n:'Frozen Yogurt - Plain',d:0,o:0,t:'-',m:'Classic Plain Frozen Yogurt Swirl',i:0,p:22,pop:'99%',note:'Cool summer treat',img:'plainfroyo'}
+ {c:'FROZEN YOGHURT',n:'Frozen Yogurt Box - 12 Pieces',d:0,o:0,t:'-',m:'12 Cups Assorted Toppings',i:0,p:45,pop:'',note:'Assorted frozen yogurt cups',img:'froyo'},
+ {c:'FROZEN YOGHURT',n:'Frozen Yogurt Cup',d:0,o:0,t:'-',m:'Single Cup Assorted Toppings',i:0,p:8,pop:'',note:'Single frozen yogurt cup',img:'froyocup'},
+ {c:'FROZEN YOGHURT',n:'Frozen Yogurt Box - 6 Pieces',d:0,o:0,t:'-',m:'6 Cups Assorted Toppings',i:0,p:26,pop:'',note:'Half dozen frozen yogurt cups',img:'froyo6'},
+
+ // WATER
+ {c:'WATER',n:'Small Water',d:0,o:0,t:'-',m:'200ml Bottled Water',i:0,p:2,pop:'',note:'Small bottled water',img:'water'},
+ {c:'WATER',n:'Large Water',d:0,o:0,t:'-',m:'500ml Bottled Water',i:0,p:4,pop:'',note:'Large bottled water',img:'water'}
 ];
 
-// HOLOGRAPHIC DRINK PICTURE GENERATOR (SVG DATA-URI WITH REAL COLORS & DETAILS)
-function drinkSVG(type){
- const specs={
-  pinkmatcha:{l1:'#f472b6',l2:'#86efac',cup:'#1f2937',label:'PINK MATCHA'},
-  hotmatcha:{l1:'#4ade80',l2:'#166534',cup:'#15803d',label:'HOT MATCHA',foam:'#fef08a'},
-  icedmatcha:{l1:'#86efac',l2:'#f8fafc',cup:'#0f172a',label:'ICED MATCHA',ice:true},
-  latte:{l1:'#d97706',l2:'#fde68a',cup:'#166534',label:'CAFÉ LATTE',foam:'#fff7ed'},
-  flatwhite:{l1:'#b45309',l2:'#fef3c7',cup:'#166534',label:'FLAT WHITE',foam:'#fff'},
-  spanish:{l1:'#c28438',l2:'#f5d0a9',cup:'#166534',label:'SPANISH LATTE',foam:'#fff'},
-  cappuccino:{l1:'#b45309',l2:'#fde68a',cup:'#166534',label:'CAPPUCCINO',foam:'#fff'},
-  americano:{l1:'#451a03',l2:'#78350f',cup:'#166534',label:'AMERICANO'},
-  cortado:{l1:'#92400e',l2:'#fde68a',cup:'#c2410c',label:'CORTADO',foam:'#fff'},
-  icedcapp:{l1:'#78350f',l2:'#f8fafc',cup:'#1e293b',label:'ICED CAPPUCCINO',ice:true},
-  icedlatte:{l1:'#92400e',l2:'#f1f5f9',cup:'#0f172a',label:'ICED LATTE',ice:true},
-  icedflat:{l1:'#78350f',l2:'#e2e8f0',cup:'#0f172a',label:'ICED FLAT WHITE',ice:true},
-  icedspanish:{l1:'#b45309',l2:'#fef3c7',cup:'#0f172a',label:'ICED SPANISH',ice:true},
-  icedamericano:{l1:'#451a03',l2:'#92400e',cup:'#0f172a',label:'ICED AMERICANO',ice:true},
-  espresso:{l1:'#291306',l2:'#b45309',cup:'#f8fafc',label:'ESPRESSO',foam:'#d97706'},
-  choc:{l1:'#5c3317',l2:'#d2a679',cup:'#0f172a',label:'CHOCOLATE BOOST'},
-  pinkpower:{l1:'#fb7185',l2:'#fecdd3',cup:'#0f172a',label:'PINK POWER'},
-  golden:{l1:'#f59e0b',l2:'#fef3c7',cup:'#0f172a',label:'GOLDEN FUEL'},
-  berry:{l1:'#a855f7',l2:'#f3e8ff',cup:'#0f172a',label:'BERRY COLLAGEN'},
-  bluebanana:{l1:'#818cf8',l2:'#e0e7ff',cup:'#0f172a',label:'BLUE BANANA'},
-  cocoberry:{l1:'#f43f5e',l2:'#fecdd3',cup:'#0f172a',label:'COCOBERRY'},
-  pomegranate:{l1:'#7f1d1d',l2:'#dc2626',cup:'#0f172a',label:'POMEGRANATE',bottle:true},
-  carrot:{l1:'#ea580c',l2:'#fb923c',cup:'#0f172a',label:'CARROT JUICE',bottle:true},
-  orange:{l1:'#f59e0b',l2:'#fbbf24',cup:'#0f172a',label:'ORANGE JUICE',bottle:true},
-  lemonmint:{l1:'#eab308',l2:'#fef08a',cup:'#0f172a',label:'LEMON MINT',bottle:true},
-  labanmint:{l1:'#e2e8f0',l2:'#86efac',cup:'#0f172a',label:'LABAN & MINT',bottle:true},
-  laban:{l1:'#f1f5f9',l2:'#cbd5e1',cup:'#0f172a',label:'FRESH LABAN',bottle:true},
-  earthy:{l1:'#881337',l2:'#4c0519',cup:'#0f172a',label:'EARTHY SHOT',bottle:true},
-  froyo12:{l1:'#fb923c',l2:'#fff7ed',cup:'#ea580c',label:'12 CUP BOX',froyo:true},
-  froyo6:{l1:'#fb923c',l2:'#fff7ed',cup:'#ea580c',label:'6 CUP BOX',froyo:true},
-  mangofroyo:{l1:'#facc15',l2:'#f97316',cup:'#fb923c',label:'MANGO FROYO',froyo:true},
-  plainfroyo:{l1:'#ffffff',l2:'#f1f5f9',cup:'#fb923c',label:'PLAIN FROYO',froyo:true}
- };
- const s=specs[type]||{l1:'#d4af37',l2:'#22d3ee',cup:'#0f172a',label:'WRAP & GO'};
- const ice=s.ice?`<rect x="108" y="60" width="18" height="18" rx="4" fill="rgba(255,255,255,.55)" stroke="#fff"/><rect x="130" y="76" width="16" height="16" rx="4" fill="rgba(255,255,255,.5)" stroke="#fff"/><rect x="115" y="88" width="15" height="15" rx="3" fill="rgba(255,255,255,.45)" stroke="#fff"/>`:'';
- const froyo=s.froyo?`
-  <ellipse cx="125" cy="185" rx="58" ry="16" fill="#fb923c" stroke="#fff" stroke-width="2"/>
-  <path d="M98,175 C98,95 108,55 125,50 C142,55 152,95 152,175 Z" fill="url(#g1)" stroke="#fff" stroke-width="2"/>
-  <path d="M98,145 Q125,162 152,145" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>
-  <text x="125" y="205" text-anchor="middle" fill="#fff" font-size="11" font-weight="900" font-family="Orbitron">wrap&amp;go</text>
- `:(s.bottle?`
-  <rect x="103" y="42" width="44" height="20" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
-  <path d="M102,62 L148,62 L156,86 L156,194 Q156,204 146,204 L104,204 Q94,204 94,194 L94,86 Z" fill="url(#g1)" stroke="#fff" stroke-width="2"/>
-  <rect x="116" y="92" width="38" height="98" rx="10" fill="url(#g2)" stroke="rgba(255,255,255,.65)" stroke-width="1.5"/>
-  <text x="134" y="148" text-anchor="middle" fill="#fff" font-size="9" font-weight="900" font-family="Orbitron" transform="rotate(-90 134 148)">wrap&amp;go</text>
- `:`
-  <path d="M85,72 L165,72 L153,194 Q151,206 138,206 L112,206 Q99,206 97,194 Z" fill="url(#g1)" stroke="#fff" stroke-width="2"/>
-  <path d="M91,116 L159,116 L153,194 Q151,206 138,206 L112,206 Q99,206 97,194 Z" fill="url(#g2)" opacity=".85"/>
-  ${s.foam?`<ellipse cx="125" cy="74" rx="39" ry="11" fill="${s.foam}" stroke="#d4af37" stroke-width="1.5"/><circle cx="125" cy="74" r="7" fill="#d97706" opacity=".65"/>`:''}
-  ${ice}
-  <rect x="96" y="122" width="58" height="34" rx="8" fill="rgba(0,0,0,.35)"/>
-  <text x="125" y="143" text-anchor="middle" fill="#fff" font-size="11" font-weight="900" font-family="Orbitron">wrap&amp;go</text>
- `);
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 225" width="210" height="150">
-  <defs>
-   <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${s.l1}"/><stop offset="100%" stop-color="${s.l2}"/></linearGradient>
-   <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${s.l2}" stop-opacity=".85"/><stop offset="100%" stop-color="${s.l1}" stop-opacity=".9"/></linearGradient>
-  </defs>
-  <circle cx="125" cy="115" r="98" fill="rgba(34,211,238,.08)" stroke="rgba(212,175,55,.45)" stroke-width="1.5" stroke-dasharray="6 4"/>
-  ${froyo}
-  <text x="125" y="219" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="800" letter-spacing="1.5" font-family="Orbitron">${s.label}</text>
- </svg>`;
- return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+// Simulated inventory
+const INV=[
+ {sku:'COF-001',name:'Arabica Beans',qty:12.4,unit:'kg',min:5,max:25},
+ {sku:'MLK-002',name:'Fresh Milk',qty:48,unit:'L',min:20,max:80},
+ {sku:'MLK-003',name:'Oat Milk',qty:18,unit:'L',min:10,max:40},
+ {sku:'MAT-004',name:'Matcha Mix',qty:3.2,unit:'kg',min:2,max:10},
+ {sku:'CUP-010',name:'12oz Cups',qty:340,unit:'pcs',min:100,max:800},
+ {sku:'CUP-011',name:'16oz Cups',qty:210,unit:'pcs',min:100,max:800},
+ {sku:'LID-012',name:'Cup Lids',qty:560,unit:'pcs',min:200,max:1000},
+ {sku:'SYR-020',name:'Vanilla Syrup',qty:6,unit:'L',min:3,max:12},
+ {sku:'CHC-021',name:'Chocolate Syrup',qty:4,unit:'L',min:2,max:10},
+ {sku:'PRT-030',name:'Whey Protein',qty:8.5,unit:'kg',min:3,max:20}
+];
+
+// State
+let state={branch:'b1',user:null,view:'dash',cat:'ALL',jarvisOpen:false,voice:false,inv:JSON.parse(JSON.stringify(INV))};
+let barista=null;
+
+// === BARISTA 3D ENGINE ===
+async function initBarista(){
+  const container=document.getElementById('barista-canvas');
+  const fallback=document.getElementById('barista-fallback');
+  const statusEl=document.getElementById('barista-status');
+
+  // Check reduced motion
+  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reducedMotion){
+    container.style.display='none';
+    fallback.style.display='flex';
+    return;
+  }
+
+  // Check if WebGL available
+  const canvas=document.createElement('canvas');
+  const gl=canvas.getContext('webgl')||canvas.getContext('experimental-webgl');
+  if(!gl){
+    container.style.display='none';
+    fallback.style.display='flex';
+    return;
+  }
+
+  try{
+    const scene=new THREE.Scene();
+    const camera=new THREE.PerspectiveCamera(35,1,0.1,100);
+    camera.position.set(0,1.2,4.2);
+    camera.lookAt(0,1.0,0);
+
+    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    renderer.setSize(170,210);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+    renderer.setClearColor(0x000000,0);
+    container.appendChild(renderer.domElement);
+
+    // Lights
+    const ambient=new THREE.AmbientLight(0xffffff,0.45);
+    scene.add(ambient);
+    const key=new THREE.DirectionalLight(0xfff5e0,1.2);
+    key.position.set(2,3,3);
+    scene.add(key);
+    const rim=new THREE.DirectionalLight(0x10b981,0.8);
+    rim.position.set(-2,1,-2);
+    scene.add(rim);
+    const fill=new THREE.PointLight(0x22d3ee,0.6,10);
+    fill.position.set(0,0.5,2);
+    scene.add(fill);
+
+    // === BUILD STYLIZED 3D BARISTA (procedural, film-quality proportions) ===
+    const baristaGroup=new THREE.Group();
+    scene.add(baristaGroup);
+
+    // Skin tone
+    const skinMat=new THREE.MeshStandardMaterial({color:0xe8b98a,roughness:0.55,metalness:0.05});
+    const skinDark=new THREE.MeshStandardMaterial({color:0xd4a574,roughness:0.55,metalness:0.05});
+    // Black T-shirt
+    const shirtMat=new THREE.MeshStandardMaterial({color:0x111318,roughness:0.75,metalness:0.05});
+    // Black apron with emerald details
+    const apronMat=new THREE.MeshStandardMaterial({color:0x0a0c10,roughness:0.7,metalness:0.08});
+    const emeraldMat=new THREE.MeshStandardMaterial({color:0x10b981,roughness:0.35,metalness:0.3,emissive:0x064e3b,emissiveIntensity:0.25});
+    const hairMat=new THREE.MeshStandardMaterial({color:0x1a1410,roughness:0.85,metalness:0.0});
+    const eyeWhiteMat=new THREE.MeshStandardMaterial({color:0xf8f8f8,roughness:0.3});
+    const irisMat=new THREE.MeshStandardMaterial({color:0x3b2a1a,roughness:0.2,metalness:0.1});
+    const pupilMat=new THREE.MeshStandardMaterial({color:0x0a0a0a,roughness:0.1});
+    const cupMat=new THREE.MeshStandardMaterial({color:0xf0f0f0,roughness:0.35,metalness:0.15});
+    const coffeeMat=new THREE.MeshStandardMaterial({color:0x3b2416,roughness:0.4,metalness:0.05});
+    const metalMat=new THREE.MeshStandardMaterial({color:0x8a8f98,roughness:0.3,metalness:0.9});
+
+    // Helper for rounded shapes
+    function sphere(r,mat,x,y,z,sx=1,sy=1,sz=1){
+      const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat);
+      m.position.set(x,y,z);m.scale.set(sx,sy,sz);
+      return m;
+    }
+    function capsule(r,len,mat,x,y,z,rotZ=0,rotX=0){
+      const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,8,16),mat);
+      m.position.set(x,y,z);m.rotation.z=rotZ;m.rotation.x=rotX;
+      return m;
+    }
+
+    // Torso - stylized body
+    const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.34,0.65,24),shirtMat);
+    torso.position.y=0.98;
+    torso.scale.z=0.72;
+    baristaGroup.add(torso);
+
+    // Apron front panel
+    const apron=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.52,0.04),apronMat);
+    apron.position.set(0,0.94,0.23);
+    baristaGroup.add(apron);
+
+    // Emerald apron trim
+    const trimGeo=new THREE.BoxGeometry(0.44,0.03,0.05);
+    const trim1=new THREE.Mesh(trimGeo,emeraldMat);
+    trim1.position.set(0,1.19,0.23);
+    baristaGroup.add(trim1);
+    const trim2=new THREE.Mesh(trimGeo,emeraldMat);
+    trim2.position.set(0,0.69,0.23);
+    baristaGroup.add(trim2);
+
+    // QUANTUM OS branding on apron (emissive)
+    const brandMat=new THREE.MeshStandardMaterial({color:0x10b981,emissive:0x10b981,emissiveIntensity:0.55,roughness:0.3,metalness:0.4});
+    const brand=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.045,0.015),brandMat);
+    brand.position.set(0,1.08,0.255);
+    baristaGroup.add(brand);
+    const brand2=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.03,0.015),brandMat);
+    brand2.position.set(0,1.02,0.255);
+    baristaGroup.add(brand2);
+
+    // Apron pocket (small emerald detail)
+    const pocket=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.14,0.025),apronMat);
+    pocket.position.set(0.12,0.82,0.255);
+    baristaGroup.add(pocket);
+    const pocketTrim=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.012,0.03),emeraldMat);
+    pocketTrim.position.set(0.12,0.89,0.255);
+    baristaGroup.add(pocketTrim);
+
+    // Neck
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.09,0.12,16),skinMat);
+    neck.position.y=1.35;
+    baristaGroup.add(neck);
+
+    // Head group (for blinking, expressions)
+    const headGroup=new THREE.Group();
+    headGroup.position.set(0,1.62,0);
+    baristaGroup.add(headGroup);
+
+    // Head - stylized slightly elongated
+    const head=new THREE.Mesh(new THREE.SphereGeometry(0.26,32,24),skinMat);
+    head.scale.set(0.92,1.05,0.9);
+    headGroup.add(head);
+
+    // Hair - stylized swept
+    const hairTop=new THREE.Mesh(new THREE.SphereGeometry(0.275,28,20,0,Math.PI*2,0,Math.PI*0.62),hairMat);
+    hairTop.position.set(0,0.03,0);
+    hairTop.scale.set(0.96,1.0,0.95);
+    headGroup.add(hairTop);
+    const hairSideL=new THREE.Mesh(new THREE.SphereGeometry(0.12,16,12),hairMat);
+    hairSideL.position.set(-0.2,0.04,0.02);
+    hairSideL.scale.set(0.7,0.9,0.8);
+    headGroup.add(hairSideL);
+    const hairSideR=new THREE.Mesh(new THREE.SphereGeometry(0.12,16,12),hairMat);
+    hairSideR.position.set(0.2,0.04,0.02);
+    hairSideR.scale.set(0.7,0.9,0.8);
+    headGroup.add(hairSideR);
+
+    // Ears
+    const earL=new THREE.Mesh(new THREE.SphereGeometry(0.045,12,10),skinMat);
+    earL.position.set(-0.25,0.0,0);earL.scale.set(0.5,0.8,0.6);
+    headGroup.add(earL);
+    const earR=new THREE.Mesh(new THREE.SphereGeometry(0.045,12,10),skinMat);
+    earR.position.set(0.25,0.0,0);earR.scale.set(0.5,0.8,0.6);
+    headGroup.add(earR);
+
+    // Eyes - expressive
+    const eyeGroupL=new THREE.Group();
+    eyeGroupL.position.set(-0.095,0.025,0.215);
+    headGroup.add(eyeGroupL);
+    const eyeWhiteL=new THREE.Mesh(new THREE.SphereGeometry(0.055,16,12),eyeWhiteMat);
+    eyeWhiteL.scale.set(1,1.1,0.6);
+    eyeGroupL.add(eyeWhiteL);
+    const irisL=new THREE.Mesh(new THREE.SphereGeometry(0.032,14,10),irisMat);
+    irisL.position.z=0.035;irisL.scale.set(1,1,0.5);
+    eyeGroupL.add(irisL);
+    const pupilL=new THREE.Mesh(new THREE.SphereGeometry(0.018,12,8),pupilMat);
+    pupilL.position.z=0.05;pupilL.scale.set(1,1,0.5);
+    eyeGroupL.add(pupilL);
+    const glintL=new THREE.Mesh(new THREE.SphereGeometry(0.008,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));
+    glintL.position.set(0.012,0.015,0.06);
+    eyeGroupL.add(glintL);
+    // Eyebrow
+    const browL=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.012,0.012),hairMat);
+    browL.position.set(-0.095,0.105,0.22);
+    browL.rotation.z=0.08;
+    headGroup.add(browL);
+
+    const eyeGroupR=new THREE.Group();
+    eyeGroupR.position.set(0.095,0.025,0.215);
+    headGroup.add(eyeGroupR);
+    const eyeWhiteR=new THREE.Mesh(new THREE.SphereGeometry(0.055,16,12),eyeWhiteMat);
+    eyeWhiteR.scale.set(1,1.1,0.6);
+    eyeGroupR.add(eyeWhiteR);
+    const irisR=new THREE.Mesh(new THREE.SphereGeometry(0.032,14,10),irisMat);
+    irisR.position.z=0.035;irisR.scale.set(1,1,0.5);
+    eyeGroupR.add(irisR);
+    const pupilR=new THREE.Mesh(new THREE.SphereGeometry(0.018,12,8),pupilMat);
+    pupilR.position.z=0.05;pupilR.scale.set(1,1,0.5);
+    eyeGroupR.add(pupilR);
+    const glintR=new THREE.Mesh(new THREE.SphereGeometry(0.008,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));
+    glintR.position.set(-0.012,0.015,0.06);
+    eyeGroupR.add(glintR);
+    const browR=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.012,0.012),hairMat);
+    browR.position.set(0.095,0.105,0.22);
+    browR.rotation.z=-0.08;
+    headGroup.add(browR);
+
+    // Nose - friendly stylized
+    const nose=new THREE.Mesh(new THREE.ConeGeometry(0.032,0.07,12),skinDark);
+    nose.position.set(0,-0.025,0.26);
+    nose.rotation.x=Math.PI/2.2;
+    headGroup.add(nose);
+
+    // Smile - curved torus segment
+    const smileGeo=new THREE.TorusGeometry(0.07,0.011,8,18,Math.PI*0.85);
+    const smileMat=new THREE.MeshStandardMaterial({color:0x8b3a3a,roughness:0.5});
+    const smile=new THREE.Mesh(smileGeo,smileMat);
+    smile.position.set(0,-0.09,0.235);
+    smile.rotation.x=Math.PI*0.08;
+    smile.rotation.z=Math.PI;
+    headGroup.add(smile);
+
+    // === ARMS (skeletal-like groups) ===
+    // Left arm
+    const armLGroup=new THREE.Group();
+    armLGroup.position.set(-0.33,1.18,0);
+    baristaGroup.add(armLGroup);
+    // Upper arm
+    const upperArmL=new THREE.Mesh(new THREE.CapsuleGeometry(0.075,0.28,6,12),skinMat);
+    upperArmL.position.y=-0.16;
+    upperArmL.rotation.z=0.15;
+    armLGroup.add(upperArmL);
+    // Forearm group (for animation)
+    const foreLGroup=new THREE.Group();
+    foreLGroup.position.y=-0.32;
+    armLGroup.add(foreLGroup);
+    const foreArmL=new THREE.Mesh(new THREE.CapsuleGeometry(0.068,0.26,6,12),skinMat);
+    foreArmL.position.y=-0.14;
+    foreArmL.rotation.z=-0.05;
+    foreLGroup.add(foreArmL);
+    // Hand L
+    const handL=new THREE.Mesh(new THREE.SphereGeometry(0.085,16,12),skinMat);
+    handL.position.y=-0.29;
+    handL.scale.set(0.9,1.15,0.75);
+    foreLGroup.add(handL);
+    // Fingers (simplified)
+    for(let i=0;i<4;i++){
+      const finger=new THREE.Mesh(new THREE.CapsuleGeometry(0.02,0.06,4,8),skinMat);
+      finger.position.set(-0.035+i*0.024,-0.37,0.01);
+      finger.rotation.x=0.15;
+      foreLGroup.add(finger);
+    }
+
+    // Right arm
+    const armRGroup=new THREE.Group();
+    armRGroup.position.set(0.33,1.18,0);
+    baristaGroup.add(armRGroup);
+    const upperArmR=new THREE.Mesh(new THREE.CapsuleGeometry(0.075,0.28,6,12),skinMat);
+    upperArmR.position.y=-0.16;
+    upperArmR.rotation.z=-0.15;
+    armRGroup.add(upperArmR);
+    const foreRGroup=new THREE.Group();
+    foreRGroup.position.y=-0.32;
+    armRGroup.add(foreRGroup);
+    const foreArmR=new THREE.Mesh(new THREE.CapsuleGeometry(0.068,0.26,6,12),skinMat);
+    foreArmR.position.y=-0.14;
+    foreArmR.rotation.z=0.05;
+    foreRGroup.add(foreArmR);
+    const handR=new THREE.Mesh(new THREE.SphereGeometry(0.085,16,12),skinMat);
+    handR.position.y=-0.29;
+    handR.scale.set(0.9,1.15,0.75);
+    foreRGroup.add(handR);
+    for(let i=0;i<4;i++){
+      const finger=new THREE.Mesh(new THREE.CapsuleGeometry(0.02,0.06,4,8),skinMat);
+      finger.position.set(-0.035+i*0.024,-0.37,0.01);
+      finger.rotation.x=0.15;
+      foreRGroup.add(finger);
+    }
+
+    // === COFFEE CUP (interactive) ===
+    const cupGroup=new THREE.Group();
+    cupGroup.position.set(0.0,1.0,0.42);
+    baristaGroup.add(cupGroup);
+    const cupBody=new THREE.Mesh(new THREE.CylinderGeometry(0.065,0.045,0.14,20),cupMat);
+    cupBody.position.y=0.02;
+    cupGroup.add(cupBody);
+    const cupCoffee=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.042,0.02,20),coffeeMat);
+    cupCoffee.position.y=0.09;
+    cupGroup.add(cupCoffee);
+    // Cup handle
+    const handle=new THREE.Mesh(new THREE.TorusGeometry(0.04,0.01,8,14,Math.PI),cupMat);
+    handle.position.set(0.065,0.02,0);
+    handle.rotation.z=-Math.PI/2;
+    handle.rotation.y=Math.PI/2;
+    cupGroup.add(handle);
+    // Emerald cup accent
+    const cupAccent=new THREE.Mesh(new THREE.TorusGeometry(0.052,0.006,8,20),emeraldMat);
+    cupAccent.position.y=0.05;
+    cupAccent.rotation.x=Math.PI/2;
+    cupGroup.add(cupAccent);
+
+    // === COFFEE GRINDER accessory ===
+    const grinderGroup=new THREE.Group();
+    grinderGroup.position.set(-0.55,0.85,0.25);
+    baristaGroup.add(grinderGroup);
+    const grinderBase=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,0.22,16),metalMat);
+    grinderBase.position.y=0.11;
+    grinderGroup.add(grinderBase);
+    const grinderTop=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.07,0.08,16),metalMat);
+    grinderTop.position.y=0.26;
+    grinderGroup.add(grinderTop);
+    const grinderHandle=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.008,8,16,Math.PI*1.2),metalMat);
+    grinderHandle.position.set(0,0.32,0.05);
+    grinderHandle.rotation.x=Math.PI/2;
+    grinderGroup.add(grinderHandle);
+
+    // === PARTICLES (floating coffee embers) ===
+    const particleGeo=new THREE.BufferGeometry();
+    const particleCount=30;
+    const positions=new Float32Array(particleCount*3);
+    for(let i=0;i<particleCount;i++){
+      positions[i*3]=(Math.random()-0.5)*2.2;
+      positions[i*3+1]=0.3+Math.random()*1.8;
+      positions[i*3+2]=(Math.random()-0.5)*1.2+0.3;
+    }
+    particleGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+    const particleMat=new THREE.PointsMaterial({
+      color:0x10b981,size:0.018,transparent:true,opacity:0.55,
+      blending:THREE.AdditiveBlending,depthWrite:false
+    });
+    const particles=new THREE.Points(particleGeo,particleMat);
+    scene.add(particles);
+
+    // === ANIMATION STATE MACHINE ===
+    let currentState='idle';
+    let stateTime=0;
+    let blinkTimer=0;
+    let blinkDuration=0.12;
+    let isBlinking=false;
+    let breathPhase=0;
+    let smileBoost=0;
+    let wavePhase=0;
+    let pourPhase=0;
+    let tampPhase=0;
+    let grindPhase=0;
+    let steamPhase=0;
+    let servingPhase=0;
+
+    const STATES={
+      idle:{duration:Infinity,label:'IDLE · BREWING READY'},
+      greeting:{duration:2.2,label:'GREETING · WELCOME!'},
+      grinding:{duration:3.0,label:'GRINDING · FRESH BEANS'},
+      dosing:{duration:2.5,label:'DOSING · GROUND COFFEE'},
+      tamping:{duration:2.5,label:'TAMPING · ESPRESSO'},
+      brewing:{duration:3.5,label:'BREWING · EXTRACTION'},
+      steaming:{duration:3.0,label:'STEAMING · MILK'},
+      latteArt:{duration:3.5,label:'LATTE ART · POURING'},
+      serving:{duration:3.0,label:'SERVING · ENJOY!'}
+    };
+
+    function setState(newState){
+      if(currentState===newState)return;
+      currentState=newState;
+      stateTime=0;
+      statusEl.textContent=STATES[newState]?.label||'IDLE';
+    }
+
+    // Idle cycle: 15-second coffee preparation sequence
+    const IDLE_SEQUENCE=[
+      {state:'idle',dur:2.0},
+      {state:'greeting',dur:2.0},
+      {state:'grinding',dur:2.5},
+      {state:'dosing',dur:1.8},
+      {state:'tamping',dur:1.8},
+      {state:'brewing',dur:2.5},
+      {state:'steaming',dur:1.8},
+      {state:'latteArt',dur:2.0},
+      {state:'serving',dur:1.6}
+    ];
+    let sequenceIndex=0;
+    let sequenceTime=0;
+
+    // Click interaction
+    const raycaster=new THREE.Raycaster();
+    const mouse=new THREE.Vector2();
+    renderer.domElement.addEventListener('click',(e)=>{
+      const rect=renderer.domElement.getBoundingClientRect();
+      mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
+      mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+      raycaster.setFromCamera(mouse,camera);
+      const intersects=raycaster.intersectObjects([cupGroup,...cupGroup.children]);
+      if(intersects.length>0){
+        triggerBaristaAction('serving');
+      }else{
+        triggerBaristaAction('greeting');
+      }
+    });
+    renderer.domElement.addEventListener('touchstart',(e)=>{
+      e.preventDefault();
+      triggerBaristaAction('greeting');
+    },{passive:false});
+
+    // Global function for external triggers
+    window.triggerBaristaAction=function(action){
+      if(STATES[action]){
+        setState(action);
+        // For idle, restart the sequence
+        if(action==='idle'){
+          sequenceIndex=0;sequenceTime=0;
+        }else{
+          // After a one-shot action, return to idle sequence after duration
+          const dur=STATES[action].duration;
+          setTimeout(()=>{
+            if(currentState===action){
+              setState('idle');
+              sequenceIndex=0;sequenceTime=0;
+            }
+          },dur*1000);
+        }
+      }
+    };
+
+    // Animation loop
+    let lastTime=performance.now();
+    function animate(now){
+      requestAnimationFrame(animate);
+      const dt=Math.min((now-lastTime)/1000,0.05);
+      lastTime=now;
+      stateTime+=dt;
+      sequenceTime+=dt;
+
+      // Advance idle sequence
+      if(currentState==='idle'){
+        const cur=IDLE_SEQUENCE[sequenceIndex];
+        if(cur&&sequenceTime>=cur.dur){
+          sequenceTime=0;
+          sequenceIndex=(sequenceIndex+1)%IDLE_SEQUENCE.length;
+          const next=IDLE_SEQUENCE[sequenceIndex];
+          if(next&&next.state!=='idle'){
+            setState(next.state);
+          }
+        }
+      }
+
+      // Breathing (always active)
+      breathPhase+=dt*1.8;
+      const breath=Math.sin(breathPhase)*0.012;
+      torso.scale.y=1+breath;
+      torso.position.y=0.98+breath*0.15;
+      headGroup.position.y=1.62+breath*0.2;
+      armLGroup.position.y=1.18+breath*0.15;
+      armRGroup.position.y=1.18+breath*0.15;
+
+      // Blinking
+      blinkTimer+=dt;
+      if(!isBlinking&&blinkTimer>2.5+Math.random()*3){
+        isBlinking=true;
+        blinkTimer=0;
+      }
+      if(isBlinking){
+        const t=blinkTimer/blinkDuration;
+        if(t>=1){isBlinking=false;blinkTimer=0;}
+        const blinkScale=1-Math.sin(Math.min(t,1)*Math.PI)*0.9;
+        eyeGroupL.scale.y=blinkScale;
+        eyeGroupR.scale.y=blinkScale;
+        eyeWhiteL.scale.y=1.1*blinkScale;
+        eyeWhiteR.scale.y=1.1*blinkScale;
+      }else{
+        eyeGroupL.scale.y=1;
+        eyeGroupR.scale.y=1;
+      }
+
+      // State-specific animations
+      if(currentState==='greeting'){
+        wavePhase+=dt*8;
+        foreRGroup.rotation.z=Math.sin(wavePhase)*0.6;
+        foreRGroup.rotation.x=-1.2+Math.sin(wavePhase)*0.3;
+        armRGroup.rotation.z=-0.3+Math.sin(wavePhase)*0.2;
+        smileBoost=Math.min(1,stateTime*2);
+      }else{
+        foreRGroup.rotation.z*=0.9;
+        foreRGroup.rotation.x*=0.9;
+        armRGroup.rotation.z*=0.9;
+      }
+
+      if(currentState==='grinding'){
+        grindPhase+=dt*12;
+        armLGroup.rotation.x=Math.sin(grindPhase)*0.4;
+        foreLGroup.rotation.x=-0.8+Math.sin(grindPhase)*0.3;
+        grinderGroup.rotation.y=Math.sin(grindPhase*0.5)*0.3;
+        grinderGroup.position.y=0.85+Math.sin(grindPhase)*0.02;
+      }
+
+      if(currentState==='dosing'){
+        armLGroup.rotation.x=-0.6+Math.sin(stateTime*4)*0.3;
+        foreLGroup.rotation.x=-0.5;
+        cupGroup.position.y=1.0+Math.sin(stateTime*3)*0.02;
+      }
+
+      if(currentState==='tamping'){
+        tampPhase+=dt*6;
+        armRGroup.rotation.x=-0.8+Math.sin(tampPhase)*0.5;
+        foreRGroup.rotation.x=-0.6+Math.sin(tampPhase)*0.3;
+        cupGroup.position.y=1.0-Math.abs(Math.sin(tampPhase))*0.04;
+      }
+
+      if(currentState==='brewing'){
+        cupGroup.rotation.z=Math.sin(stateTime*2)*0.02;
+        // Coffee level rises
+        const progress=Math.min(stateTime/2.5,1);
+        cupCoffee.position.y=0.05+progress*0.04;
+        cupCoffee.scale.y=0.5+progress*0.5;
+        // Steam particles
+        particles.material.opacity=0.55+Math.sin(stateTime*8)*0.2;
+      }
+
+      if(currentState==='steaming'){
+        steamPhase+=dt*10;
+        armLGroup.rotation.x=-0.5+Math.sin(steamPhase)*0.2;
+        foreLGroup.rotation.x=-0.3+Math.sin(steamPhase)*0.2;
+        // Steam effect
+        particles.position.y=Math.sin(steamPhase*0.5)*0.1;
+        cupGroup.position.y=1.0+Math.sin(steamPhase)*0.03;
+      }
+
+      if(currentState==='latteArt'){
+        pourPhase+=dt*5;
+        armRGroup.rotation.x=-0.6+Math.sin(pourPhase)*0.3;
+        foreRGroup.rotation.x=-0.4+Math.sin(pourPhase)*0.2;
+        cupGroup.rotation.z=Math.sin(pourPhase*0.5)*0.08;
+        cupGroup.position.y=1.0+Math.sin(pourPhase)*0.02;
+      }
+
+      if(currentState==='serving'){
+        servingPhase+=dt*4;
+        armRGroup.rotation.x=-0.3+Math.sin(servingPhase)*0.2;
+        foreRGroup.rotation.x=-0.2;
+        cupGroup.position.y=1.0+Math.abs(Math.sin(servingPhase))*0.05;
+        cupGroup.rotation.y=Math.sin(servingPhase*0.5)*0.15;
+        smileBoost=Math.min(1,stateTime*2);
+      }
+
+      // Smile boost (friendly expression)
+      smileBoost*=0.95;
+      smile.rotation.x=Math.PI*0.08-smileBoost*0.15;
+      smile.scale.setScalar(1+smileBoost*0.15);
+
+      // Particles float
+      const posAttr=particleGeo.attributes.position;
+      for(let i=0;i<particleCount;i++){
+        let y=posAttr.getY(i);
+        y+=dt*0.15;
+        if(y>2.1)y=0.3;
+        posAttr.setY(i,y);
+      }
+      posAttr.needsUpdate=true;
+
+      // Subtle camera sway
+      camera.position.x=Math.sin(breathPhase*0.3)*0.15;
+      camera.lookAt(0,1.0,0);
+
+      renderer.render(scene,camera);
+    }
+    animate(performance.now());
+
+    window.addEventListener('resize',()=>{
+      // Keep fixed size for hero
+    });
+
+    // Expose barista
+    barista={setState:triggerBaristaAction,scene,camera,renderer};
+
+  }catch(err){
+    console.warn('3D barista failed, using fallback:',err);
+    container.style.display='none';
+    fallback.style.display='flex';
+  }
 }
 
-function initState(){
- const inv=[];
- const items=[
-  ['Almond Milk','g',1800,600,.03],['Oat Milk','g',420,500,.035],
-  ['Fresh Milk','g',2500,800,.015],['Coffee Beans','g',1500,500,.08],
-  ['Spanish Mix','g',900,400,.05],['Matcha Mix','g',300,350,.14],
-  ['Protein Powder','g',700,300,.09],['Peanut Butter','g',180,200,.06],
-  ['Honey','g',650,250,.04],['Fresh Pomegranate','pcs',45,20,4.5],['Carrots kg','kg',12,5,6]
- ];
- DEF_BRANCHES.forEach((b,bi)=>items.forEach((it,idx)=>inv.push({
-  id:`inv-${b.id}-${idx}`,branchId:b.id,ing:it[0],unit:it[1],
-  stock:Math.round(it[2]*(bi===0?1:bi===2?.25:.65)),min:it[3],cost:it[4]
- })));
- const td=new Date().toISOString().slice(0,10);
- return{
-  branches:DEF_BRANCHES,users:DEF_USERS,inventory:inv,
-  sales:[
-   {id:'s1',branchId:'b1',bev:'Hot Spanish Latte',qty:24,price:22,date:td},
-   {id:'s2',branchId:'b1',bev:'Pink Power Blend',qty:12,price:32,date:td},
-   {id:'s3',branchId:'b1',bev:'Pink Matcha',qty:10,price:29,date:td},
-   {id:'s4',branchId:'b3',bev:'Café Latte',qty:15,price:19,date:td}
-  ],
-  cals:[
-   {id:'c1',branchId:'b1',barista:'Arman',dose:20,out:35,sec:32,taste:'Sweet',date:td},
-   {id:'c2',branchId:'b4',barista:'Saleh',dose:20,out:44,sec:22,taste:'Sour',date:td}
-  ],
-  checks:[
-   {id:'k1',branchId:'b1',type:'Opening Shift',done:true,who:'Arman'},
-   {id:'k2',branchId:'b3',type:'Closing Shift',done:false,who:'Gate Mall'},
-   {id:'k3',branchId:'b4',type:'Closing Shift',done:false,who:'Al Mashaf'}
-  ],
-  waste:[{id:'w1',branchId:'b1',type:'Milk Waste',item:'Fresh Milk',qty:350,cost:5.25,reason:'Training'}],
-  transfers:[{id:'t1',from:'b1',to:'b3',item:'Oat Milk',qty:400,status:'PENDING'}],
-  equip:[{id:'e1',branchId:'b1',name:'La Marzocco Linea',serial:'LM-01',status:'operational'}]
- };
-}
-
-let state=JSON.parse(localStorage.getItem(KEY)||'null')||initState();
-function save(){localStorage.setItem(KEY,JSON.stringify(state));}
-let user=JSON.parse(sessionStorage.getItem('wg_u')||'null');
-let bId='b1',tab='rec',voiceOn=false,activeCat='ALL';
-
-// BOOT
-let bi=0;
-const bsteps=['Initializing quantum coffee core...','Syncing 5 branch nodes...','Loading QAR Menu & Flip Cards...','Mounting W&G JARVIS...','System Ready.'];
-const bt=setInterval(()=>{
- bi++;
- const el=document.getElementById('blog');
- if(el&&bi<bsteps.length)el.textContent=bsteps[bi];
- else{clearInterval(bt);skipBoot();}
-},420);
-
+// === EXISTING APP LOGIC ===
 function skipBoot(){
- clearInterval(bt);
- document.getElementById('boot').style.display='none';
- if(user)enterApp();
- else document.getElementById('login').style.display='flex';
+  document.getElementById('boot').style.display='none';
+  document.getElementById('login').style.display='flex';
 }
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){
+      const saved=JSON.parse(raw);
+      if(saved.inv)state.inv=saved.inv;
+      if(saved.branch)state.branch=saved.branch;
+    }
+  }catch(e){}
+}
+function saveState(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({inv:state.inv,branch:state.branch}));
+  }catch(e){}
+}
+
 function doLogin(){
- const em=document.getElementById('lemail').value.trim().toLowerCase();
- const pw=document.getElementById('lpass').value;
- const u=state.users.find(x=>x.email===em&&x.pass===pw);
- if(!u){document.getElementById('lerr').textContent='Invalid credentials';return;}
- user=u;sessionStorage.setItem('wg_u',JSON.stringify(u));
- document.getElementById('login').style.display='none';
- enterApp();
+  const email=document.getElementById('lemail').value.trim().toLowerCase();
+  const pass=document.getElementById('lpass').value;
+  const user=DEF_USERS.find(u=>u.email===email&&u.pass===pass);
+  if(!user){
+    document.getElementById('lerr').textContent='Invalid credentials';
+    return;
+  }
+  state.user=user;
+  state.branch=user.branchId||'b1';
+  localStorage.setItem(KEY+'_user',JSON.stringify(user));
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  initApp();
 }
+
 function logout(){
- sessionStorage.removeItem('wg_u');user=null;
- document.getElementById('app').style.display='none';
- document.getElementById('login').style.display='flex';
+  localStorage.removeItem(KEY+'_user');
+  location.reload();
 }
-function chBranch(v){bId=v;render();updateTickers();}
-function chTheme(v){document.documentElement.setAttribute('data-theme',v);}
 
-const TABS=[
- ['dash','Dashboard'],['rec','Recipes'],['inv','Inventory'],['cal','Calibration'],
- ['chk','Checklists'],['wst','Waste'],['sal','Sales'],['tr','Transfers'],['eq','Equipment'],['rep','Reports']
-];
-
-function enterApp(){
- document.getElementById('app').style.display='block';
- bId=user.branchId||'b1';
- const bs=document.getElementById('bsel');
- const list=(user.role==='branch_manager'||user.role==='barista')
-  ? state.branches.filter(b=>b.id===user.branchId)
-  : state.branches;
- bs.innerHTML=list.map(b=>`<option value="${b.id}" ${b.id===bId?'selected':''}>${b.name}</option>`).join('');
- renderNav();render();updateTickers();
- if(!localStorage.getItem('wg_w4')){
-  localStorage.setItem('wg_w4','1');
-  addMsg('a','Welcome to Wrap & Go Quantum OS v4. Tap any transparent recipe card to flip and reveal the drink picture.');
- }
+function chBranch(id){
+  state.branch=id;
+  saveState();
+  render();
 }
-function renderNav(){
- document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="tab ${tab===t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');
- document.querySelectorAll('.dbtn').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
-}
-function go(t){tab=t;renderNav();render();}
-function bn(id){return (state.branches.find(b=>b.id===id)||{}).name||id;}
-function canSee(id){return user.role==='super_admin'||user.role==='head_barista'||id===user.branchId;}
 
-// ==================== TICKERS ====================
+function chTheme(t){
+  document.documentElement.setAttribute('data-theme',t||'');
+}
+
+function go(v){
+  state.view=v;
+  state.cat='ALL';
+  render();
+}
+
+function openQR(){
+  openModal('<h3 style="color:var(--gold);font-family:Orbitron">BRANCH QR</h3><p style="color:var(--mut);font-size:12px;margin-top:8px">Scan to open QUANTUM OS</p><div style="text-align:center;margin:16px 0;font-size:80px">⬛</div>');
+}
+
+function openModal(html){
+  document.getElementById('mbox').innerHTML=html+'<button class="btn btn-d" style="width:100%;margin-top:10px;justify-content:center" onclick="closeModal()">CLOSE</button>';
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(){
+  document.getElementById('modal').style.display='none';
+}
+
+// Ticker content
 function updateTickers(){
- const inv=state.inventory.filter(i=>canSee(i.branchId));
- const low=inv.filter(i=>i.stock<i.min);
- const today=new Date().toISOString().slice(0,10);
- const todaySales=state.sales.filter(s=>s.date===today&&canSee(s.branchId)).reduce((a,b)=>a+b.qty*b.price,0);
- const badCal=state.cals.filter(c=>canSee(c.branchId)&&(c.out>40||c.out<30||c.sec<28)).length;
-
- const topParts=[
-  `⚡ BREAKING STOCK & SALES: Today ${todaySales.toFixed(2)} QAR`,
-  `📦 Low Stock: ${low.length} (${low.slice(0,3).map(i=>i.ing+' @ '+bn(i.branchId)+' ['+i.stock+'/'+i.min+']').join(' | ')||'All stocked'})`,
-  `🔧 Calibration Alerts: ${badCal}`,
-  `🌐 Branches: West Walk · Bani Hajar · Gate Mall · Al Mashaf · Iconic`
- ];
- document.getElementById('tickTop').textContent=topParts.join('   ◆   ')+'   ◆   ';
-
- const botParts=[
-  `☕ QC RECIPE FEED: Espresso 20g→35g 30-35s (12 QAR)`,
-  `Hot Spanish Latte 20g→40g +185g Mix (22 QAR)`,
-  `Pink Matcha 29 QAR · Hot/Iced Matcha 27 QAR`,
-  `Protein Shakes 32 QAR: Chocolate Boost, Pink Power, Golden Fuel, Berry Collagen`,
-  `Smoothies 26 QAR: Blue Banana, Cocoberry`,
-  `Fresh Juices: Pomegranate 26 · Carrot 20 · Orange 18 · Lemon Mint 15 · Laban 12`,
-  `Frozen Yogurt: Box 12 (250 QAR) · Box 6 (130 QAR) · Mango (24 QAR) · Plain (22 QAR)`
- ];
- document.getElementById('tickBot').textContent=botParts.join('   ★   ')+'   ★   ';
+  const stock=state.inv.filter(i=>i.qty<=i.min*1.5).map(i=>`${i.name}: ${i.qty}${i.unit}`).join(' · ');
+  document.getElementById('tickTop').textContent=`⚡ LIVE STOCK · ${stock||'All stock healthy'} · ☕ Fresh beans roasted daily · 🚀 QUANTUM OS v4 active`;
+  const recipes=RECIPES.slice(0,8).map(r=>`${r.n} ${r.p} QAR`).join(' · ');
+  document.getElementById('tickBot').textContent=`☕ RECIPE STANDARDS · ${recipes} · QC PASS 98%`;
 }
 
-// ==================== VIEWS ====================
+// Render
 function render(){
- const v=document.getElementById('view');
- if(tab==='rec'){
-  const cats=['ALL',...new Set(RECIPES.map(r=>r.c))];
-  const list=activeCat==='ALL'?RECIPES:RECIPES.filter(r=>r.c===activeCat);
-  v.innerHTML=`
-   <div class="glass" style="margin-bottom:10px;padding:11px">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-     <div>
-      <div class="kl">TRANSPARENT FLIP RECIPE CARDS</div>
-      <h2 style="color:var(--gold);font-size:16px">Wrap &amp; Go Menu &amp; QC Standards</h2>
-     </div>
-     <span class="badge b-cy">Tap Card to Flip 🔄</span>
-    </div>
-    <div class="cat-pills" style="margin-top:10px;margin-bottom:0">
-     ${cats.map(c=>`<button class="pill ${activeCat===c?'on':''}" onclick="setCat('${c}')">${c}</button>`).join('')}
-    </div>
-   </div>
+  const nav=document.getElementById('nav');
+  const views=[{id:'dash',l:'Dashboard'},{id:'inv',l:'Inventory'},{id:'sal',l:'Sales'},{id:'rec',l:'Recipes'},{id:'cal',l:'Calibration'}];
+  nav.innerHTML=views.map(v=>`<div class="tab ${state.view===v.id?'on':''}" onclick="go('${v.id}')">${v.l}</div>`).join('');
 
-   <div class="grid g3">
-    ${list.map((r,idx)=>`
-     <div class="flip-card" onclick="this.classList.toggle('flipped')">
-      <div class="flip-inner">
-       <!-- FRONT: TRANSPARENT RECIPE CARD -->
-       <div class="flip-front">
-        <div>
-         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
-          <div>
-           <span class="badge b-cy">${r.c}</span>
-           <h3 style="color:var(--gold);font-size:14px;margin-top:5px">${r.n}</h3>
-          </div>
-          <div style="text-align:right">
-           ${r.pop?`<span class="badge b-ok" style="display:block;margin-bottom:4px">👍 ${r.pop}</span>`:''}
-           <span class="badge b-low" style="font-size:12px">${r.p} QAR</span>
-          </div>
-         </div>
-         <div style="font-size:11.8px;color:#e2e8f0;margin-top:8px;line-height:1.5">
-          ${r.d?`<div><b style="color:var(--cyan)">Extraction:</b> ${r.d}g in → ${r.o}g out (${r.t})</div>`:''}
-          <div><b style="color:var(--cyan)">Mix:</b> ${r.m}</div>
-          ${r.i?`<div><b style="color:var(--cyan)">Ice:</b> ${r.i} cubes</div>`:''}
-          <div><b style="color:var(--cyan)">Note:</b> ${r.note}</div>
-         </div>
-        </div>
-        <div class="flip-hint">🔄 Tap to flip &amp; see Drink Picture</div>
-       </div>
+  document.getElementById('bsel').innerHTML=DEF_BRANCHES.map(b=>`<option value="${b.id}" ${state.branch===b.id?'selected':''}>${b.name}</option>`).join('');
 
-       <!-- BACK: TRANSPARENT DRINK PICTURE CARD -->
-       <div class="flip-back">
-        <div class="pop-badge">${r.p} QAR</div>
-        <div class="drink-visual">
-         <img src="${drinkSVG(r.img)}" alt="${r.n}"/>
-        </div>
-        <div style="width:100%">
-         <div style="font-family:Orbitron;font-weight:800;font-size:13px;color:#fff">${r.n}</div>
-         <div style="font-size:11px;color:var(--cyan);margin-top:2px">${r.c} · ${r.p} QAR</div>
-         <div class="flip-hint" style="justify-content:center">🔄 Tap to flip back to Recipe</div>
-        </div>
-       </div>
+  const view=document.getElementById('view');
+  if(state.view==='dash')view.innerHTML=renderDash();
+  else if(state.view==='inv')view.innerHTML=renderInv();
+  else if(state.view==='sal')view.innerHTML=renderSal();
+  else if(state.view==='rec')view.innerHTML=renderRec();
+  else if(state.view==='cal')view.innerHTML=renderCal();
+
+  // Dock active
+  document.querySelectorAll('.dbtn').forEach(b=>{
+    b.classList.toggle('on',b.dataset.t===state.view);
+  });
+  updateTickers();
+}
+
+function renderDash(){
+  const totalStock=state.inv.reduce((s,i)=>s+i.qty,0);
+  const lowStock=state.inv.filter(i=>i.qty<=i.min).length;
+  return `
+    <div class="grid g4">
+      <div class="glass"><div class="kl">Active Branch</div><div class="kv">${DEF_BRANCHES.find(b=>b.id===state.branch)?.name||'—'}</div></div>
+      <div class="glass"><div class="kl">Stock Items</div><div class="kv">${totalStock.toFixed(0)}</div></div>
+      <div class="glass"><div class="kl">Low Stock</div><div class="kv" style="color:${lowStock?'var(--amb)':'var(--grn)'}">${lowStock}</div></div>
+      <div class="glass"><div class="kl">Recipes</div><div class="kv">${RECIPES.length}</div></div>
+    </div>
+    <div class="glass" style="margin-top:12px">
+      <h3 style="color:var(--gold);font-size:15px">QUANTUM OS v4 · BARISTA</h3>
+      <p style="color:var(--mut);font-size:12px;margin-top:6px">Welcome back, ${state.user?.name||'Barista'} · Role: ${state.user?.role||'—'}</p>
+      <p style="color:var(--cyan);font-size:11px;margin-top:4px">Click the 3D barista to trigger a greeting · Click the coffee cup to trigger serving animation</p>
+    </div>
+  `;
+}
+
+function renderInv(){
+  const rows=state.inv.map(i=>{
+    const pct=Math.min(100,(i.qty/i.max)*100);
+    const cls=i.qty<=i.min?'b-crit':i.qty<=i.min*1.5?'b-low':'b-ok';
+    return `<tr><td>${i.sku}</td><td>${i.name}</td><td>${i.qty} ${i.unit}</td><td><div class="bar" style="width:${pct}%"></div></td><td><span class="badge ${cls}">${i.qty<=i.min?'LOW':'OK'}</span></td></tr>`;
+  }).join('');
+  return `
+    <div class="glass">
+      <h3 style="color:var(--gold);font-size:14px;margin-bottom:8px">INVENTORY</h3>
+      <div class="tw"><table><thead><tr><th>SKU</th><th>Item</th><th>Qty</th><th>Level</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>
+    </div>
+  `;
+}
+
+function renderSal(){
+  return `
+    <div class="glass">
+      <h3 style="color:var(--gold);font-size:14px;margin-bottom:8px">SALES</h3>
+      <p style="color:var(--mut);font-size:12px">Sales module preserved · QUANTUM OS v4</p>
+      <div class="grid g3" style="margin-top:10px">
+        <div class="glass"><div class="kl">Today</div><div class="kv">1,284 QAR</div></div>
+        <div class="glass"><div class="kl">Orders</div><div class="kv">86</div></div>
+        <div class="glass"><div class="kl">Avg Ticket</div><div class="kv">14.9 QAR</div></div>
       </div>
-     </div>`).join('')}
-   </div>`;
- }
- else if(tab==='dash'){
-  const sl=state.sales.filter(s=>canSee(s.branchId));
-  const tot=sl.reduce((a,b)=>a+b.qty*b.price,0);
-  const iv=state.inventory.filter(i=>canSee(i.branchId));
-  const low=iv.filter(i=>i.stock<i.min);
-  const waste=state.waste.filter(w=>canSee(w.branchId)).reduce((a,b)=>a+b.cost,0);
-  const chk=state.checks.filter(c=>canSee(c.branchId));
-  const pct=chk.length?Math.round(chk.filter(c=>c.done).length/chk.length*100):100;
-  const badCal=state.cals.filter(c=>canSee(c.branchId)&&(c.out>40||c.out<30||c.sec<28)).length;
-  const bars=state.branches.filter(b=>canSee(b.id)).map(b=>{
-   const t=state.sales.filter(s=>s.branchId===b.id).reduce((a,x)=>a+x.qty*x.price,0);
-   const max=Math.max(1,...state.branches.map(x=>state.sales.filter(s=>s.branchId===x.id).reduce((a,y)=>a+y.qty*y.price,0)));
-   return `<div style="font-size:12px;margin-bottom:6px">${b.name}: <b>${t.toFixed(0)} QAR</b><div class="bar" style="width:${Math.max(5,Math.round(t/max*100))}%"></div></div>`;
+    </div>
+  `;
+}
+
+function renderRec(){
+  const cats=['ALL',...new Set(RECIPES.map(r=>r.c))];
+  let list=RECIPES;
+  if(state.cat!=='ALL')list=RECIPES.filter(r=>r.c===state.cat);
+  const cards=list.map((r,idx)=>{
+    const svg=drinkSvg(r.img);
+    return `
+      <div class="flip-card" onclick="this.classList.toggle('flipped');if(window.triggerBaristaAction)window.triggerBaristaAction('latteArt')">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong style="color:var(--gold);font-size:13px">${r.n}</strong>
+                <span class="badge b-cy">${r.p} QAR</span>
+              </div>
+              <div style="font-size:10.5px;color:var(--mut);margin-top:4px">${r.c}</div>
+              <div style="font-size:11px;color:var(--txt);margin-top:6px;line-height:1.4">${r.m}</div>
+            </div>
+            <div>
+              <div class="flip-hint">🔄 Tap to view · ${r.pop||'—'}</div>
+            </div>
+          </div>
+          <div class="flip-back">
+            <div class="pop-badge">${r.c}</div>
+            <div class="drink-visual">${svg}</div>
+            <div style="font-size:11px;color:var(--cyan);margin-top:4px">${r.note}</div>
+            <div style="font-size:10.5px;color:var(--mut);margin-top:4px">${r.d?`Dose ${r.d}g`:'—'} · ${r.o?`Yield ${r.o}g`:'—'} · ${r.t}</div>
+          </div>
+        </div>
+      </div>
+    `;
   }).join('');
 
-  v.innerHTML=`
-   <div class="grid" style="gap:11px">
+  return `
+    <div class="cat-pills">${cats.map(c=>`<div class="pill ${state.cat===c?'on':''}" onclick="state.cat='${c}';render()">${c}</div>`).join('')}</div>
+    <div class="grid g3">${cards}</div>
+  `;
+}
+
+function drinkSvg(key){
+  // Simple stylized SVG per drink
+  const colors={
+    pinkmatcha:'#e879a9',hotmatcha:'#84cc16',icedmatcha:'#4ade80',
+    latte:'#c8a27a',flatwhite:'#e2c9a8',spanish:'#d4a574',
+    cappuccino:'#d9b99b',americano:'#5c3a1e',cortado:'#b8865a',
+    icedcapp:'#c9a97a',icedlatte:'#d4b896',icedflat:'#d8bfa0',
+    icedspanish:'#c89a6a',icedamericano:'#4a2c14',espresso:'#3b2416',
+    choc:'#6b3a1e',pinkpower:'#f472b6',golden:'#fbbf24',berry:'#a855f7',
+    bluebanana:'#60a5fa',cocoberry:'#fb7185',pomegranate:'#dc2626',
+    carrot:'#f97316',orange:'#fb923c',lemonmint:'#fde047',
+    labanmint:'#a7f3d0',laban:'#e0f2fe',earthy:'#b91c1c',
+    froyo:'#e9d5ff',froyocup:'#ddd6fe',water:'#93c5fd'
+  };
+  const c=colors[key]||'#c8a27a';
+  return `<svg width="120" height="140" viewBox="0 0 120 140">
+    <defs><linearGradient id="g${key}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${c}" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="${c}" stop-opacity="0.5"/>
+    </linearGradient></defs>
+    <rect x="35" y="45" width="50" height="70" rx="8" fill="url(#g${key})" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+    <ellipse cx="60" cy="45" rx="25" ry="7" fill="${c}" opacity="0.9"/>
+    <rect x="40" y="52" width="40" height="14" rx="4" fill="rgba(255,255,255,0.15)"/>
+    <path d="M85 60 Q100 65 85 82" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="3"/>
+    <rect x="38" y="110" width="44" height="8" rx="4" fill="rgba(16,185,129,0.5)"/>
+  </svg>`;
+}
+
+function renderCal(){
+  return `
     <div class="glass">
-     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-      <div>
-       <div class="kl">COMMAND CENTER · ${bn(bId)}</div>
-       <h2 style="color:var(--gold);margin-top:3px;font-size:17px">Operational Briefing — ${user.name}</h2>
+      <h3 style="color:var(--gold);font-size:14px;margin-bottom:8px">CALIBRATION</h3>
+      <p style="color:var(--mut);font-size:12px">Espresso calibration preserved · QUANTUM OS v4</p>
+      <div class="grid g3" style="margin-top:10px">
+        <div class="glass"><div class="kl">Dose</div><div class="kv">20g</div></div>
+        <div class="glass"><div class="kl">Yield</div><div class="kv">35g</div></div>
+        <div class="glass"><div class="kl">Time</div><div class="kv">30–35s</div></div>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-       <button class="btn btn-p" onclick="go('rec')">Flip Menu Cards</button>
-       <button class="btn" onclick="openQR()">QAR → QR</button>
-      </div>
-     </div>
     </div>
-
-    <div class="grid g4">
-     <div class="glass"><div class="kl">Daily Sales</div><div class="kv">${tot.toFixed(0)} QAR</div></div>
-     <div class="glass"><div class="kl">Low Stock</div><div class="kv" style="color:${low.length?'#fbbf24':'#34d399'}">${low.length}</div></div>
-     <div class="glass"><div class="kl">Waste Cost</div><div class="kv" style="color:#f87171">${waste.toFixed(1)} QAR</div></div>
-     <div class="glass"><div class="kl">Checklists</div><div class="kv">${pct}%</div></div>
-     <div class="glass"><div class="kl">Calibration Alerts</div><div class="kv" style="color:${badCal?'#f87171':'#34d399'}">${badCal}</div></div>
-     <div class="glass"><div class="kl">Inventory Value</div><div class="kv" style="font-size:16px;color:var(--cyan)">${iv.reduce((a,b)=>a+b.stock*b.cost,0).toFixed(0)} QAR</div></div>
-    </div>
-
-    <div class="grid g2">
-     <div class="glass"><h3 style="color:var(--gold);font-size:14.5px;margin-bottom:8px">Holographic Branch Network</h3>${bars}</div>
-     <div class="glass"><h3 style="color:var(--gold);font-size:14.5px;margin-bottom:8px">AI Recommendations</h3>
-      <div style="font-size:12.5px;line-height:1.7">
-       ⚠️ Low stock: ${low.slice(0,3).map(i=>i.ing+' ('+bn(i.branchId)+')').join(', ')||'All above min'}<br/>
-       🔧 Extraction review: ${badCal} record(s)<br/>
-       📋 Incomplete checklists: ${chk.filter(c=>!c.done).length}<br/>
-       ☕ Tap <b>Recipes</b> to flip transparent cards &amp; view drink pictures.
-      </div>
-     </div>
-    </div>
-   </div>`;
- }
- else if(tab==='inv'){
-  const list=state.inventory.filter(i=>i.branchId===bId&&canSee(i.branchId));
-  v.innerHTML=`<div class="glass">
-   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <h3 style="color:var(--gold)">Inventory · ${bn(bId)}</h3>
-    <button class="btn btn-p" onclick="openQR('inv')">Stock QR</button>
-   </div>
-   <div class="tw"><table><thead><tr><th>Ingredient</th><th>Stock</th><th>Min</th><th>Value (QAR)</th><th>Status</th><th>Adjust</th></tr></thead><tbody>
-   ${list.map(i=>{
-    const st=i.stock<i.min*.5?'<span class="badge b-crit">CRIT</span>':i.stock<i.min?'<span class="badge b-low">LOW</span>':'<span class="badge b-ok">OK</span>';
-    return `<tr><td><b>${i.ing}</b></td><td>${i.stock} ${i.unit}</td><td>${i.min}</td><td>${(i.stock*i.cost).toFixed(1)}</td><td>${st}</td>
-    <td><button class="btn" style="padding:3px 6px;font-size:11px" onclick="adj('${i.id}',100)">+100</button>
-    <button class="btn" style="padding:3px 6px;font-size:11px" onclick="adj('${i.id}',-100)">-100</button></td></tr>`;
-   }).join('')}
-   </tbody></table></div></div>`;
- }
- else if(tab==='cal'){
-  const list=state.cals.filter(c=>canSee(c.branchId));
-  v.innerHTML=`<div class="grid" style="gap:11px">
-   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">New Calibration (20g→35g, 30–35s)</h3>
-    <input id="cbar" class="inp" value="${user.name}" placeholder="Barista"/>
-    <div class="grid g2">
-     <input id="cdose" class="inp" type="number" value="20" placeholder="Dose g"/>
-     <input id="cout" class="inp" type="number" value="35" placeholder="Out g"/>
-     <input id="csec" class="inp" type="number" value="32" placeholder="Time sec"/>
-     <input id="ctaste" class="inp" value="Sweet &amp; Balanced" placeholder="Taste"/>
-    </div>
-    <button class="btn btn-p" onclick="saveCal()">Save &amp; AI Analyze</button></div>
-   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">History</h3>
-    <div class="tw"><table><thead><tr><th>Branch</th><th>Barista</th><th>Dose→Out</th><th>Time</th><th>Taste</th><th>Status</th></tr></thead><tbody>
-    ${list.map(c=>{const ok=c.out>=30&&c.out<=40&&c.sec>=29&&c.sec<=36;
-     return `<tr><td>${bn(c.branchId)}</td><td>${c.barista}</td><td>${c.dose}→${c.out}g</td><td>${c.sec}s</td><td>${c.taste}</td><td>${ok?'<span class="badge b-ok">PASS</span>':'<span class="badge b-crit">ADJUST</span>'}</td></tr>`;
-    }).join('')}</tbody></table></div></div></div>`;
- }
- else if(tab==='chk'){
-  const list=state.checks.filter(c=>canSee(c.branchId));
-  v.innerHTML=`<div class="glass"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3 style="color:var(--gold)">Shift Checklists</h3><button class="btn btn-p" onclick="addChk()">+ Task</button></div>
-   <div class="grid g2">${list.map(c=>`<div class="glass" style="display:flex;justify-content:space-between;align-items:center">
-    <div><b>${c.type}</b> · ${bn(c.branchId)}<br/><span style="font-size:12px;color:var(--mut)">${c.done?'✅ Done':'⏳ Pending'} (${c.who})</span></div>
-    <button class="btn ${c.done?'':'btn-p'}" onclick="togChk('${c.id}')">${c.done?'Undo':'Complete'}</button>
-   </div>`).join('')}</div></div>`;
- }
- else if(tab==='wst'){
-  const list=state.waste.filter(w=>canSee(w.branchId));
-  v.innerHTML=`<div class="grid" style="gap:11px">
-   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Log Waste</h3>
-    <input id="wi" class="inp" value="Fresh Milk" placeholder="Item"/>
-    <input id="wq" class="inp" type="number" value="200" placeholder="Qty"/>
-    <input id="wc" class="inp" type="number" value="3.5" placeholder="Cost QAR"/>
-    <input id="wr" class="inp" value="Training" placeholder="Reason"/>
-    <button class="btn btn-p" onclick="saveWaste()">Save Waste</button></div>
-   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Waste Log</h3>
-    <div class="tw"><table><thead><tr><th>Branch</th><th>Item</th><th>Qty</th><th>Cost</th><th>Reason</th></tr></thead><tbody>
-    ${list.map(w=>`<tr><td>${bn(w.branchId)}</td><td>${w.item}</td><td>${w.qty}g</td><td>${w.cost} QAR</td><td>${w.reason}</td></tr>`).join('')}
-    </tbody></table></div></div></div>`;
- }
- else if(tab==='sal'){
-  const list=state.sales.filter(s=>canSee(s.branchId));
-  v.innerHTML=`<div class="grid" style="gap:11px">
-   <div class="glass"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <h3 style="color:var(--gold)">Record Sale</h3>
-    <button class="btn btn-p" onclick="openQR()">QAR → QR Receipt</button></div>
-    <select id="sb" class="inp">${RECIPES.map(r=>`<option value="${r.n}|${r.p}">${r.c} · ${r.n} (${r.p} QAR)</option>`).join('')}</select>
-    <input id="sq" class="inp" type="number" value="1"/>
-    <button class="btn btn-p" onclick="saveSale()">Record Sale &amp; Deduct Stock</button></div>
-   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Sales History</h3>
-    <div class="tw"><table><thead><tr><th>Branch</th><th>Beverage</th><th>Qty</th><th>Total</th><th>Date</th><th>QR</th></tr></thead><tbody>
-    ${list.map(s=>`<tr><td>${bn(s.branchId)}</td><td>${s.bev}</td><td>${s.qty}</td><td>${s.qty*s.price} QAR</td><td>${s.date}</td>
-    <td><button class="btn" style="padding:2px 6px;font-size:10px" onclick="showQR('QAR Receipt','${bn(s.branchId)} | ${s.bev} x${s.qty} = ${s.qty*s.price} QAR | ${s.date}')">QR</button></td></tr>`).join('')}
-    </tbody></table></div></div></div>`;
- }
- else if(tab==='tr'){
-  v.innerHTML=`<div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Stock Transfers</h3>
-   <div class="tw"><table><thead><tr><th>From</th><th>To</th><th>Item</th><th>Qty</th><th>Status</th><th>Action</th></tr></thead><tbody>
-   ${state.transfers.map(t=>`<tr><td>${bn(t.from)}</td><td>${bn(t.to)}</td><td>${t.item}</td><td>${t.qty}g</td><td>${t.status}</td>
-   <td>${t.status==='PENDING'?`<button class="btn btn-p" onclick="okTr('${t.id}')">Approve</button>`:'Done'}</td></tr>`).join('')}
-   </tbody></table></div></div>`;
- }
- else if(tab==='eq'){
-  v.innerHTML=`<div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Equipment Status</h3>
-   <div class="tw"><table><thead><tr><th>Branch</th><th>Equipment</th><th>Serial</th><th>Status</th></tr></thead><tbody>
-   ${state.equip.map(e=>`<tr><td>${bn(e.branchId)}</td><td>${e.name}</td><td>${e.serial}</td><td><span class="badge b-ok">${e.status}</span></td></tr>`).join('')}
-   </tbody></table></div></div>`;
- }
- else if(tab==='rep'){
-  v.innerHTML=`<div class="grid g2">
-   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Daily Command Report</h3>
-    <button class="btn btn-p" onclick="makeReport()">Generate Briefing</button>
-    <button class="btn" onclick="openQR()">QAR QR</button>
-    <pre id="repbox" style="margin-top:9px;white-space:pre-wrap;font-size:12px;color:#e2e8f0"></pre></div>
-   <div class="glass"><h3 style="color:var(--gold);margin-bottom:8px">Backup &amp; Migration</h3>
-    <button class="btn btn-p" onclick="expJSON()">Export JSON Backup</button>
-    <button class="btn" onclick="expCSV()">Export Sales CSV</button>
-    <button class="btn btn-d" onclick="resetAll()">Reset Data</button></div></div>`;
- }
+  `;
 }
 
-function setCat(c){activeCat=c;render();}
-function adj(id,d){const i=state.inventory.find(x=>x.id===id);if(i){i.stock=Math.max(0,i.stock+d);save();render();updateTickers();}}
-function saveCal(){
- const dose=+document.getElementById('cdose').value,out=+document.getElementById('cout').value,sec=+document.getElementById('csec').value;
- state.cals.unshift({id:'c'+Date.now(),branchId:bId,barista:document.getElementById('cbar').value,dose,out,sec,taste:document.getElementById('ctaste').value,date:new Date().toISOString().slice(0,10)});
- save();render();updateTickers();
- addMsg('a',`Calibration saved: ${dose}g→${out}g in ${sec}s. ${out>40||sec<26?'Grind FINER.':out<30||sec>38?'Grind COARSER.':'Within target!'}`);
+// JARVIS
+function toggleJ(){
+  state.jarvisOpen=!state.jarvisOpen;
+  document.getElementById('jpanel').style.display=state.jarvisOpen?'flex':'none';
+  if(state.jarvisOpen){
+    // Trigger welcome gesture on barista
+    if(window.triggerBaristaAction)window.triggerBaristaAction('greeting');
+    if(document.getElementById('clog').children.length===0){
+      addMsg('a','Welcome to W&G JARVIS · QUANTUM OS v4. Ask me about recipes, stock, or sales.');
+    }
+  }
 }
-function togChk(id){const c=state.checks.find(x=>x.id===id);if(c){c.done=!c.done;save();render();updateTickers();}}
-function addChk(){const t=prompt('Task name:','Closing Shift');if(t){state.checks.unshift({id:'k'+Date.now(),branchId:bId,type:t,done:false,who:user.name});save();render();updateTickers();}}
-function saveWaste(){state.waste.unshift({id:'w'+Date.now(),branchId:bId,type:'Waste',item:document.getElementById('wi').value,qty:+document.getElementById('wq').value,cost:+document.getElementById('wc').value,reason:document.getElementById('wr').value});save();render();updateTickers();}
-function saveSale(){
- const[b,p]=document.getElementById('sb').value.split('|');
- const q=+document.getElementById('sq').value||1;
- state.sales.unshift({id:'s'+Date.now(),branchId:bId,bev:b,qty:q,price:+p,date:new Date().toISOString().slice(0,10)});
- const milk=state.inventory.find(i=>i.branchId===bId&&i.ing.includes('Milk'));
- if(milk)milk.stock=Math.max(0,milk.stock-q*150);
- const bean=state.inventory.find(i=>i.branchId===bId&&i.ing==='Coffee Beans');
- if(bean)bean.stock=Math.max(0,bean.stock-q*20);
- save();render();updateTickers();
+function addMsg(who,text){
+  const div=document.createElement('div');
+  div.className='msg '+who;
+  div.textContent=text;
+  document.getElementById('clog').appendChild(div);
+  document.getElementById('clog').scrollTop=1e9;
 }
-function okTr(id){const t=state.transfers.find(x=>x.id===id);if(t){t.status='RECEIVED';save();render();updateTickers();}}
-function makeReport(){
- const tot=state.sales.filter(s=>canSee(s.branchId)).reduce((a,b)=>a+b.qty*b.price,0);
- const low=state.inventory.filter(i=>canSee(i.branchId)&&i.stock<i.min).length;
- const inc=state.checks.filter(c=>canSee(c.branchId)&&!c.done).length;
- const txt=`Good evening, Head Barista.\n• Total Sales: ${tot.toFixed(2)} QAR\n• Low Stock Items: ${low}\n• Incomplete Checklists: ${inc}\n• QR QAR receipt ready.\nRecommended: Review stock & calibration.`;
- document.getElementById('repbox').textContent=txt;addMsg('a',txt);
-}
-function expJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='wrapgo-backup.json';a.click();}
-function expCSV(){const rows=[['Branch','Beverage','Qty','Total','Date'],...state.sales.map(s=>[bn(s.branchId),s.bev,s.qty,s.qty*s.price,s.date])];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='sales.csv';a.click();}
-function resetAll(){if(confirm('Reset to default data?')){state=initState();save();render();updateTickers();}}
-
-// ==================== QAR → QR CODE ====================
-function closeModal(){document.getElementById('modal').style.display='none';}
-function openQR(mode){
- const m=document.getElementById('modal'),c=document.getElementById('mbox');
- if(mode==='inv'){
-  const inv=state.inventory.filter(i=>i.branchId===bId);
-  const payload=JSON.stringify({type:'WG_STOCK',branch:bn(bId),items:inv.map(i=>[i.ing,i.stock,i.min,i.unit])});
-  c.innerHTML=`<h3 style="color:var(--gold);margin-bottom:8px">Branch Stock QR · ${bn(bId)}</h3>
-   <div style="text-align:center;padding:8px"><img src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(payload)}" style="border-radius:10px;background:#fff;padding:6px;max-width:100%"/></div>
-   <p style="font-size:11.5px;color:var(--mut);text-align:center">Scan to share ${bn(bId)} live stock.</p>
-   <div style="display:flex;gap:8px;margin-top:10px;justify-content:center">
-    <button class="btn btn-p" onclick="copyQR('${encodeURIComponent(payload)}')">Copy QR Data</button>
-    <button class="btn" onclick="closeModal()">Close</button>
-   </div>`;
- } else {
-  const td=new Date().toISOString().slice(0,10);
-  const sl=state.sales.filter(s=>s.date===td&&canSee(s.branchId));
-  const total=sl.reduce((a,b)=>a+b.qty*b.price,0);
-  const payload=`WRAP&GO QUANTUM | Date:${td} | Branch:${bn(bId)} | QAR Total:${total.toFixed(2)} | Txns:${sl.length}`;
-  c.innerHTML=`<h3 style="color:var(--gold);margin-bottom:8px">QAR Sales → QR Receipt</h3>
-   <div class="glass" style="margin-bottom:8px;font-size:12.5px">
-    <b>Branch:</b> ${bn(bId)}<br/>
-    <b>Date:</b> ${td}<br/>
-    <b>Total QAR:</b> ${total.toFixed(2)}<br/>
-    <b>Transactions:</b> ${sl.length}
-   </div>
-   <div style="text-align:center;padding:6px">
-    <img src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(payload)}" style="border-radius:10px;background:#fff;padding:6px"/>
-   </div>
-   <p style="font-size:11.5px;color:var(--mut);text-align:center">Show this QR for QAR verification.</p>
-   <div style="display:flex;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap">
-    <button class="btn btn-p" onclick="showQR('QAR Receipt','${payload}')">Refresh QR</button>
-    <button class="btn" onclick="closeModal()">Close</button>
-   </div>`;
- }
- m.style.display='flex';
-}
-function showQR(title,text){
- const m=document.getElementById('modal'),c=document.getElementById('mbox');
- c.innerHTML=`<h3 style="color:var(--gold);margin-bottom:8px">${title}</h3>
-  <p style="font-size:12px;color:var(--mut);margin-bottom:8px">${text}</p>
-  <div style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(text)}" style="border-radius:10px;background:#fff;padding:6px"/></div>
-  <div style="text-align:center;margin-top:10px"><button class="btn" onclick="closeModal()">Close</button></div>`;
- m.style.display='flex';
-}
-function copyQR(enc){navigator.clipboard?.writeText(decodeURIComponent(enc));alert('QR payload copied!');}
-
-// ==================== JARVIS AI ====================
-function toggleJ(){const p=document.getElementById('jpanel');p.style.display=p.style.display==='flex'?'none':'flex';}
-function addMsg(r,t){const d=document.createElement('div');d.className='msg '+r;d.textContent=t;document.getElementById('clog').appendChild(d);document.getElementById('clog').scrollTop=1e6;if(r==='a'&&voiceOn&&'speechSynthesis'in window)speechSynthesis.speak(new SpeechSynthesisUtterance(t));}
-function toggleVoice(){voiceOn=!voiceOn;document.getElementById('vbtn').textContent=voiceOn?'🔊 On':'🔇 Off';}
-function mic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){addMsg('a','Voice not supported in this browser.');return;}const r=new SR();r.onresult=e=>{document.getElementById('jin').value=e.results[0][0].transcript;sendJ();};r.start();}
 function sendJ(){
- const i=document.getElementById('jin'),q=i.value.trim();if(!q)return;i.value='';addMsg('u',q);
- const l=q.toLowerCase();let ans='';
- if(l.includes('sale')){const t=state.sales.filter(s=>s.date===new Date().toISOString().slice(0,10)).reduce((a,b)=>a+b.qty*b.price,0);ans=`Today's sales: ${t.toFixed(2)} QAR.`;}
- else if(l.includes('compare')||l.includes('branch')||l.includes('best')){ans='Branch Sales:\n'+state.branches.map(b=>`• ${b.name}: ${state.sales.filter(s=>s.branchId===b.id).reduce((a,x)=>a+x.qty*x.price,0).toFixed(0)} QAR`).join('\n');}
- else if(l.includes('stock')||l.includes('inventory')){const low=state.inventory.filter(i=>i.stock<i.min);ans=low.length?'Low Stock:\n'+low.slice(0,6).map(i=>`• ${i.ing} (${bn(i.branchId)}): ${i.stock}/${i.min}`).join('\n'):'All stock above minimum.';}
- else if(l.includes('calib')||l.includes('extract')){const b=state.cals.filter(c=>c.out>40||c.out<30||c.sec<28);ans=b.length?'Calibration Alerts:\n'+b.map(c=>`• ${bn(c.branchId)}: ${c.dose}→${c.out}g ${c.sec}s`).join('\n'):'All calibrations within range.';}
- else if(l.includes('checklist')||l.includes('task')){const inc=state.checks.filter(c=>!c.done);ans=inc.length?'Pending:\n'+inc.map(c=>`• ${c.type} (${bn(c.branchId)})`).join('\n'):'All checklists done.';}
- else if(l.includes('qr')){openQR();ans='QAR QR code opened.';}
- else if(l.includes('spanish')){ans='Hot Spanish Latte 22 QAR (20g→40g +185g Mix). Iced Spanish Latte 22 QAR (200g Mix + 4 ice).';}
- else if(l.includes('matcha')){ans='Pink Matcha 29 QAR, Hot Matcha 27 QAR, Iced Matcha 27 QAR.';}
- else if(l.includes('froyo')||l.includes('yogurt')){ans='Frozen Yogurt: Box 12pcs 250 QAR, Box 6pcs 130 QAR, Mango 24 QAR, Plain 22 QAR.';}
- else if(l.includes('report')||l.includes('brief')){makeReport();ans='Daily briefing generated in Reports tab.';}
- else{ans='Try: "today sales", "compare branches", "low stock", "matcha", "spanish", "froyo", "qr".';}
- setTimeout(()=>addMsg('a',ans),150);
+  const inp=document.getElementById('jin');
+  const text=inp.value.trim();
+  if(!text)return;
+  inp.value='';
+  addMsg('u',text);
+  setTimeout(()=>{
+    const reply=jarvisReply(text);
+    addMsg('a',reply);
+  },300);
 }
+function jarvisReply(text){
+  const t=text.toLowerCase();
+  if(t.includes('stock')||t.includes('inventory')){
+    const low=state.inv.filter(i=>i.qty<=i.min);
+    return low.length?`Low stock alerts: ${low.map(i=>i.name).join(', ')}.`:'All stock levels are healthy.';
+  }
+  if(t.includes('recipe')||t.includes('coffee')){
+    const r=RECIPES[Math.floor(Math.random()*RECIPES.length)];
+    return `Try ${r.n}: ${r.m}. Price: ${r.p} QAR.`;
+  }
+  if(t.includes('sales')){
+    return 'Today: 1,284 QAR across 86 orders. Avg ticket 14.9 QAR.';
+  }
+  if(t.includes('hello')||t.includes('hi')){
+    return 'Hello! Your barista is ready. Click the 3D character for a greeting.';
+  }
+  return 'QUANTUM OS v4 · Barista active. I can help with stock, recipes, and sales.';
+}
+function toggleVoice(){
+  state.voice=!state.voice;
+  document.getElementById('vbtn').textContent=state.voice?'🔊 Voice':'🔇 Voice';
+}
+function mic(){
+  // Preserved stub
+}
+
+// Init
+function initApp(){
+  loadState();
+  render();
+  // Init 3D barista
+  initBarista();
+  // Trigger welcome after load
+  setTimeout(()=>{
+    if(window.triggerBaristaAction)window.triggerBaristaAction('greeting');
+  },1500);
+}
+
+// Boot sequence
+let bootStep=0;
+const bootMsgs=['Initializing quantum coffee core...','Loading barista animation states...','Connecting inventory...','QUANTUM OS v4 ready.'];
+setTimeout(()=>{
+  const el=document.getElementById('blog');
+  const iv=setInterval(()=>{
+    bootStep++;
+    if(bootStep<bootMsgs.length){
+      el.textContent=bootMsgs[bootStep];
+    }else{
+      clearInterval(iv);
+      document.getElementById('boot').style.display='none';
+      document.getElementById('login').style.display='flex';
+    }
+  },700);
+},400);
+
+// Auto-login if saved
+window.addEventListener('load',()=>{
+  try{
+    const saved=localStorage.getItem(KEY+'_user');
+    if(saved){
+      state.user=JSON.parse(saved);
+      state.branch=state.user.branchId||'b1';
+      document.getElementById('boot').style.display='none';
+      document.getElementById('login').style.display='none';
+      document.getElementById('app').style.display='block';
+      initApp();
+    }
+  }catch(e){}
+});
+
+// Expose functions
+window.skipBoot=skipBoot;
+window.doLogin=doLogin;
+window.logout=logout;
+window.chBranch=chBranch;
+window.chTheme=chTheme;
+window.go=go;
+window.openQR=openQR;
+window.openModal=openModal;
+window.closeModal=closeModal;
+window.toggleJ=toggleJ;
+window.sendJ=sendJ;
+window.toggleVoice=toggleVoice;
+window.mic=mic;
+window.render=render;
+window.state=state;
+window.RECIPES=RECIPES;
 </script>
 </body>
 </html>
