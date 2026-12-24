@@ -1,0 +1,15 @@
+{
+  "name": "Wrap & Go Quantum OS",
+  "short_name": "W&G Quantum",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080a0f",
+  "theme_color": "#c9a84c",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3129/3129244.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
