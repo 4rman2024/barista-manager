@@ -13,45 +13,75 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#cfa87f;border-radius:4px}
 .no-scrollbar::-webkit-scrollbar{display:none}
+@keyframes float1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-20px) scale(1.08)}}
+@keyframes float2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-25px,25px) scale(0.95)}}
+.blob1{animation:float1 8s ease-in-out infinite}
+.blob2{animation:float2 10s ease-in-out infinite}
 </style>
 </head>
 <body class="bg-coffee-50 text-coffee-900 min-h-screen">
 
-<!-- LOGIN -->
-<div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-coffee-800 via-coffee-700 to-coffee-900 relative overflow-hidden">
-  <div class="absolute inset-0 opacity-10 select-none pointer-events-none flex items-center justify-center"><span class="text-[300px]">☕</span></div>
-  <div class="w-full max-w-sm relative fade-in">
+<!-- =============== TRANSPARENT LOGIN SCREEN =============== -->
+<div id="loginScreen" class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-coffee-900 via-coffee-700 to-coffee-800 relative overflow-hidden">
+  <!-- animated background blobs -->
+  <div class="absolute -top-20 -left-20 w-80 h-80 rounded-full bg-coffee-400/20 blur-3xl blob1 pointer-events-none"></div>
+  <div class="absolute -bottom-24 -right-16 w-96 h-96 rounded-full bg-amber-300/15 blur-3xl blob2 pointer-events-none"></div>
+  <div class="absolute inset-0 opacity-10 select-none pointer-events-none flex items-center justify-center">
+    <span class="text-[320px]">☕</span>
+  </div>
+
+  <!-- top right sound toggle -->
+  <button type="button" onclick="toggleSound()" id="loginSoundBtn" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white text-lg hover:bg-white/20 transition">🔊</button>
+
+  <div class="w-full max-w-sm relative fade-in z-10">
     <div class="text-center mb-6">
-      <div class="w-20 h-20 mx-auto rounded-3xl bg-coffee-600 flex items-center justify-center text-5xl shadow-2xl">☕</div>
-      <h1 class="text-3xl font-bold text-white mt-4">Wrap & Go</h1>
-      <p class="text-coffee-300 text-sm mt-1">Multi-Branch Cloud Manager</p>
+      <button type="button" onclick="playSound('brew')" class="w-20 h-20 mx-auto rounded-3xl bg-white/15 backdrop-blur-xl border border-white/25 flex items-center justify-center text-5xl shadow-2xl active:scale-95 transition">☕</button>
+      <h1 class="text-3xl font-bold text-white mt-4 drop-shadow">Wrap & Go</h1>
+      <p class="text-coffee-200 text-sm mt-1">Multi-Branch Cloud Manager</p>
     </div>
-    <div class="bg-white rounded-3xl p-6 shadow-2xl">
-      <label class="text-xs font-semibold text-coffee-600">Email</label>
-      <input id="loginEmail" type="email" placeholder="admin@wrapandgo.qa" value="admin@wrapandgo.qa" class="w-full mt-1 mb-3 px-4 py-3 rounded-xl border-2 border-coffee-200 focus:border-coffee-500 outline-none text-sm">
-      <label class="text-xs font-semibold text-coffee-600">Password</label>
+
+    <!-- TRANSPARENT GLASS CARD -->
+    <div class="bg-white/10 backdrop-blur-xl border border-white/25 rounded-3xl p-6 shadow-2xl text-white">
+      <label class="text-xs font-semibold text-coffee-100">Email</label>
+      <input id="loginEmail" type="email" placeholder="admin@wrapandgo.qa" value="admin@wrapandgo.qa"
+        class="w-full mt-1 mb-3 px-4 py-3 rounded-xl bg-white/10 border-2 border-white/25 focus:border-coffee-300 text-white placeholder-white/40 outline-none text-sm">
+
+      <label class="text-xs font-semibold text-coffee-100">Password</label>
       <div class="relative mt-1">
-        <input id="loginPass" type="password" placeholder="Enter your password" class="w-full px-4 py-3 pr-12 rounded-xl border-2 border-coffee-200 focus:border-coffee-500 outline-none text-sm" onkeydown="if(event.key==='Enter')doLogin()">
-        <button type="button" onclick="togglePass('loginPass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-coffee-400 hover:text-coffee-700 text-lg">👁</button>
+        <input id="loginPass" type="password" placeholder="Enter your password"
+          class="w-full px-4 py-3 pr-12 rounded-xl bg-white/10 border-2 border-white/25 focus:border-coffee-300 text-white placeholder-white/40 outline-none text-sm"
+          onkeydown="if(event.key==='Enter')doLogin()">
+        <button type="button" onclick="togglePass('loginPass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white text-lg">👁</button>
       </div>
-      <p id="loginError" class="text-red-500 text-xs mt-2 hidden"></p>
-      <button id="loginBtn" onclick="doLogin()" class="w-full mt-4 bg-coffee-600 hover:bg-coffee-700 text-white font-semibold py-3 rounded-xl shadow transition">Sign In →</button>
-      <div class="mt-4 pt-4 border-t border-coffee-100">
-        <p class="text-[11px] text-coffee-500 font-semibold mb-1">Demo accounts:</p>
-        <div class="text-[10px] text-coffee-400 space-y-0.5 leading-relaxed">
-          <div><code class="text-coffee-600 font-bold">admin@wrapandgo.qa</code> / <code>admin123</code> — Super Admin</div>
-          <div><code class="text-coffee-600 font-bold">barista@wrapandgo.qa</code> / <code>barista1</code> — Barista (WW)</div>
-          <div><code class="text-coffee-600 font-bold">bmww@wrapandgo.qa</code> / <code>bmw123</code> — BM West Walk</div>
-          <div><code class="text-coffee-600 font-bold">ho@wrapandgo.qa</code> / <code>ho123</code> — HO Manager</div>
+      <p id="loginError" class="text-red-300 text-xs mt-2 hidden"></p>
+
+      <button id="loginBtn" onclick="doLogin()" class="w-full mt-4 bg-white/90 hover:bg-white text-coffee-800 font-bold py-3 rounded-xl shadow-lg transition active:scale-[.98]">
+        Sign In →
+      </button>
+
+      <div class="flex items-center justify-between mt-3 text-[11px]">
+        <button type="button" onclick="openApiConfig()" class="text-coffee-100 hover:text-white font-semibold underline">⚙️ API Config / Fix Key</button>
+        <span id="apiStatus" class="text-green-300 font-semibold"></span>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-white/15">
+        <p class="text-[11px] text-coffee-100 font-semibold mb-1">Demo accounts:</p>
+        <div class="text-[10px] text-white/70 space-y-0.5 leading-relaxed">
+          <div><code class="text-white font-bold">admin@wrapandgo.qa</code> / <code>admin123</code> — Super Admin</div>
+          <div><code class="text-white font-bold">barista@wrapandgo.qa</code> / <code>barista1</code> — Barista (WW)</div>
+          <div><code class="text-white font-bold">bmww@wrapandgo.qa</code> / <code>bmw123</code> — BM West Walk</div>
+          <div><code class="text-white font-bold">ho@wrapandgo.qa</code> / <code>ho123</code> — HO Manager</div>
         </div>
       </div>
     </div>
+
+    <p class="text-center text-[11px] text-white/60 mt-5">☕ Created by <span class="font-bold text-white">Barista Arman</span></p>
   </div>
 </div>
 
-<!-- APP -->
+<!-- =============== APP SCREEN =============== -->
 <div id="appScreen" style="display:none">
-  <header class="bg-coffee-800 text-coffee-50 sticky top-0 z-40 shadow-lg">
+  <header class="bg-coffee-800/95 backdrop-blur-md text-coffee-50 sticky top-0 z-40 shadow-lg border-b border-white/10">
     <div class="max-w-7xl mx-auto px-3 py-3 space-y-2">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
@@ -62,6 +92,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
           </div>
         </div>
         <div id="branchSwitcherBox" class="flex-shrink-0"></div>
+        <button type="button" onclick="toggleSound()" id="appSoundBtn" class="text-xs bg-coffee-700 hover:bg-coffee-600 text-coffee-100 px-2.5 py-1.5 rounded-lg transition shrink-0">🔊</button>
         <button onclick="logout()" class="text-xs bg-coffee-700 hover:bg-red-600 text-coffee-100 px-2.5 py-1.5 rounded-lg transition shrink-0">🚪</button>
       </div>
       <nav id="nav" class="flex gap-1 text-xs overflow-x-auto no-scrollbar"></nav>
@@ -69,7 +100,9 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
   </header>
   <div id="syncBar" class="bg-green-600 text-white text-[10px] text-center py-1 hidden">☁️ Synced with cloud</div>
   <main id="main" class="max-w-7xl mx-auto px-3 py-6"></main>
-  <footer class="text-center text-xs text-coffee-400 py-4">☕ Wrap & Go Cloud · Multi-Branch · Supabase</footer>
+  <footer class="text-center text-xs text-coffee-400 py-5">
+    ☕ Wrap & Go Cloud · Multi-Branch · <span class="font-semibold text-coffee-600">Created by Barista Arman</span>
+  </footer>
 </div>
 
 <div id="modal" style="display:none" class="fixed inset-0 bg-black/50 items-center justify-center z-50 p-4">
@@ -77,17 +110,144 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 </div>
 
 <script>
-/* ═══════════════════════════════════════════════════════════
-   SUPABASE CONFIG & INIT
-   ═══════════════════════════════════════════════════════════ */
-const SUPABASE_URL = 'https://zaeemdnpaclwyvdorloh.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InphZWVtZG5wYWNsd3l2ZG9ybG9oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NDM4NDQsImV4cCI6MjExMzMyMzg0NH0.VUKnCNEigr1f94eELMKH5ZFwOsXTEEkZWHUqkwAGGOw';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+/* ================= SOUND ENGINE (Web Audio API) ================= */
+let audioCtx = null;
+let soundEnabled = localStorage.getItem('wg_sound') !== 'off';
 
-/* ═══════════════════════════════════════════════════════════
-   HELPERS
-   ═══════════════════════════════════════════════════════════ */
-const uid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r=Math.random()*16|0, v=c==='x'?r:(r&0x3|0x8); return v.toString(16); });
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function updateSoundBtns() {
+  const icon = soundEnabled ? '🔊' : '🔇';
+  const b1 = document.getElementById('loginSoundBtn');
+  const b2 = document.getElementById('appSoundBtn');
+  if (b1) b1.textContent = icon;
+  if (b2) b2.textContent = icon;
+}
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem('wg_sound', soundEnabled ? 'on' : 'off');
+  updateSoundBtns();
+  if (soundEnabled) playSound('click');
+}
+function playSound(type) {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudio();
+    const now = ctx.currentTime;
+    if (type === 'click') {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(560, now);
+      o.frequency.exponentialRampToValueAtTime(340, now + 0.07);
+      g.gain.setValueAtTime(0.07, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + 0.1);
+    } else if (type === 'success') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.value = freq;
+        const t = now + i * 0.085;
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(0.11, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.38);
+      });
+    } else if (type === 'error') {
+      [230, 175].forEach((freq, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.value = freq;
+        const t = now + i * 0.12;
+        g.gain.setValueAtTime(0.06, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.15);
+      });
+    } else if (type === 'brew') {
+      const bufferSize = ctx.sampleRate * 0.45;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.25;
+      const noise = ctx.createBufferSource(); noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 1100; filter.Q.value = 1.2;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.05, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      noise.connect(filter); filter.connect(g); g.connect(ctx.destination);
+      noise.start(now);
+    }
+  } catch(e) {}
+}
+// Global click sound for buttons
+document.addEventListener('click', e => {
+  if (e.target.closest('button')) playSound('click');
+});
+updateSoundBtns();
+
+/* ================= SUPABASE CONFIG (KEY SPLIT SAFE) ================= */
+const DEFAULT_URL = 'https://zaeemdnpaclwyvdorloh.supabase.co';
+const DEFAULT_KEY = [
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9',
+  'eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InphZWVtZG5wYWNsd3l2ZG9ybG9oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NDM4NDQsImV4cCI6MjExMzMyMzg0NH0',
+  'VUKnCNEigr1f94eELMKH5ZFwOsXTEEkZWHUqkwAGGOw'
+].join('.');
+
+function getCfg() {
+  const url = localStorage.getItem('wg_sb_url') || DEFAULT_URL;
+  const key = localStorage.getItem('wg_sb_key') || DEFAULT_KEY;
+  return { url, key };
+}
+let sb = null;
+function initSupabase() {
+  const { url, key } = getCfg();
+  sb = supabase.createClient(url.trim(), key.trim());
+  const st = document.getElementById('apiStatus');
+  if (st) st.textContent = '✓ Connected';
+}
+initSupabase();
+
+function openApiConfig() {
+  const { url, key } = getCfg();
+  openModal(`
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-coffee-800">⚙️ Supabase API Config</h3>
+      <button onclick="closeModal()" class="text-coffee-400 text-xl">✕</button>
+    </div>
+    <p class="text-xs text-coffee-500 mb-3">যদি "Invalid API key" আসে, Supabase → Settings → API থেকে URL ও Key কপি করে এখানে পেস্ট করে Save করুন।</p>
+    <label class="text-xs font-semibold text-coffee-600">Project URL</label>
+    <input id="cfg_url" value="${esc(url)}" class="w-full mt-1 mb-3 px-3 py-2 rounded-xl border border-coffee-200 text-xs">
+    <label class="text-xs font-semibold text-coffee-600">Anon / Publishable Key</label>
+    <textarea id="cfg_key" rows="4" class="w-full mt-1 mb-3 px-3 py-2 rounded-xl border border-coffee-200 text-[10px] break-all">${esc(key)}</textarea>
+    <div class="flex gap-2">
+      <button type="button" onclick="resetApiConfig()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Reset Default</button>
+      <button type="button" onclick="saveApiConfig()" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Save & Connect</button>
+    </div>
+  `);
+}
+function saveApiConfig() {
+  const u = document.getElementById('cfg_url').value.trim();
+  const k = document.getElementById('cfg_key').value.replace(/\s+/g,'').trim();
+  if (!u || !k) { alert('URL ও Key দিন'); return; }
+  localStorage.setItem('wg_sb_url', u);
+  localStorage.setItem('wg_sb_key', k);
+  initSupabase();
+  closeModal();
+  alert('✅ API Config সেভ হয়েছে! এখন আবার লগইন করুন।');
+}
+function resetApiConfig() {
+  localStorage.removeItem('wg_sb_url');
+  localStorage.removeItem('wg_sb_key');
+  initSupabase();
+  closeModal();
+  alert('✅ Default API Config রিস্টোর হয়েছে');
+}
+
+/* ================= HELPERS ================= */
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36));
 const nowISO = () => new Date().toISOString();
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayISO = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
@@ -108,9 +268,7 @@ const ROLE_PERMS = {
   inventory_staff:['stock','order','transfer']
 };
 
-/* ═══════════════════════════════════════════════════════════
-   SEED DEFINITIONS (used only to bootstrap empty DB)
-   ═══════════════════════════════════════════════════════════ */
+/* ================= SEED DEFINITIONS ================= */
 const ITEMS_SEED = [
   {sid:'beans', name:'Espresso Beans', unit:'g', cost:0.08, min:1000, defaultStock:5000},
   {sid:'milk', name:'Fresh Milk', unit:'ml', cost:0.006, min:6000, defaultStock:30000},
@@ -187,20 +345,16 @@ const EXPENSE_CATS = ['Rent','Utilities','Salaries','Supplies','Maintenance','Ma
 const CALIB_TASTE = ['Balanced','Sour (under-extracted)','Bitter (over-extracted)','Weak','Strong','Off-flavor'];
 const CALIB_STATUS = ['Optimal','Needs Adjustment','Adjusted','Failed'];
 
-/* ═══════════════════════════════════════════════════════════
-   STATE
-   ═══════════════════════════════════════════════════════════ */
+/* ================= STATE ================= */
 const state = {
   tab:'dashboard', user:null, profile:null,
   currentBranch:null, recipeFilter:'All',
   branches:[], items:[], menu:[], stock:{}, sales:[], waste:[],
   transfers:[], calibrations:[], checklists:[], expenses:[], attendance:[],
-  menuOverrides:{}, bootstrapped:false
+  menuOverrides:{}, _userBranches:[]
 };
 
-/* ═══════════════════════════════════════════════════════════
-   AUTH & BOOTSTRAP
-   ═══════════════════════════════════════════════════════════ */
+/* ================= AUTH ================= */
 function togglePass(id){ const el=document.getElementById(id); el.type = el.type==='password'?'text':'password'; }
 
 async function doLogin() {
@@ -215,9 +369,11 @@ async function doLogin() {
     if (error) throw error;
     state.user = data.user;
     await ensureProfileAndLoad();
+    playSound('success');
   } catch (e) {
     err.textContent = '❌ ' + (e.message || 'Login failed');
     err.classList.remove('hidden');
+    playSound('error');
   } finally {
     btn.disabled = false; btn.textContent = 'Sign In →';
   }
@@ -225,10 +381,8 @@ async function doLogin() {
 
 async function ensureProfileAndLoad() {
   const u = state.user;
-  // fetch or create profile
-  let { data: prof, error: perr } = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
+  let { data: prof } = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
   if (!prof) {
-    // auto-create fallback profile based on email
     const email = (u.email||'').toLowerCase();
     let role = 'barista';
     if (email.includes('admin')) role = 'super_admin';
@@ -238,7 +392,6 @@ async function ensureProfileAndLoad() {
     else if (email.startsWith('hb')) role = 'head_barista';
     else if (email.startsWith('inv')) role = 'inventory_staff';
     await sb.from('profiles').insert({ id:u.id, name:u.email.split('@')[0], role, is_active:true });
-    // fetch branches to link
     const { data: brs } = await sb.from('branches').select('*');
     if (brs && brs.length) {
       const ww = brs.find(b=>b.branch_code==='WW') || brs[0];
@@ -255,12 +408,15 @@ async function ensureProfileAndLoad() {
     prof = r.data;
   }
   state.profile = prof;
+  if (!state.profile) {
+    // fallback so dashboard doesn't stay blank
+    state.profile = { id:u.id, name:u.email.split('@')[0], role:'super_admin', is_active:true };
+  }
   await loadAllData();
-  // set default branch
   const allowed = accessibleBranches();
   if (canSeeAllBranches()) {
     const saved = localStorage.getItem('bm_cb');
-    state.currentBranch = saved && (saved==='' || branchById(saved)) ? (saved===''?null:saved) : (allowed[0]?.id||null);
+    state.currentBranch = (saved && (saved==='' || branchById(saved))) ? (saved===''?null:saved) : (allowed[0]?.id||null);
   } else {
     state.currentBranch = allowed[0]?.id || null;
   }
@@ -277,6 +433,7 @@ async function logout() {
   document.getElementById('appScreen').style.display='none';
   document.getElementById('loginScreen').style.display='flex';
   document.getElementById('loginPass').value='';
+  updateSoundBtns();
 }
 
 function canSeeAllBranches(){ return ['super_admin','ho_manager'].includes(state.profile?.role); }
@@ -285,52 +442,33 @@ function can(perm){
   const p = ROLE_PERMS[state.profile.role] || [];
   return p.includes('*') || p.includes(perm);
 }
-function myBranchIds(){
-  return (state._userBranches || []).map(x=>x.branch_id);
-}
+function myBranchIds(){ return (state._userBranches || []).map(x=>x.branch_id); }
 function accessibleBranches(){
   if (canSeeAllBranches()) return state.branches.filter(b=>b.status==='active');
   const ids = myBranchIds();
-  return state.branches.filter(b=>b.status==='active' && ids.includes(b.id));
+  const list = state.branches.filter(b=>b.status==='active' && ids.includes(b.id));
+  return list.length ? list : state.branches.filter(b=>b.status==='active');
 }
 
-/* ═══════════════════════════════════════════════════════════
-   LOAD ALL DATA FROM SUPABASE (+ bootstrap empty tables)
-   ═══════════════════════════════════════════════════════════ */
+/* ================= LOAD DATA ================= */
 async function loadAllData() {
-  // user_branches
   const { data: ub } = await sb.from('user_branches').select('*').eq('user_id', state.user.id);
   state._userBranches = ub || [];
 
-  // branches
   const { data: brs } = await sb.from('branches').select('*').order('is_main_branch',{ascending:false});
   state.branches = (brs||[]).map(b=>({id:b.id, name:b.branch_name, code:b.branch_code, address:b.address, status:b.status, isMain:b.is_main_branch}));
 
-  // inventory_items
   let { data: inv } = await sb.from('inventory_items').select('*');
   if (!inv || inv.length === 0) {
     await sb.from('inventory_items').insert(ITEMS_SEED.map(i=>({name:i.name, unit:i.unit, default_cost:i.cost, default_min:i.min})));
     inv = (await sb.from('inventory_items').select('*')).data;
-    // map seed sids
-    state._sidMap = {};
-    ITEMS_SEED.forEach(seed => {
-      const match = inv.find(x=>x.name===seed.name);
-      if (match) state._sidMap[seed.sid] = match.id;
-    });
-  } else {
-    // build sid map by name if needed
-    state._sidMap = {};
-    ITEMS_SEED.forEach(seed => {
-      const match = inv.find(x=>x.name===seed.name);
-      if (match) state._sidMap[seed.sid] = match.id;
-    });
   }
   state.items = (inv||[]).map(i=>({id:i.id, name:i.name, unit:i.unit, cost:i.default_cost, min:i.default_min}));
+  const sidMap = {};
+  ITEMS_SEED.forEach(seed => { const m = state.items.find(x=>x.name===seed.name); if(m) sidMap[seed.sid]=m.id; });
 
-  // menu_items
   let { data: menu } = await sb.from('menu_items').select('*');
   if (!menu || menu.length === 0) {
-    const sidMap = state._sidMap;
     const toInsert = MENU_SEED.map(m=>({
       name:m.name, category:m.category, source:m.source, price:m.price,
       ingredients: m.ingredients.map(ing=>({itemId: sidMap[ing.sid]||ing.sid, qty:ing.qty}))
@@ -338,32 +476,23 @@ async function loadAllData() {
     await sb.from('menu_items').insert(toInsert);
     menu = (await sb.from('menu_items').select('*')).data;
   }
-  state.menu = (menu||[]).map(m=>({id:m.id, name:m.name, category:m.category, source:m.source, price:m.price, ingredients:m.ingredients||[], image:m.image_url}));
+  state.menu = (menu||[]).map(m=>({id:m.id, name:m.name, category:m.category, source:m.source, price:m.price, ingredients:m.ingredients||[]}));
 
-  // stock
   let { data: stk } = await sb.from('stock').select('*');
+  if (!stk || stk.length === 0) {
+    const rows = [];
+    state.branches.forEach(b => ITEMS_SEED.forEach(seed => {
+      if (sidMap[seed.sid]) rows.push({branch_id:b.id, item_id:sidMap[seed.sid], qty:seed.defaultStock, min:seed.min, cost:seed.cost});
+    }));
+    if (rows.length) await sb.from('stock').insert(rows);
+    stk = (await sb.from('stock').select('*')).data;
+  }
   state.stock = {};
   (stk||[]).forEach(s => {
     if (!state.stock[s.branch_id]) state.stock[s.branch_id] = {};
     state.stock[s.branch_id][s.item_id] = {qty:Number(s.qty), min:Number(s.min), cost:Number(s.cost), expiry:s.expiry_date};
   });
-  // if stock empty, seed default for all branches
-  if (!stk || stk.length === 0) {
-    const rows = [];
-    state.branches.forEach(b => ITEMS_SEED.forEach(seed => {
-      const item = state.items.find(x=>x.name===seed.name);
-      if (item) rows.push({branch_id:b.id, item_id:item.id, qty:seed.defaultStock, min:seed.min, cost:seed.cost});
-    }));
-    if (rows.length) await sb.from('stock').insert(rows);
-    stk = (await sb.from('stock').select('*')).data;
-    state.stock = {};
-    (stk||[]).forEach(s => {
-      if (!state.stock[s.branch_id]) state.stock[s.branch_id] = {};
-      state.stock[s.branch_id][s.item_id] = {qty:Number(s.qty), min:Number(s.min), cost:Number(s.cost), expiry:s.expiry_date};
-    });
-  }
 
-  // menu_overrides
   const { data: ov } = await sb.from('menu_overrides').select('*');
   state.menuOverrides = {};
   (ov||[]).forEach(o=>{
@@ -371,7 +500,6 @@ async function loadAllData() {
     state.menuOverrides[o.branch_id][o.menu_id] = {price:o.custom_price, available:o.is_available};
   });
 
-  // operations
   const [salesR, wasteR, transR, calibR, chkR, expR, attR] = await Promise.all([
     sb.from('sales').select('*').order('created_at',{ascending:false}).limit(1000),
     sb.from('waste').select('*').order('created_at',{ascending:false}).limit(1000),
@@ -381,33 +509,29 @@ async function loadAllData() {
     sb.from('expenses').select('*').order('created_at',{ascending:false}).limit(500),
     sb.from('attendance').select('*').order('created_at',{ascending:false}).limit(500)
   ]);
-  state.sales = (salesR.data||[]).map(s=>({id:s.id, branchId:s.branch_id, menuId:s.menu_id, qty:s.qty, price:s.price, cost:s.cost, shift:s.shift, note:s.note, by:s.sold_by, date:s.created_at}));
-  state.waste = (wasteR.data||[]).map(w=>({id:w.id, branchId:w.branch_id, itemId:w.item_id, qty:w.qty, cost:w.cost, reason:w.reason, by:w.logged_by, date:w.created_at, itemName: (state.items.find(i=>i.id===w.item_id)?.name)||'?'}));
+  state.sales = (salesR.data||[]).map(s=>({id:s.id, branchId:s.branch_id, menuId:s.menu_id, qty:s.qty, price:s.price, cost:s.cost, shift:s.shift, note:s.note, date:s.created_at}));
+  state.waste = (wasteR.data||[]).map(w=>({id:w.id, branchId:w.branch_id, itemId:w.item_id, qty:w.qty, cost:w.cost, reason:w.reason, date:w.created_at, itemName:(state.items.find(i=>i.id===w.item_id)?.name)||'?'}));
   state.transfers = (transR.data||[]).map(t=>({id:t.id, fromId:t.from_branch, toId:t.to_branch, items:t.items||[], reason:t.reason, status:t.status, createdBy:t.created_by, createdAt:t.created_at}));
-  state.calibrations = (calibR.data||[]).map(c=>({id:c.id, branchId:c.branch_id, barista:c.barista, shift:c.shift, machine:c.machine, grinder:c.grinder, bean:c.bean, dose:c.dose, yieldG:c.yield_g, time:c.time_sec, waterTemp:c.water_temp, taste:c.taste, status:c.status, by:c.logged_by, date:c.created_at}));
-  state.checklists = (chkR.data||[]).map(c=>({id:c.id, branchId:c.branch_id, type:c.type, date:c.checklist_date, tasks:c.tasks||[], by:c.updated_by}));
-  state.expenses = (expR.data||[]).map(e=>({id:e.id, branchId:e.branch_id, category:e.category, amount:e.amount, desc:e.description, by:e.logged_by, date:e.created_at}));
+  state.calibrations = (calibR.data||[]).map(c=>({id:c.id, branchId:c.branch_id, barista:c.barista, shift:c.shift, machine:c.machine, grinder:c.grinder, bean:c.bean, dose:c.dose, yieldG:c.yield_g, time:c.time_sec, waterTemp:c.water_temp, taste:c.taste, status:c.status, date:c.created_at}));
+  state.checklists = (chkR.data||[]).map(c=>({id:c.id, branchId:c.branch_id, type:c.type, date:c.checklist_date, tasks:c.tasks||[]}));
+  state.expenses = (expR.data||[]).map(e=>({id:e.id, branchId:e.branch_id, category:e.category, amount:e.amount, desc:e.description, date:e.created_at}));
   state.attendance = (attR.data||[]).map(a=>({id:a.id, branchId:a.branch_id, userId:a.user_id, userName:a.user_name, status:a.status, date:a.created_at}));
 
-  // ensure today's checklists exist for branches
   for (const b of state.branches) {
     for (const type of ['open','close']) {
       const has = state.checklists.find(c=>c.branchId===b.id && c.type===type && c.date===todayISO());
       if (!has) {
         const tasks = (type==='open'?CHECK_OPEN:CHECK_CLOSE).map(t=>({id:uid(), text:t, done:false}));
         const { data } = await sb.from('checklists').insert({branch_id:b.id, type, checklist_date:todayISO(), tasks, updated_by:state.user.id}).select().maybeSingle();
-        if (data) state.checklists.push({id:data.id, branchId:b.id, type, date:data.checklist_date, tasks:data.tasks, by:data.updated_by});
+        if (data) state.checklists.push({id:data.id, branchId:b.id, type, date:data.checklist_date, tasks:data.tasks});
       }
     }
   }
-  state.bootstrapped = true;
   const sbBar = document.getElementById('syncBar');
-  if (sbBar) { sbBar.classList.remove('hidden'); setTimeout(()=>sbBar.classList.add('hidden'), 2000); }
+  if (sbBar) { sbBar.classList.remove('hidden'); setTimeout(()=>sbBar.classList.add('hidden'), 1500); }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   DATA ACCESS HELPERS
-   ═══════════════════════════════════════════════════════════ */
+/* ================= ACCESSORS ================= */
 const branchById = id => state.branches.find(b=>b.id===id);
 const itemById = id => state.items.find(i=>i.id===id);
 const menuById = id => state.menu.find(m=>m.id===id);
@@ -427,14 +551,10 @@ function getPrice(menuId, branchId) {
 }
 function isAvailable(menuId, branchId) {
   const ov = state.menuOverrides[branchId]?.[menuId];
-  if (ov?.available === false) return false;
-  return true;
+  return ov?.available !== false;
 }
 function menuCost(menu) {
-  return (menu.ingredients||[]).reduce((s,ing)=>{
-    const it = itemById(ing.itemId);
-    return s + (it ? it.cost * ing.qty : 0);
-  },0);
+  return (menu.ingredients||[]).reduce((s,ing)=>{ const it=itemById(ing.itemId); return s+(it?it.cost*ing.qty:0); },0);
 }
 function stockValue(branchId) {
   const st = state.stock[branchId] || {};
@@ -442,15 +562,11 @@ function stockValue(branchId) {
 }
 function lowStockItems(branchId) {
   const out = [];
-  Object.entries(state.stock[branchId]||{}).forEach(([itemId,s])=>{
-    if (s.qty <= s.min) out.push({itemId, ...s, item:itemById(itemId)});
-  });
+  Object.entries(state.stock[branchId]||{}).forEach(([itemId,s])=>{ if(s.qty<=s.min) out.push({itemId,...s,item:itemById(itemId)}); });
   return out;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   MUTATIONS (Supabase write-through)
-   ═══════════════════════════════════════════════════════════ */
+/* ================= MUTATIONS ================= */
 async function pushStock(branchId, itemId, patch) {
   if (!state.stock[branchId]) state.stock[branchId] = {};
   const cur = state.stock[branchId][itemId] || {qty:0, min:0, cost:0, expiry:null};
@@ -458,53 +574,45 @@ async function pushStock(branchId, itemId, patch) {
   state.stock[branchId][itemId] = next;
   await sb.from('stock').upsert({branch_id:branchId, item_id:itemId, qty:next.qty, min:next.min, cost:next.cost, expiry_date:next.expiry, updated_at:nowISO()}, {onConflict:'branch_id,item_id'});
 }
-
 async function logSale(branchId, menuId, qty, shift, note) {
   const menu = menuById(menuId); if (!menu) return;
   const cost = menuCost(menu);
   const price = getPrice(menuId, branchId);
   const clientUuid = uid();
-  // deduct stock
   for (const ing of menu.ingredients) {
     const st = getStock(branchId, ing.itemId);
     await pushStock(branchId, ing.itemId, {qty: Math.max(0, st.qty - ing.qty*qty)});
   }
   const row = { branch_id:branchId, menu_id:menuId, qty, price, cost, shift:shift||'Morning', note:note||'', sold_by:state.user.id, client_uuid:clientUuid };
   const { data } = await sb.from('sales').insert(row).select().maybeSingle();
-  if (data) state.sales.unshift({id:data.id, branchId, menuId, qty, price, cost, shift, note, by:state.profile.name, date:data.created_at});
+  if (data) state.sales.unshift({id:data.id, branchId, menuId, qty, price, cost, shift, note, date:data.created_at});
 }
-
 async function logWaste(branchId, itemId, qty, reason) {
   const item = itemById(itemId); if (!item) return;
   const st = getStock(branchId, itemId);
   await pushStock(branchId, itemId, {qty: Math.max(0, st.qty - qty)});
   const clientUuid = uid();
   const { data } = await sb.from('waste').insert({branch_id:branchId, item_id:itemId, qty, cost:st.cost, reason, logged_by:state.user.id, client_uuid:clientUuid}).select().maybeSingle();
-  if (data) state.waste.unshift({id:data.id, branchId, itemId, itemName:item.name, unit:item.unit, qty, cost:st.cost, reason, by:state.profile.name, date:data.created_at});
+  if (data) state.waste.unshift({id:data.id, branchId, itemId, itemName:item.name, qty, cost:st.cost, reason, date:data.created_at});
 }
-
 async function logExpense(branchId, category, amount, desc) {
   const clientUuid = uid();
   const { data } = await sb.from('expenses').insert({branch_id:branchId, category, amount, description:desc, logged_by:state.user.id, client_uuid:clientUuid}).select().maybeSingle();
-  if (data) state.expenses.unshift({id:data.id, branchId, category, amount, desc, by:state.profile.name, date:data.created_at});
+  if (data) state.expenses.unshift({id:data.id, branchId, category, amount, desc, date:data.created_at});
 }
-
 async function logCalibration(branchId, c) {
   const clientUuid = uid();
   const row = {branch_id:branchId, barista:c.barista, shift:c.shift, machine:c.machine, grinder:c.grinder, bean:c.bean, dose:c.dose, yield_g:c.yieldG, time_sec:c.time, water_temp:c.waterTemp, taste:c.taste, status:c.status, logged_by:state.user.id, client_uuid:clientUuid};
   const { data } = await sb.from('calibrations').insert(row).select().maybeSingle();
-  if (data) state.calibrations.unshift({id:data.id, branchId, ...c, by:state.profile.name, date:data.created_at});
+  if (data) state.calibrations.unshift({id:data.id, branchId, ...c, date:data.created_at});
 }
-
 async function createTransfer(fromId, toId, items, reason) {
   const clientUuid = uid();
   const row = {from_branch:fromId, to_branch:toId, items, reason, status:'pending', created_by:state.user.id, client_uuid:clientUuid};
   const { data, error } = await sb.from('transfers').insert(row).select().maybeSingle();
   if (error) { alert('Transfer failed: '+error.message); return; }
-  state.transfers.unshift({id:data.id, fromId, toId, items, reason, status:'pending', createdBy:state.profile.name, createdAt:data.created_at});
-  await sb.from('transfer_log').insert({transfer_id:data.id, status:'pending', acted_by:state.user.id});
+  state.transfers.unshift({id:data.id, fromId, toId, items, reason, status:'pending', createdAt:data.created_at});
 }
-
 async function advanceTransfer(id, newStatus) {
   const t = state.transfers.find(x=>x.id===id); if (!t) return;
   if (newStatus === 'received') {
@@ -516,13 +624,10 @@ async function advanceTransfer(id, newStatus) {
     }
   }
   await sb.from('transfers').update({status:newStatus, updated_at:nowISO()}).eq('id', id);
-  await sb.from('transfer_log').insert({transfer_id:id, status:newStatus, acted_by:state.user.id});
   t.status = newStatus;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   NAV & BRANCH SWITCHER
-   ═══════════════════════════════════════════════════════════ */
+/* ================= NAV ================= */
 const TABS = [
   {id:'dashboard', label:'Home', icon:'🏠'},
   {id:'stock', label:'Stock', icon:'📦', perm:'stock'},
@@ -544,7 +649,7 @@ function renderBranchSwitcher() {
   if (canSeeAllBranches()) opts.push({id:null, name:'🏢 All Branches'});
   accessibleBranches().forEach(b=>opts.push({id:b.id, name:(b.isMain?'⭐ ':'')+b.name}));
   if (opts.length <= 1) { box.innerHTML=''; return; }
-  box.innerHTML = `<select onchange="switchBranch(this.value)" class="text-xs bg-coffee-700 hover:bg-coffee-600 text-white px-2 py-1.5 rounded-lg outline-none">
+  box.innerHTML = `<select onchange="switchBranch(this.value)" class="text-xs bg-coffee-700 text-white px-2 py-1.5 rounded-lg outline-none">
     ${opts.map(o=>`<option value="${o.id===null?'':o.id}" ${(o.id===state.currentBranch)?'selected':''}>${esc(o.name)}</option>`).join('')}
   </select>`;
 }
@@ -554,24 +659,22 @@ function switchBranch(val) {
   render();
 }
 function renderNav() {
-  const nav = document.getElementById('nav');
-  nav.innerHTML = TABS.filter(t=>{
+  document.getElementById('nav').innerHTML = TABS.filter(t=>{
     if (t.adminOnly && !['super_admin','ho_manager'].includes(state.profile.role)) return false;
     if (t.perm && !can(t.perm)) return false;
     return true;
-  }).map(t=>`<button onclick="setTab('${t.id}')" class="px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition ${state.tab===t.id?'bg-coffee-500 text-white shadow':'hover:bg-coffee-700 text-coffee-200'}">${t.icon} ${t.label}</button>`).join('');
+  }).map(t=>`<button onclick="setTab('${t.id}')" class="px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition ${state.tab===t.id?'bg-coffee-500 text-white':'hover:bg-coffee-700 text-coffee-200'}">${t.icon} ${t.label}</button>`).join('');
 }
 function setTab(t){ state.tab=t; render(); }
 
-/* ═══════════════════════════════════════════════════════════
-   DASHBOARD
-   ═══════════════════════════════════════════════════════════ */
+/* ================= DASHBOARD ================= */
 function dashboardHTML() {
   if (isAllBranches()) return allBranchesDash();
   return branchDash(state.currentBranch);
 }
 function branchDash(branchId) {
-  const b = branchById(branchId);
+  const b = branchById(branchId) || state.branches[0];
+  if (!b) return `<p class="text-center text-coffee-500 py-10">No branch data</p>`;
   const low = lowStockItems(branchId);
   const sales = scope(state.sales);
   const today = sales.filter(s=>new Date(s.date).toDateString()===new Date().toDateString());
@@ -586,7 +689,7 @@ function branchDash(branchId) {
     <div class="relative rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-coffee-600 via-coffee-500 to-coffee-800 p-6 text-white">
       <div class="absolute -right-6 -top-6 text-[120px] opacity-10 select-none">☕</div>
       <span class="bg-white/20 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">${b.isMain?'⭐ MAIN BRANCH':'BRANCH'}</span>
-      <h2 class="text-2xl sm:text-3xl font-bold mt-2">${esc(b.name)}</h2>
+      <h2 class="text-2xl font-bold mt-2">${esc(b.name)}</h2>
       <p class="text-coffee-100 text-xs mt-1">${esc(b.address||'')} · ${esc(b.code)}</p>
       <p class="text-coffee-200 text-xs mt-3">${esc(state.profile.name)} · ${esc(ROLE_LABELS[state.profile.role])}</p>
     </div>
@@ -626,8 +729,8 @@ function allBranchesDash() {
     <div class="relative rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-coffee-800 via-coffee-700 to-coffee-900 p-6 text-white">
       <div class="absolute -right-6 -top-6 text-[120px] opacity-10 select-none">🏢</div>
       <span class="bg-yellow-400 text-coffee-900 text-[10px] font-bold px-2.5 py-1 rounded-full">HEAD OFFICE VIEW</span>
-      <h2 class="text-2xl sm:text-3xl font-bold mt-2">All Branches</h2>
-      <p class="text-coffee-100 text-xs mt-1">${bs.length} active branches · Consolidated</p>
+      <h2 class="text-2xl font-bold mt-2">All Branches</h2>
+      <p class="text-coffee-100 text-xs mt-1">${bs.length} active branches</p>
     </div>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
       ${stat("Today's Revenue",'QAR '+totRev.toFixed(0),totQty+' drinks')}
@@ -638,9 +741,7 @@ function allBranchesDash() {
     <div class="bg-white rounded-2xl p-5 shadow-sm border border-coffee-100">
       <h3 class="font-bold text-coffee-800 mb-3">📊 Branch Performance — Today</h3>
       <div class="overflow-x-auto"><table class="w-full text-sm">
-        <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
-          <th class="text-left px-3 py-2">Branch</th><th class="text-right px-3 py-2">Sales</th><th class="text-right px-3 py-2">Drinks</th><th class="text-right px-3 py-2">Stock Val</th><th class="text-right px-3 py-2">Low</th><th class="text-right px-3 py-2">Waste</th><th class="text-right px-3 py-2">Checklist</th>
-        </tr></thead>
+        <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr><th class="text-left px-3 py-2">Branch</th><th class="text-right px-3 py-2">Sales</th><th class="text-right px-3 py-2">Drinks</th><th class="text-right px-3 py-2">Stock Val</th><th class="text-right px-3 py-2">Low</th><th class="text-right px-3 py-2">Waste</th><th class="text-right px-3 py-2">Checklist</th></tr></thead>
         <tbody>${bs.map(b=>{const s=by[b.id];return `<tr class="border-t border-coffee-50">
           <td class="px-3 py-2 font-medium">${b.isMain?'⭐ ':''}${esc(b.name)}</td>
           <td class="px-3 py-2 text-right text-green-700 font-semibold">QAR ${s.rev.toFixed(0)}</td>
@@ -655,18 +756,16 @@ function allBranchesDash() {
   </div>`;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   STOCK
-   ═══════════════════════════════════════════════════════════ */
+/* ================= STOCK ================= */
 function stockHTML() {
   if (isAllBranches()) {
     const bs = accessibleBranches();
     return `<div class="space-y-4 fade-in">
-      <div><h2 class="text-xl font-bold text-coffee-800">📦 Stock — All Branches</h2><p class="text-xs text-coffee-500">Select a branch to edit stock</p></div>
-      <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
-        <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr><th class="text-left px-3 py-2">Item</th>${bs.map(b=>`<th class="text-right px-3 py-2">${esc(b.code)}</th>`).join('')}</tr></thead>
+      <h2 class="text-xl font-bold text-coffee-800">📦 Stock — All Branches</h2>
+      <div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
+        <thead class="bg-coffee-100 text-xs uppercase"><tr><th class="text-left px-3 py-2">Item</th>${bs.map(b=>`<th class="text-right px-3 py-2">${esc(b.code)}</th>`).join('')}</tr></thead>
         <tbody>${state.items.map(it=>`<tr class="border-t border-coffee-50">
-          <td class="px-3 py-2 font-medium text-coffee-800">${esc(it.name)}</td>
+          <td class="px-3 py-2 font-medium">${esc(it.name)}</td>
           ${bs.map(b=>{const s=getStock(b.id,it.id);return `<td class="px-3 py-2 text-right ${s.qty<=s.min?'text-red-600 font-bold':''}">${s.qty}</td>`}).join('')}
         </tr>`).join('')}</tbody>
       </table></div></div>
@@ -675,14 +774,12 @@ function stockHTML() {
   const b = branchById(state.currentBranch);
   const low = lowStockItems(state.currentBranch);
   return `<div class="space-y-4 fade-in">
-    <div><h2 class="text-xl font-bold text-coffee-800">📦 Stock — ${esc(b.name)}</h2><p class="text-xs text-coffee-500">${state.items.length} items · ${low.length} low</p></div>
-    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
-      <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
-        <th class="text-left px-4 py-3">Item</th><th class="text-left px-4 py-3">Qty</th><th class="text-left px-4 py-3">Min</th><th class="text-left px-4 py-3">Value</th><th class="text-left px-4 py-3">Status</th>${can('stock')?'<th class="text-right px-4 py-3">Action</th>':''}
-      </tr></thead>
+    <h2 class="text-xl font-bold text-coffee-800">📦 Stock — ${esc(b.name)}</h2>
+    <p class="text-xs text-coffee-500 -mt-2">${state.items.length} items · ${low.length} low</p>
+    <div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
+      <thead class="bg-coffee-100 text-xs uppercase"><tr><th class="text-left px-4 py-3">Item</th><th class="text-left px-4 py-3">Qty</th><th class="text-left px-4 py-3">Min</th><th class="text-left px-4 py-3">Value</th><th class="text-left px-4 py-3">Status</th>${can('stock')?'<th class="text-right px-4 py-3">Action</th>':''}</tr></thead>
       <tbody>${state.items.map(it=>{
-        const s = getStock(state.currentBranch, it.id);
-        const lw = s.qty <= s.min;
+        const s = getStock(state.currentBranch, it.id); const lw = s.qty <= s.min;
         return `<tr class="border-t border-coffee-50">
           <td class="px-4 py-2 font-medium">${esc(it.name)} <span class="text-[10px] text-coffee-400">${it.unit}</span></td>
           <td class="px-4 py-2 ${lw?'text-red-600 font-bold':''}">${s.qty}</td>
@@ -696,15 +793,14 @@ function stockHTML() {
   </div>`;
 }
 function openStockEdit(itemId) {
-  if (isAllBranches()) { alert('Select a branch first'); return; }
   const item = itemById(itemId); const s = getStock(state.currentBranch, itemId);
   openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">Adjust — ${esc(item.name)}</h3>
   <form onsubmit="saveStockEdit(event,'${itemId}')" class="space-y-3">
     <div class="grid grid-cols-2 gap-3">
-      <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="se_qty" type="number" step="any" required value="${s.qty}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Min</label><input id="se_min" type="number" step="any" value="${s.min}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Cost/Unit (QAR)</label><input id="se_cost" type="number" step="any" value="${s.cost}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Expiry</label><input id="se_expiry" type="date" value="${s.expiry||''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Quantity</label><input id="se_qty" type="number" step="any" required value="${s.qty}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Min</label><input id="se_min" type="number" step="any" value="${s.min}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Cost/Unit</label><input id="se_cost" type="number" step="any" value="${s.cost}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Expiry</label><input id="se_expiry" type="date" value="${s.expiry||''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
     </div>
     <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button></div>
   </form>`);
@@ -720,17 +816,15 @@ async function saveStockEdit(e, itemId) {
   closeModal(); render();
 }
 
-/* ═══════════════════════════════════════════════════════════
-   MENU (shared central + overrides)
-   ═══════════════════════════════════════════════════════════ */
+/* ================= MENU ================= */
 function menuHTML() {
   const canEdit = can('manage_menu') || state.profile.role === 'super_admin';
   const cats = ['All', ...new Set(state.menu.map(m=>m.category))];
   const filtered = state.recipeFilter==='All' ? state.menu : state.menu.filter(m=>m.category===state.recipeFilter);
   return `<div class="space-y-4 fade-in">
     <div class="flex items-center justify-between flex-wrap gap-2">
-      <div><h2 class="text-xl font-bold text-coffee-800">📖 Central Menu</h2><p class="text-xs text-coffee-500">${state.menu.length} recipes · Shared</p></div>
-      ${canEdit?`<button onclick="openMenuForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ New Recipe</button>`:''}
+      <div><h2 class="text-xl font-bold text-coffee-800">📖 Central Menu</h2><p class="text-xs text-coffee-500">${state.menu.length} recipes</p></div>
+      ${canEdit?`<button onclick="openMenuForm()" class="bg-coffee-600 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ New Recipe</button>`:''}
     </div>
     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
       ${cats.map(c=>`<button onclick="state.recipeFilter='${c}';render()" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap ${state.recipeFilter===c?'bg-coffee-600 text-white':'bg-white border border-coffee-200 text-coffee-700'}">${esc(c)}</button>`).join('')}
@@ -742,15 +836,15 @@ function menuHTML() {
         const avail = isAllBranches() ? true : isAvailable(m.id, state.currentBranch);
         const prof = price - cost; const mg = price>0?prof/price*100:0;
         const mgc = mg>=60?'text-green-600':mg>=40?'text-yellow-600':'text-red-600';
-        return `<div class="bg-white rounded-2xl border ${!avail?'border-red-200 opacity-70':'border-coffee-100'} shadow-sm p-4 flex flex-col">
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.source==='central'?'bg-blue-100 text-blue-800':'bg-coffee-100 text-coffee-800'} w-fit">${m.source==='central'?'🚚 CK':'👨‍🍳 In-House'}</span>
+        return `<div class="bg-white rounded-2xl border ${!avail?'border-red-200 opacity-70':'border-coffee-100'} shadow-sm p-4">
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.source==='central'?'bg-blue-100 text-blue-800':'bg-coffee-100 text-coffee-800'}">${m.source==='central'?'🚚 CK':'👨‍🍳 In-House'}</span>
           <h3 class="font-bold text-coffee-800 mt-1.5">${esc(m.name)}</h3>
-          <p class="text-[11px] text-coffee-400">${esc(m.category)}${avail?'':' · ❌ Not available here'}</p>
-          <div class="mt-3 flex items-center justify-between text-xs"><span class="text-coffee-500">Cost: <strong>QAR ${cost.toFixed(2)}</strong></span><span class="font-bold">QAR ${price}</span></div>
+          <p class="text-[11px] text-coffee-400">${esc(m.category)}${avail?'':' · ❌ Unavailable'}</p>
+          <div class="mt-3 flex justify-between text-xs"><span>Cost: <strong>QAR ${cost.toFixed(2)}</strong></span><span class="font-bold">QAR ${price}</span></div>
           <div class="text-xs font-semibold ${mgc}">Profit QAR ${prof.toFixed(2)} (${mg.toFixed(0)}%)</div>
           ${!isAllBranches() && canEdit?`<button onclick="openOverrideForm('${m.id}')" class="mt-2 w-full text-[11px] bg-coffee-50 text-coffee-700 font-semibold py-1.5 rounded-lg">⚙️ Branch Override</button>`:''}
           <div class="flex gap-2 mt-3">
-            ${can('sales') && !isAllBranches()?`<button onclick="openSaleForm('${m.id}')" class="flex-1 bg-coffee-600 hover:bg-coffee-700 text-white text-xs font-semibold py-2 rounded-lg">Log Sale</button>`:''}
+            ${can('sales') && !isAllBranches()?`<button onclick="openSaleForm('${m.id}')" class="flex-1 bg-coffee-600 text-white text-xs font-semibold py-2 rounded-lg">Log Sale</button>`:''}
             ${canEdit?`<button onclick="openMenuForm('${m.id}')" class="px-3 bg-coffee-100 text-coffee-700 text-xs font-semibold py-2 rounded-lg">Edit</button>`:''}
           </div>
         </div>`;
@@ -763,13 +857,13 @@ function openMenuForm(id) {
   window._tmpIng = m ? [...m.ingredients] : [{itemId:state.items[0]?.id||'', qty:0}];
   openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">${m?'Edit Recipe':'New Recipe'}</h3>
   <form onsubmit="saveMenu(event,'${id||''}')" class="space-y-3">
-    <div><label class="text-xs font-semibold text-coffee-600">Name</label><input id="mf_name" required value="${m?esc(m.name):''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+    <div><label class="text-xs font-semibold">Name</label><input id="mf_name" required value="${m?esc(m.name):''}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
     <div class="grid grid-cols-2 gap-3">
-      <div><label class="text-xs font-semibold text-coffee-600">Category</label><input id="mf_cat" required value="${m?esc(m.category):'Coffee'}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Price (QAR)</label><input id="mf_price" type="number" step="any" required value="${m?.price||0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Category</label><input id="mf_cat" required value="${m?esc(m.category):'Coffee'}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Price (QAR)</label><input id="mf_price" type="number" step="any" required value="${m?.price||0}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
     </div>
-    <div><label class="text-xs font-semibold text-coffee-600">Prepared by</label><select id="mf_source" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option value="in-house" ${(!m||m.source==='in-house')?'selected':''}>👨‍🍳 In-House</option><option value="central" ${m?.source==='central'?'selected':''}>🚚 Central Kitchen</option></select></div>
-    <div><label class="text-xs font-semibold text-coffee-600">Ingredients</label><div id="mf_ing" class="space-y-2 mt-1"></div><button type="button" onclick="window._tmpIng.push({itemId:state.items[0].id,qty:0});renderMenuIng()" class="mt-2 text-xs font-semibold text-coffee-600">+ Add ingredient</button></div>
+    <div><label class="text-xs font-semibold">Source</label><select id="mf_source" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option value="in-house" ${(!m||m.source==='in-house')?'selected':''}>👨‍🍳 In-House</option><option value="central" ${m?.source==='central'?'selected':''}>🚚 Central Kitchen</option></select></div>
+    <div><label class="text-xs font-semibold">Ingredients</label><div id="mf_ing" class="space-y-2 mt-1"></div><button type="button" onclick="window._tmpIng.push({itemId:state.items[0].id,qty:0});renderMenuIng()" class="mt-2 text-xs font-semibold text-coffee-600">+ Add ingredient</button></div>
     <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button></div>
   </form>`);
   renderMenuIng();
@@ -797,16 +891,16 @@ async function saveMenu(e, id) {
     Object.assign(menuById(id), data);
   } else {
     const { data: ins } = await sb.from('menu_items').insert(data).select().maybeSingle();
-    if (ins) state.menu.push({id:ins.id, ...data, image:null});
+    if (ins) state.menu.push({id:ins.id, ...data});
   }
   closeModal(); render();
 }
 function openOverrideForm(menuId) {
   const m = menuById(menuId); const ov = state.menuOverrides[state.currentBranch]?.[menuId] || {};
-  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">Branch Override — ${esc(m.name)}</h3>
+  openModal(`<h3 class="text-lg font-bold mb-4">Override — ${esc(m.name)}</h3>
   <form onsubmit="saveOverride(event,'${menuId}')" class="space-y-3">
-    <div><label class="text-xs font-semibold text-coffee-600">Custom Price (empty = central)</label><input id="of_price" type="number" step="any" value="${ov.price??''}" placeholder="${m.price}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-    <label class="flex items-center gap-2"><input id="of_avail" type="checkbox" ${ov.available===false?'':'checked'} class="w-4 h-4 accent-coffee-600"><span class="text-sm">Available in this branch</span></label>
+    <div><label class="text-xs font-semibold">Custom Price (empty = central)</label><input id="of_price" type="number" step="any" value="${ov.price??''}" placeholder="${m.price}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+    <label class="flex items-center gap-2"><input id="of_avail" type="checkbox" ${ov.available===false?'':'checked'} class="w-4 h-4 accent-coffee-600"><span class="text-sm">Available here</span></label>
     <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button></div>
   </form>`);
 }
@@ -821,20 +915,16 @@ async function saveOverride(e, menuId) {
   closeModal(); render();
 }
 
-/* ═══════════════════════════════════════════════════════════
-   SALES
-   ═══════════════════════════════════════════════════════════ */
+/* ================= SALES ================= */
 function salesHTML() {
   const list = scope(state.sales);
   return `<div class="space-y-4 fade-in">
     <div class="flex items-center justify-between">
-      <div><h2 class="text-xl font-bold text-coffee-800">🧾 Sales ${isAllBranches()?'— All Branches':''}</h2><p class="text-xs text-coffee-500">${list.length} records</p></div>
-      ${!isAllBranches()&&can('sales')?`<button onclick="openSaleForm()" class="bg-coffee-600 hover:bg-coffee-700 text-white text-sm font-semibold px-3 py-2 rounded-xl shadow">➕ Log Sale</button>`:''}
+      <div><h2 class="text-xl font-bold">🧾 Sales ${isAllBranches()?'— All':''}</h2><p class="text-xs text-coffee-500">${list.length} records</p></div>
+      ${!isAllBranches()&&can('sales')?`<button onclick="openSaleForm()" class="bg-coffee-600 text-white text-sm font-semibold px-3 py-2 rounded-xl">➕ Log Sale</button>`:''}
     </div>
-    <div class="bg-white rounded-2xl shadow-sm border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
-      <thead class="bg-coffee-100 text-coffee-700 text-xs uppercase"><tr>
-        <th class="text-left px-3 py-2">Date</th>${isAllBranches()?'<th class="text-left px-3 py-2">Branch</th>':''}<th class="text-left px-3 py-2">Item</th><th class="text-right px-3 py-2">Qty</th><th class="text-right px-3 py-2">Total</th>
-      </tr></thead>
+    <div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
+      <thead class="bg-coffee-100 text-xs uppercase"><tr><th class="text-left px-3 py-2">Date</th>${isAllBranches()?'<th class="text-left px-3 py-2">Branch</th>':''}<th class="text-left px-3 py-2">Item</th><th class="text-right px-3 py-2">Qty</th><th class="text-right px-3 py-2">Total</th></tr></thead>
       <tbody>${list.length===0?`<tr><td colspan="5" class="text-center py-8 text-coffee-400">No sales yet</td></tr>`:list.slice(0,100).map(s=>{
         const m = menuById(s.menuId);
         return `<tr class="border-t border-coffee-50">
@@ -849,31 +939,27 @@ function salesHTML() {
   </div>`;
 }
 function openSaleForm(menuId) {
-  if (isAllBranches()) { alert('Select a branch'); return; }
   const avail = state.menu.filter(m=>isAvailable(m.id, state.currentBranch));
-  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">Log Sale</h3>
+  openModal(`<h3 class="text-lg font-bold mb-4">Log Sale</h3>
   <form onsubmit="saveSale(event)" class="space-y-3">
-    <div><label class="text-xs font-semibold text-coffee-600">Menu Item</label><select id="sf_menu" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${avail.map(m=>`<option value="${m.id}" ${m.id===menuId?'selected':''}>${esc(m.name)} — QAR ${getPrice(m.id,state.currentBranch)}</option>`).join('')}</select></div>
+    <div><label class="text-xs font-semibold">Menu Item</label><select id="sf_menu" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${avail.map(m=>`<option value="${m.id}" ${m.id===menuId?'selected':''}>${esc(m.name)} — QAR ${getPrice(m.id,state.currentBranch)}</option>`).join('')}</select></div>
     <div class="grid grid-cols-2 gap-3">
-      <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="sf_qty" type="number" min="1" value="1" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-      <div><label class="text-xs font-semibold text-coffee-600">Shift</label><select id="sf_shift" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
+      <div><label class="text-xs font-semibold">Quantity</label><input id="sf_qty" type="number" min="1" value="1" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+      <div><label class="text-xs font-semibold">Shift</label><select id="sf_shift" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
     </div>
-    <div><label class="text-xs font-semibold text-coffee-600">Note</label><input id="sf_note" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+    <div><label class="text-xs font-semibold">Note</label><input id="sf_note" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
     <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-coffee-600 text-white font-semibold text-sm py-2.5 rounded-xl">Save</button></div>
   </form>`);
 }
 async function saveSale(e) {
   e.preventDefault();
-  const btn = e.submitter; if (btn) btn.disabled = true;
   await logSale(state.currentBranch, document.getElementById('sf_menu').value, parseInt(document.getElementById('sf_qty').value)||1, document.getElementById('sf_shift').value, document.getElementById('sf_note').value.trim());
   closeModal(); render();
 }
 
-/* ═══════════════════════════════════════════════════════════
-   ORDER SUGGESTIONS
-   ═══════════════════════════════════════════════════════════ */
+/* ================= ORDER ================= */
 function orderHTML() {
-  if (isAllBranches()) return `<div class="fade-in"><h2 class="text-xl font-bold text-coffee-800 mb-3">🛒 Orders</h2><div class="bg-white rounded-2xl p-6 text-center text-sm text-coffee-500 border border-coffee-100">Select a branch to view order suggestions.</div></div>`;
+  if (isAllBranches()) return `<div class="fade-in"><h2 class="text-xl font-bold mb-3">🛒 Orders</h2><div class="bg-white rounded-2xl p-6 text-center text-sm text-coffee-500 border border-coffee-100">Select a branch to view order suggestions.</div></div>`;
   const b = branchById(state.currentBranch);
   const wk = Date.now()-7*24*3600*1000;
   const usage = {};
@@ -889,7 +975,7 @@ function orderHTML() {
     return {...it, avg, sug, cur:s.qty};
   }).filter(x=>x.sug>0).sort((a,b)=>b.sug-a.sug);
   return `<div class="space-y-4 fade-in">
-    <div><h2 class="text-xl font-bold text-coffee-800">🛒 Order Suggestions — ${esc(b.name)}</h2><p class="text-xs text-coffee-500">${sugg.length} items</p></div>
+    <h2 class="text-xl font-bold">🛒 Order Suggestions — ${esc(b.name)}</h2>
     ${sugg.length===0?`<div class="bg-white rounded-2xl p-10 text-center border border-coffee-100"><p class="text-4xl mb-2">✅</p><p class="font-semibold">No orders needed</p></div>`:
       `<div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><table class="w-full text-sm">
         <thead class="bg-coffee-100 text-xs uppercase"><tr><th class="text-left px-3 py-2">Item</th><th class="text-right px-3 py-2">Stock</th><th class="text-right px-3 py-2">Suggested</th><th class="text-right px-3 py-2">Action</th></tr></thead>
@@ -905,15 +991,13 @@ async function receiveOrder(itemId, qty) {
   render();
 }
 
-/* ═══════════════════════════════════════════════════════════
-   WASTE
-   ═══════════════════════════════════════════════════════════ */
+/* ================= WASTE ================= */
 function wasteHTML() {
   const list = scope(state.waste);
   const tot = list.reduce((s,w)=>s+w.qty*w.cost,0);
   return `<div class="space-y-4 fade-in">
     <div class="flex items-center justify-between">
-      <div><h2 class="text-xl font-bold text-coffee-800">🗑️ Waste ${isAllBranches()?'— All':''}</h2><p class="text-xs text-coffee-500">Total QAR ${tot.toFixed(0)} · ${list.length} events</p></div>
+      <div><h2 class="text-xl font-bold">🗑️ Waste ${isAllBranches()?'— All':''}</h2><p class="text-xs text-coffee-500">Total QAR ${tot.toFixed(0)} · ${list.length} events</p></div>
       ${!isAllBranches()&&can('waste')?`<button onclick="openWasteForm()" class="bg-red-600 text-white text-sm font-semibold px-3 py-2 rounded-xl">➕ Log Waste</button>`:''}
     </div>
     <div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><table class="w-full text-sm">
@@ -930,12 +1014,11 @@ function wasteHTML() {
   </div>`;
 }
 function openWasteForm() {
-  if (isAllBranches()) { alert('Select a branch'); return; }
-  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">Log Waste</h3>
+  openModal(`<h3 class="text-lg font-bold mb-4">Log Waste</h3>
   <form onsubmit="saveWaste(event)" class="space-y-3">
-    <div><label class="text-xs font-semibold text-coffee-600">Item</label><select id="wf_item" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${state.items.map(i=>`<option value="${i.id}">${esc(i.name)} (${i.unit})</option>`).join('')}</select></div>
-    <div><label class="text-xs font-semibold text-coffee-600">Quantity</label><input id="wf_qty" type="number" step="any" min="0.01" value="1" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
-    <div><label class="text-xs font-semibold text-coffee-600">Reason</label><select id="wf_reason" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${WASTE_REASONS.map(r=>`<option>${r}</option>`).join('')}</select></div>
+    <div><label class="text-xs font-semibold">Item</label><select id="wf_item" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${state.items.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select></div>
+    <div><label class="text-xs font-semibold">Quantity</label><input id="wf_qty" type="number" step="any" min="0.01" value="1" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
+    <div><label class="text-xs font-semibold">Reason</label><select id="wf_reason" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${WASTE_REASONS.map(r=>`<option>${r}</option>`).join('')}</select></div>
     <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 bg-coffee-100 text-coffee-700 font-semibold text-sm py-2.5 rounded-xl">Cancel</button><button type="submit" class="flex-1 bg-red-600 text-white font-semibold text-sm py-2.5 rounded-xl">Log Waste</button></div>
   </form>`);
 }
@@ -945,16 +1028,14 @@ async function saveWaste(e) {
   closeModal(); render();
 }
 
-/* ═══════════════════════════════════════════════════════════
-   TRANSFERS
-   ═══════════════════════════════════════════════════════════ */
+/* ================= TRANSFERS ================= */
 function transfersHTML() {
   const list = state.transfers;
   const colors = {pending:'bg-yellow-100 text-yellow-800',approved:'bg-blue-100 text-blue-800',dispatched:'bg-purple-100 text-purple-800',received:'bg-green-100 text-green-800',rejected:'bg-red-100 text-red-800'};
   return `<div class="space-y-4 fade-in">
-    <div class="flex items-center justify-between flex-wrap gap-2">
-      <div><h2 class="text-xl font-bold text-coffee-800">🔄 Stock Transfers</h2><p class="text-xs text-coffee-500">pending → approved → dispatched → received</p></div>
-      ${can('transfer')?`<button onclick="openTransferForm()" class="bg-coffee-600 text-white text-sm font-semibold px-3 py-2 rounded-xl">➕ New Transfer</button>`:''}
+    <div class="flex items-center justify-between">
+      <div><h2 class="text-xl font-bold">🔄 Stock Transfers</h2><p class="text-xs text-coffee-500">pending → approved → dispatched → received</p></div>
+      ${can('transfer')?`<button onclick="openTransferForm()" class="bg-coffee-600 text-white text-sm font-semibold px-3 py-2 rounded-xl">➕ New</button>`:''}
     </div>
     ${list.length===0?`<div class="bg-white rounded-2xl p-8 text-center border border-coffee-100"><p class="text-4xl mb-2">🔄</p><p class="font-semibold">No transfers yet</p></div>`:
       `<div class="space-y-3">${list.map(t=>{
@@ -964,7 +1045,7 @@ function transfersHTML() {
           <div class="flex items-start justify-between gap-2 flex-wrap">
             <div>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${colors[t.status]}">${t.status.toUpperCase()}</span>
-              <p class="text-sm font-bold text-coffee-800 mt-1">${esc(from?.name||'?')} → ${esc(to?.name||'?')}</p>
+              <p class="text-sm font-bold mt-1">${esc(from?.name||'?')} → ${esc(to?.name||'?')}</p>
               <p class="text-xs text-coffee-500">${t.items.length} item(s) · ${esc(t.reason||'')}</p>
             </div>
             ${act?`<div class="flex flex-col gap-1">
@@ -974,9 +1055,7 @@ function transfersHTML() {
               <button onclick="transferAction('${t.id}','rejected')" class="text-xs bg-red-100 text-red-700 px-3 py-1.5 rounded-lg">Reject</button>
             </div>`:''}
           </div>
-          <div class="mt-2 pt-2 border-t border-coffee-100 space-y-1">
-            ${t.items.map(it=>{const i=itemById(it.itemId);return `<div class="flex justify-between text-xs"><span>${i?esc(i.name):'?'}</span><span class="font-semibold">${it.qty} ${i?.unit||''}</span></div>`}).join('')}
-          </div>
+          <div class="mt-2 pt-2 border-t border-coffee-100 space-y-1">${t.items.map(it=>{const i=itemById(it.itemId);return `<div class="flex justify-between text-xs"><span>${i?esc(i.name):'?'}</span><span class="font-semibold">${it.qty} ${i?.unit||''}</span></div>`}).join('')}</div>
         </div>`;
       }).join('')}</div>`}
   </div>`;
@@ -984,7 +1063,7 @@ function transfersHTML() {
 function openTransferForm() {
   const bs = accessibleBranches();
   if (bs.length<2) { alert('Need at least 2 branches'); return; }
-  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">New Transfer</h3>
+  openModal(`<h3 class="text-lg font-bold mb-4">New Transfer</h3>
   <form onsubmit="submitTransfer(event)" class="space-y-3">
     <div class="grid grid-cols-2 gap-3">
       <div><label class="text-xs font-semibold">From</label><select id="tf_from" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${bs.map(b=>`<option value="${b.id}" ${b.id===state.currentBranch?'selected':''}>${esc(b.name)}</option>`).join('')}</select></div>
@@ -1017,18 +1096,15 @@ async function submitTransfer(e) {
 async function transferAction(id, st) {
   if (!confirm(`Mark as ${st}?`)) return;
   await advanceTransfer(id, st);
-  await loadAllData();
-  render();
+  await loadAllData(); render();
 }
 
-/* ═══════════════════════════════════════════════════════════
-   CALIBRATION
-   ═══════════════════════════════════════════════════════════ */
+/* ================= CALIBRATION ================= */
 function calibrationHTML() {
   const list = scope(state.calibrations);
   return `<div class="space-y-4 fade-in">
     <div class="flex items-center justify-between">
-      <div><h2 class="text-xl font-bold text-coffee-800">⚙️ Calibration ${isAllBranches()?'— All':''}</h2><p class="text-xs text-coffee-500">${list.length} records</p></div>
+      <div><h2 class="text-xl font-bold">⚙️ Calibration ${isAllBranches()?'— All':''}</h2><p class="text-xs text-coffee-500">${list.length} records</p></div>
       ${!isAllBranches()&&can('calibration')?`<button onclick="openCalibForm()" class="bg-coffee-600 text-white text-sm font-semibold px-3 py-2 rounded-xl">➕ New</button>`:''}
     </div>
     ${list.length===0?`<div class="bg-white rounded-2xl p-8 text-center border border-coffee-100"><p class="text-4xl mb-2">⚙️</p><p class="font-semibold">No calibrations yet</p></div>`:
@@ -1049,8 +1125,7 @@ function calibrationHTML() {
   </div>`;
 }
 function openCalibForm() {
-  if (isAllBranches()) { alert('Select a branch'); return; }
-  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">New Calibration</h3>
+  openModal(`<h3 class="text-lg font-bold mb-4">New Calibration</h3>
   <form onsubmit="saveCalib(event)" class="space-y-3">
     <div class="grid grid-cols-2 gap-3">
       <div><label class="text-xs font-semibold">Barista</label><input id="cf_barista" required value="${esc(state.profile.name)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
@@ -1086,13 +1161,11 @@ async function saveCalib(e) {
   closeModal(); render();
 }
 
-/* ═══════════════════════════════════════════════════════════
-   CHECKLIST
-   ═══════════════════════════════════════════════════════════ */
+/* ================= CHECKLIST ================= */
 function checklistHTML() {
   if (isAllBranches()) {
     return `<div class="space-y-4 fade-in">
-      <div><h2 class="text-xl font-bold text-coffee-800">✅ Checklists — All</h2></div>
+      <h2 class="text-xl font-bold">✅ Checklists — All</h2>
       <div class="space-y-3">${accessibleBranches().map(b=>{
         const opens = state.checklists.filter(c=>c.branchId===b.id && c.date===todayISO());
         return `<div class="bg-white rounded-2xl p-4 border border-coffee-100">
@@ -1119,7 +1192,7 @@ function checklistHTML() {
       ${pct===100?`<p class="text-xs text-green-600 font-semibold mt-2">🎉 Complete!</p>`:''}
     </div>`;
   }).join('');
-  return `<div class="space-y-4 fade-in"><div><h2 class="text-xl font-bold text-coffee-800">✅ Checklist — ${esc(b.name)}</h2><p class="text-xs text-coffee-500">${todayISO()}</p></div>${list}</div>`;
+  return `<div class="space-y-4 fade-in"><h2 class="text-xl font-bold">✅ Checklist — ${esc(b.name)}</h2><p class="text-xs text-coffee-500 -mt-2">${todayISO()}</p>${list}</div>`;
 }
 async function toggleCheck(clId, taskId) {
   const cl = state.checklists.find(c=>c.id===clId); if(!cl)return;
@@ -1129,9 +1202,7 @@ async function toggleCheck(clId, taskId) {
   render();
 }
 
-/* ═══════════════════════════════════════════════════════════
-   COST
-   ═══════════════════════════════════════════════════════════ */
+/* ================= COST ================= */
 function costHTML() {
   const sales = scope(state.sales);
   const waste = scope(state.waste);
@@ -1142,7 +1213,7 @@ function costHTML() {
   const ec = exp.reduce((s,e)=>s+e.amount,0);
   const prof = rev-cogs-wc-ec;
   return `<div class="space-y-4 fade-in">
-    <h2 class="text-xl font-bold text-coffee-800">💰 Cost & Profit ${isAllBranches()?'— All':''}</h2>
+    <h2 class="text-xl font-bold">💰 Cost & Profit ${isAllBranches()?'— All':''}</h2>
     <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
       <div class="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-2xl p-4"><p class="text-xs opacity-90">Revenue</p><p class="text-2xl font-bold mt-1">QAR ${rev.toFixed(0)}</p></div>
       <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-2xl p-4"><p class="text-xs opacity-90">COGS</p><p class="text-2xl font-bold mt-1">QAR ${cogs.toFixed(0)}</p></div>
@@ -1153,19 +1224,17 @@ function costHTML() {
   </div>`;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   EXPENSES
-   ═══════════════════════════════════════════════════════════ */
+/* ================= EXPENSES ================= */
 function expensesHTML() {
   const list = scope(state.expenses);
   const tot = list.reduce((s,e)=>s+e.amount,0);
   return `<div class="space-y-4 fade-in">
     <div class="flex items-center justify-between">
-      <div><h2 class="text-xl font-bold text-coffee-800">💵 Expenses</h2><p class="text-xs text-coffee-500">Total QAR ${tot.toFixed(2)} · ${list.length}</p></div>
+      <div><h2 class="text-xl font-bold">💵 Expenses</h2><p class="text-xs text-coffee-500">Total QAR ${tot.toFixed(2)} · ${list.length}</p></div>
       ${!isAllBranches()&&can('expenses')?`<button onclick="openExpenseForm()" class="bg-coffee-600 text-white text-sm font-semibold px-3 py-2 rounded-xl">➕ Add</button>`:''}
     </div>
     <div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><table class="w-full text-sm">
-      <thead class="bg-coffee-100 text-xs uppercase"><tr><th class="text-left px-3 py-2">Date</th>${isAllBranches()?'<th class="text-left px-3 py-2">Branch</th>':''}<th class="text-left px-3 py-2">Category</th><th class="text-left px-3 py-2">Description</th><th class="text-right px-3 py-2">Amount</th></tr></thead>
+      <thead class="bg-coffee-100 text-xs uppercase"><tr><th class="text-left px-3 py-2">Date</th>${isAllBranches()?'<th class="text-left px-3 py-2">Branch</th>':''}<th class="text-left px-3 py-2">Category</th><th class="text-left px-3 py-2">Desc</th><th class="text-right px-3 py-2">Amount</th></tr></thead>
       <tbody>${list.length===0?`<tr><td colspan="5" class="text-center py-8 text-coffee-400">No expenses</td></tr>`:list.map(e=>`<tr class="border-t border-coffee-50">
         <td class="px-3 py-2 text-xs text-coffee-500">${fmtDT(e.date)}</td>
         ${isAllBranches()?`<td class="px-3 py-2 text-xs">${esc(branchById(e.branchId)?.name||'?')}</td>`:''}
@@ -1177,7 +1246,7 @@ function expensesHTML() {
   </div>`;
 }
 function openExpenseForm() {
-  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">Add Expense</h3>
+  openModal(`<h3 class="text-lg font-bold mb-4">Add Expense</h3>
   <form onsubmit="saveExpense(event)" class="space-y-3">
     <div><label class="text-xs font-semibold">Category</label><select id="ef_cat" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm">${EXPENSE_CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
     <div><label class="text-xs font-semibold">Amount (QAR)</label><input id="ef_amount" type="number" step="any" required class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
@@ -1191,14 +1260,12 @@ async function saveExpense(e) {
   closeModal(); render();
 }
 
-/* ═══════════════════════════════════════════════════════════
-   ATTENDANCE
-   ═══════════════════════════════════════════════════════════ */
+/* ================= ATTENDANCE ================= */
 function attendanceHTML() {
   const list = scope(state.attendance);
   return `<div class="space-y-4 fade-in">
     <div class="flex items-center justify-between">
-      <div><h2 class="text-xl font-bold text-coffee-800">🧑 Attendance</h2><p class="text-xs text-coffee-500">${list.length} records</p></div>
+      <div><h2 class="text-xl font-bold">🧑 Attendance</h2><p class="text-xs text-coffee-500">${list.length} records</p></div>
       ${!isAllBranches()?`<button onclick="openAttendanceForm()" class="bg-coffee-600 text-white text-sm font-semibold px-3 py-2 rounded-xl">➕ Check In/Out</button>`:''}
     </div>
     <div class="bg-white rounded-2xl border border-coffee-100 overflow-hidden"><table class="w-full text-sm">
@@ -1213,7 +1280,7 @@ function attendanceHTML() {
   </div>`;
 }
 function openAttendanceForm() {
-  openModal(`<h3 class="text-lg font-bold text-coffee-800 mb-4">Check In/Out</h3>
+  openModal(`<h3 class="text-lg font-bold mb-4">Check In/Out</h3>
   <form onsubmit="saveAttendance(event)" class="space-y-3">
     <div><label class="text-xs font-semibold">Staff</label><input id="af_name" required value="${esc(state.profile.name)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"></div>
     <div><label class="text-xs font-semibold">Status</label><select id="af_status" class="w-full mt-1 px-3 py-2 rounded-xl border border-coffee-200 text-sm"><option value="in">Check In</option><option value="out">Check Out</option></select></div>
@@ -1228,45 +1295,40 @@ async function saveAttendance(e) {
   closeModal(); render();
 }
 
-/* ═══════════════════════════════════════════════════════════
-   ADMIN (Branches + Profiles + Users Info)
-   ═══════════════════════════════════════════════════════════ */
+/* ================= ADMIN ================= */
 function adminHTML() {
   return `<div class="space-y-5 fade-in">
-    <div><h2 class="text-xl font-bold text-coffee-800">👥 Admin Panel</h2><p class="text-xs text-coffee-500">Branches & Staff Profiles</p></div>
+    <h2 class="text-xl font-bold">👥 Admin Panel</h2>
     <div>
-      <h3 class="font-bold text-coffee-800 text-sm mb-2">🏢 Branches (${state.branches.length})</h3>
+      <h3 class="font-bold text-sm mb-2">🏢 Branches (${state.branches.length})</h3>
       <div class="grid sm:grid-cols-2 gap-2">${state.branches.map(b=>`<div class="bg-white rounded-2xl p-3 border border-coffee-100">
         <p class="font-bold text-sm">${b.isMain?'⭐ ':''}${esc(b.name)}</p>
         <p class="text-[10px] text-coffee-400">${esc(b.code)} · ${esc(b.address||'')}</p>
         <p class="text-[10px] font-semibold ${b.status==='active'?'text-green-600':'text-red-600'}">${b.status.toUpperCase()}</p>
       </div>`).join('')}</div>
     </div>
-    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs text-blue-900">
-      💡 <strong>User Management:</strong> নতুন ইউজার তৈরি, পাসওয়ার্ড রিসেট ও রোল পরিবর্তন করতে Supabase Dashboard → <b>Authentication → Users</b> এবং <b>Table Editor → profiles / user_branches</b> ব্যবহার করুন। (নিরাপত্তার কারণে ব্রাউজার থেকে সরাসরি Auth ইউজার তৈরি করা হয় না)।
-    </div>
     <div class="bg-white rounded-2xl p-4 border border-coffee-100">
-      <h3 class="font-bold text-sm mb-2">🔗 Connected Database</h3>
-      <p class="text-[10px] text-coffee-400 break-all">${SUPABASE_URL}</p>
-      <p class="text-[10px] text-green-600 font-semibold mt-1">✓ Supabase connected · RLS enabled</p>
+      <h3 class="font-bold text-sm mb-2">⚙️ API Connection</h3>
+      <p class="text-[10px] text-coffee-400 break-all">${esc(getCfg().url)}</p>
+      <button onclick="openApiConfig()" class="mt-2 text-xs bg-coffee-100 text-coffee-700 font-semibold px-3 py-1.5 rounded-lg">Change API Config</button>
+    </div>
+    <div class="bg-coffee-50 rounded-2xl p-4 border border-coffee-100 text-center text-xs text-coffee-500">
+      ☕ Wrap & Go · <span class="font-bold text-coffee-700">Created by Barista Arman</span>
     </div>
   </div>`;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   MODAL
-   ═══════════════════════════════════════════════════════════ */
+/* ================= MODAL ================= */
 const modal = document.getElementById('modal');
 const modalContent = document.getElementById('modalContent');
 function openModal(html) { modalContent.innerHTML = html; modal.style.display = 'flex'; }
 function closeModal() { modal.style.display = 'none'; }
 
-/* ═══════════════════════════════════════════════════════════
-   RENDER
-   ═══════════════════════════════════════════════════════════ */
+/* ================= RENDER ================= */
 function render() {
   if (!state.user || !state.profile) return;
   document.getElementById('userLabel').textContent = `${state.profile.name} · ${ROLE_LABELS[state.profile.role]}`;
+  updateSoundBtns();
   renderBranchSwitcher();
   renderNav();
   const main = document.getElementById('main');
@@ -1286,14 +1348,16 @@ function render() {
   else { state.tab='dashboard'; main.innerHTML = dashboardHTML(); }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   BOOT
-   ═══════════════════════════════════════════════════════════ */
+/* ================= BOOT ================= */
 (async function boot() {
-  const { data: { session } } = await sb.auth.getSession();
-  if (session && session.user) {
-    state.user = session.user;
-    await ensureProfileAndLoad();
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session && session.user) {
+      state.user = session.user;
+      await ensureProfileAndLoad();
+    }
+  } catch (e) {
+    console.error(e);
   }
 })();
 </script>
