@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <meta name="theme-color" content="#04070d"/>
-<title>WRAP & GO — QUANTUM OS v4</title>
+<title>WRAP & GO — QUANTUM OS 2050</title>
 <link rel="manifest" href="manifest.json"/>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -21,9 +21,15 @@
   --amb:#f59e0b;
   --emerald:#10b981;
   --blue:#3b82f6;
+  --card-size:min(160px,22vw);
+  --spin-speed:1;
+  --anim-on:1;
+  --neon-on:1;
 }
-[data-theme="cyber"]{--gold:#22d3ee;--cyan:#38bdf8;--bd:rgba(34,211,238,.5);--bg:#020812;--emerald:#22d3ee}
-[data-theme="stealth"]{--gold:#e2e8f0;--cyan:#94a3b8;--bd:rgba(226,232,240,.28);--bg:#030303;--emerald:#94a3b8}
+[data-theme="light"]{
+  --bg:#f4f6fb;--glass:rgba(255,255,255,0.72);--bd:rgba(16,185,129,0.45);
+  --txt:#0f172a;--mut:#475569;--gold:#b8860b;--cyan:#0891b2;
+}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{overflow-x:hidden}
 body{
@@ -37,17 +43,16 @@ body{
   font-family:'Inter',system-ui,sans-serif;
   min-height:100vh;
   padding-bottom:128px;
+  transition:background .4s;
 }
 h1,h2,h3,.fd{font-family:'Orbitron','Arial Black',sans-serif;letter-spacing:.06em}
 .glass{
   background:var(--glass);
   border:1px solid var(--bd);
-  backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
   border-radius:14px;
   box-shadow:0 0 22px rgba(0,0,0,.45),inset 0 0 18px rgba(34,211,238,.05);
-  padding:13px;
-  position:relative;
+  padding:13px;position:relative;
 }
 .btn{
   padding:8px 12px;border-radius:8px;border:1px solid var(--bd);
@@ -66,6 +71,7 @@ h1,h2,h3,.fd{font-family:'Orbitron','Arial Black',sans-serif;letter-spacing:.06e
   background:rgba(0,0,0,.42);border:1px solid rgba(148,163,184,.3);
   color:#fff;font-size:13px;margin-bottom:7px;outline:none;
 }
+[data-theme="light"] .inp{background:rgba(255,255,255,.6);color:#0f172a;border-color:rgba(15,23,42,.2)}
 .inp:focus{border-color:var(--cyan);box-shadow:0 0 10px rgba(34,211,238,.25)}
 .badge{padding:2px 7px;border-radius:99px;font-size:10.5px;font-weight:800}
 .b-ok{background:rgba(16,185,129,.2);color:#34d399;border:1px solid var(--grn)}
@@ -73,32 +79,19 @@ h1,h2,h3,.fd{font-family:'Orbitron','Arial Black',sans-serif;letter-spacing:.06e
 .b-crit{background:rgba(239,68,68,.2);color:#f87171;border:1px solid var(--red)}
 .b-cy{background:rgba(34,211,238,.16);color:#22d3ee;border:1px solid var(--cyan)}
 
-/* ============ PULSE DOTS (perfect, GPU-only) ============ */
+/* ============ PULSE DOTS ============ */
 .pdot{
-  position:relative;
-  display:inline-block;
-  width:8px;height:8px;
-  border-radius:50%;
-  flex-shrink:0;
-  vertical-align:middle;
-  will-change:transform,opacity;
+  position:relative;display:inline-block;width:8px;height:8px;
+  border-radius:50%;flex-shrink:0;vertical-align:middle;will-change:transform,opacity;
 }
 .pdot::before{
-  content:'';
-  position:absolute;inset:0;
-  border-radius:50%;
-  background:currentColor;
-  will-change:transform,opacity;
-  animation:pdot-breathe 1.8s ease-in-out infinite;
+  content:'';position:absolute;inset:0;border-radius:50%;background:currentColor;
+  will-change:transform,opacity;animation:pdot-breathe 1.8s ease-in-out infinite;
 }
 .pdot::after{
-  content:'';
-  position:absolute;inset:-2px;
-  border-radius:50%;
-  border:1.5px solid currentColor;
-  opacity:0;
-  will-change:transform,opacity;
-  animation:pdot-ripple 2.2s cubic-bezier(.2,.6,.3,1) infinite;
+  content:'';position:absolute;inset:-2px;border-radius:50%;
+  border:1.5px solid currentColor;opacity:0;
+  will-change:transform,opacity;animation:pdot-ripple 2.2s cubic-bezier(.2,.6,.3,1) infinite;
 }
 .pdot.blue{color:var(--blue);box-shadow:0 0 8px rgba(59,130,246,.75)}
 .pdot.blue::after{animation-delay:.3s}
@@ -107,39 +100,22 @@ h1,h2,h3,.fd{font-family:'Orbitron','Arial Black',sans-serif;letter-spacing:.06e
 .pdot.red::after{animation-duration:1.4s}
 .pdot.emerald{color:var(--emerald);box-shadow:0 0 8px rgba(16,185,129,.75)}
 .pdot.flash{animation:pdot-flash .45s ease}
-@keyframes pdot-breathe{
-  0%,100%{transform:scale(1);opacity:1}
-  50%{transform:scale(1.35);opacity:.7}
-}
-@keyframes pdot-ripple{
-  0%{transform:scale(.6);opacity:.85}
-  70%{transform:scale(2.4);opacity:0}
-  100%{transform:scale(2.4);opacity:0}
-}
-@keyframes pdot-flash{
-  0%{transform:scale(1);filter:brightness(1)}
-  40%{transform:scale(1.9);filter:brightness(1.8)}
-  100%{transform:scale(1);filter:brightness(1)}
-}
+@keyframes pdot-breathe{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.7}}
+@keyframes pdot-ripple{0%{transform:scale(.6);opacity:.85}70%{transform:scale(2.4);opacity:0}100%{transform:scale(2.4);opacity:0}}
+@keyframes pdot-flash{0%{transform:scale(1);filter:brightness(1)}40%{transform:scale(1.9);filter:brightness(1.8)}100%{transform:scale(1);filter:brightness(1)}}
 
 /* ============ CLICK RIPPLE ============ */
 .ripple{
-  position:fixed;
-  border-radius:50%;
+  position:fixed;border-radius:50%;
   background:radial-gradient(circle,rgba(34,211,238,.55),rgba(34,211,238,0) 70%);
-  pointer-events:none;
-  z-index:9998;
+  pointer-events:none;z-index:9998;
   transform:translate(-50%,-50%) scale(0);
-  will-change:transform,opacity;
-  animation:rip .55s cubic-bezier(.25,.9,.3,1) forwards;
+  will-change:transform,opacity;animation:rip .55s cubic-bezier(.25,.9,.3,1) forwards;
 }
 .ripple.gold{background:radial-gradient(circle,rgba(212,175,55,.55),rgba(212,175,55,0) 70%)}
 .ripple.red{background:radial-gradient(circle,rgba(239,68,68,.6),rgba(239,68,68,0) 70%)}
 .ripple.white{background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%)}
-@keyframes rip{
-  0%{transform:translate(-50%,-50%) scale(0);opacity:.85}
-  100%{transform:translate(-50%,-50%) scale(1);opacity:0}
-}
+@keyframes rip{0%{transform:translate(-50%,-50%) scale(0);opacity:.85}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
 
 /* ============ BOOT & LOGIN ============ */
 #boot{
@@ -153,22 +129,30 @@ h1,h2,h3,.fd{font-family:'Orbitron','Arial Black',sans-serif;letter-spacing:.06e
   border:2px solid transparent;border-top-color:var(--gold);border-right-color:var(--cyan);
   animation:sp 1.9s linear infinite;display:flex;align-items:center;justify-content:center;
   font-size:42px;box-shadow:0 0 35px rgba(34,211,238,.3);
+  position:relative;
+}
+.ring::after{
+  content:'';position:absolute;inset:-8px;border-radius:50%;
+  border:1px dashed rgba(212,175,55,.25);
+  animation:spin2 8s linear infinite;
 }
 @keyframes sp{to{transform:rotate(360deg)}}
+@keyframes spin2{to{transform:rotate(-360deg)}}
+
 #login{
   position:fixed;inset:0;z-index:900;
   background:radial-gradient(circle at 50% 20%,rgba(34,211,238,.15),#03060c 70%);
   display:none;align-items:center;justify-content:center;padding:14px;
 }
 
-/* ============ TOP & BOTTOM BARS + TICKERS ============ */
+/* ============ TOP BAR ============ */
 .top-wrap{
   position:sticky;top:0;z-index:200;
   background:rgba(5,10,19,0.36);
-  backdrop-filter:blur(18px);
-  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
   border-bottom:1px solid rgba(34,211,238,.22);
 }
+[data-theme="light"] .top-wrap{background:rgba(255,255,255,.7);border-bottom:1px solid rgba(15,23,42,.1)}
 .top{
   display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;
   padding:7px 12px;
@@ -180,23 +164,19 @@ h1,h2,h3,.fd{font-family:'Orbitron','Arial Black',sans-serif;letter-spacing:.06e
   border-bottom:1px solid rgba(34,211,238,.2);
   padding:4px 0;font-size:11.5px;font-weight:700;letter-spacing:.04em;
 }
-.ticker-track{
-  display:inline-block;padding-left:100%;
-  animation:tick 36s linear infinite;
-}
+.ticker-track{display:inline-block;padding-left:100%;animation:tick 36s linear infinite}
 .ticker-top .ticker-track{color:#67e8f9}
 .ticker-bot{
   position:fixed;bottom:56px;left:0;right:0;z-index:180;
   background:rgba(4,9,17,0.38);
-  backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
   border-top:1px solid rgba(212,175,55,.35);
   border-bottom:1px solid rgba(34,211,238,.25);
 }
 .ticker-bot .ticker-track{color:#fcd34d;animation-duration:40s}
 @keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 
-/* ============ INFO BAR (clock / date / weather / sun-moon) ============ */
+/* ============ INFO BAR ============ */
 .infobar{
   display:flex;flex-wrap:wrap;gap:6px;
   padding:6px 12px 7px;
@@ -206,17 +186,12 @@ h1,h2,h3,.fd{font-family:'Orbitron','Arial Black',sans-serif;letter-spacing:.06e
 }
 .infochip{
   display:inline-flex;align-items:center;gap:5px;
-  padding:3px 9px;
-  border-radius:99px;
+  padding:3px 9px;border-radius:99px;
   background:rgba(255,255,255,.05);
   border:1px solid rgba(255,255,255,.1);
-  color:var(--txt);
-  white-space:nowrap;
-  position:relative;
-  overflow:hidden;
+  color:var(--txt);white-space:nowrap;position:relative;overflow:hidden;
   transition:transform .12s cubic-bezier(.34,1.56,.64,1),border-color .2s;
-  will-change:transform;
-  cursor:default;
+  will-change:transform;cursor:default;
 }
 .infochip.tap{cursor:pointer}
 .infochip.tap:active,.infochip.tap.pressed{transform:scale(.95)}
@@ -228,61 +203,60 @@ h1,h2,h3,.fd{font-family:'Orbitron','Arial Black',sans-serif;letter-spacing:.06e
 .infochip .wicon{display:inline-block;font-size:13px;line-height:1}
 .infochip.spin .wicon{animation:wspin .6s ease}
 @keyframes wspin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
-/* Daylight mini-bar */
-.daybar{
-  width:52px;height:4px;border-radius:99px;
-  background:rgba(255,255,255,.1);
-  overflow:hidden;position:relative;
-}
-.daybar-fill{
-  position:absolute;left:0;top:0;height:100%;
-  background:linear-gradient(90deg,#fbbf24,#f97316);
-  border-radius:99px;
-  transition:width .8s ease;
-}
-.daybar-now{
-  position:absolute;top:-2px;width:2px;height:8px;
-  background:#fff;border-radius:2px;
-  box-shadow:0 0 4px rgba(255,255,255,.9);
-  transition:left .8s ease;
-}
+.daybar{width:52px;height:4px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;position:relative}
+.daybar-fill{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,#fbbf24,#f97316);border-radius:99px;transition:width .8s ease}
+.daybar-now{position:absolute;top:-2px;width:2px;height:8px;background:#fff;border-radius:2px;box-shadow:0 0 4px rgba(255,255,255,.9);transition:left .8s ease}
 
-/* ============ NAV ============ */
-.nav{display:flex;gap:6px;overflow-x:auto;padding:7px 12px;scrollbar-width:none}
-.nav::-webkit-scrollbar{display:none}
-.tab{
-  white-space:nowrap;padding:6px 11px;border-radius:99px;
-  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
-  color:var(--mut);font-size:11.5px;font-weight:700;cursor:pointer;
-  transition:all .25s;
-  position:relative;overflow:hidden;
+/* ============ FLOATING SIDEBAR ============ */
+.sidebar{
+  position:fixed;left:0;top:50%;transform:translateY(-50%);
+  z-index:250;
+  display:flex;flex-direction:column;gap:6px;
+  padding:8px 6px;
+  background:rgba(8,13,24,0.55);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(34,211,238,.28);
+  border-left:none;
+  border-radius:0 18px 18px 0;
+  box-shadow:0 0 30px rgba(0,0,0,.5),inset 0 0 18px rgba(34,211,238,.08);
+  transition:transform .35s cubic-bezier(.4,.2,.2,1),opacity .3s;
+  max-height:78vh;overflow-y:auto;scrollbar-width:none;
 }
-.tab:active,.tab.pressed{transform:scale(.94)}
-.tab.on{
+.sidebar::-webkit-scrollbar{display:none}
+.sidebar.collapsed{transform:translateY(-50%) translateX(calc(-100% + 16px))}
+.sidebar .sbtab{
+  width:44px;height:44px;border-radius:12px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  color:var(--mut);
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;cursor:pointer;
+  position:relative;
+  transition:all .25s cubic-bezier(.4,.2,.2,1);
+  flex-shrink:0;
+}
+.sidebar .sbtab:hover{background:rgba(34,211,238,.15);color:var(--cyan);transform:scale(1.08)}
+.sidebar .sbtab.on{
   color:#01050a;
-  background:linear-gradient(90deg,var(--gold),var(--cyan));
-  border-color:transparent;font-weight:900;
+  background:linear-gradient(135deg,var(--gold),var(--cyan));
+  border-color:transparent;
+  box-shadow:0 0 16px rgba(34,211,238,.55);
+  transform:scale(1.06);
 }
-
-/* ============ BOTTOM DOCK ============ */
-.dock{
-  position:fixed;bottom:0;left:0;right:0;z-index:190;
-  height:56px;display:flex;align-items:center;justify-content:space-around;
-  background:rgba(6,11,20,0.32);
-  backdrop-filter:blur(20px);
-  -webkit-backdrop-filter:blur(20px);
-  border-top:1px solid rgba(34,211,238,.3);
-  box-shadow:0 -6px 25px rgba(0,0,0,.45);
-  padding:0 6px;
+.sidebar .sbtab .dot{
+  position:absolute;top:-2px;right:-2px;width:9px;height:9px;
 }
-.dbtn{
-  background:none;border:none;color:var(--mut);
-  font-size:10.5px;font-weight:700;display:flex;flex-direction:column;
-  align-items:center;gap:2px;cursor:pointer;padding:4px 8px;border-radius:10px;
-  transition:all .2s;position:relative;
+.sidebar-toggle{
+  position:fixed;left:8px;top:50%;transform:translateY(-50%);
+  z-index:251;width:16px;height:56px;
+  background:rgba(8,13,24,0.7);
+  border:1px solid rgba(34,211,238,.4);
+  border-left:none;border-radius:0 8px 8px 0;
+  color:var(--cyan);font-size:10px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s;
 }
-.dbtn:active,.dbtn.pressed{transform:scale(.9)}
-.dbtn.on{color:var(--cyan);text-shadow:0 0 8px rgba(34,211,238,.7)}
+.sidebar-toggle:hover{background:rgba(34,211,238,.25)}
 
 /* ============ MAIN ============ */
 .main{padding:12px;max-width:1350px;margin:0 auto;transition:opacity .25s,transform .25s}
@@ -298,6 +272,135 @@ table{width:100%;border-collapse:collapse;font-size:12px}
 th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
 th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
 .bar{height:13px;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--cyan));margin:4px 0;box-shadow:0 0 10px rgba(34,211,238,.3)}
+
+/* ============ 3D SPINNING MENU BOXES ============ */
+.menu-grid{
+  display:grid;
+  gap:14px;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  max-width:1350px;
+  margin:0 auto;
+  padding:4px;
+  perspective:1200px;
+}
+@media(min-width:1100px){
+  .menu-grid{grid-template-columns:repeat(6,1fr)}
+}
+@media(min-width:900px) and (max-width:1099px){
+  .menu-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media(min-width:600px) and (max-width:899px){
+  .menu-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:599px){
+  .menu-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+}
+
+.menu-box{
+  position:relative;
+  aspect-ratio:1/1;
+  border-radius:16px;
+  background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(10,16,28,.5));
+  border:1px solid rgba(212,175,55,.45);
+  box-shadow:0 0 22px rgba(0,0,0,.5),inset 0 0 18px rgba(34,211,238,.08);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:transform .55s cubic-bezier(.4,.2,.2,1),box-shadow .35s,border-color .35s,opacity .3s;
+  will-change:transform;
+  animation:boxIn .55s cubic-bezier(.2,.9,.3,1) backwards;
+  user-select:none;
+}
+@keyframes boxIn{
+  from{opacity:0;transform:translateY(18px) rotateX(-30deg)}
+  to{opacity:1;transform:translateY(0) rotateX(0)}
+}
+.menu-box::before{
+  content:'';
+  position:absolute;inset:0;border-radius:16px;
+  background:linear-gradient(135deg,rgba(34,211,238,.14),transparent 40%,transparent 60%,rgba(212,175,55,.14));
+  opacity:0;
+  transition:opacity .35s;
+  pointer-events:none;
+}
+.menu-box::after{
+  content:'';
+  position:absolute;inset:-2px;border-radius:18px;
+  border:1px solid transparent;
+  background:linear-gradient(135deg,var(--cyan),var(--gold),var(--emerald)) border-box;
+  -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  opacity:0;
+  transition:opacity .35s;
+  pointer-events:none;
+}
+.menu-box:hover::before{opacity:1}
+.menu-box:hover::after{opacity:1}
+.menu-box:hover{
+  transform:translateY(-4px) rotateX(6deg) rotateY(-4deg);
+  box-shadow:0 12px 32px rgba(0,0,0,.65),0 0 32px rgba(34,211,238,.35),inset 0 0 22px rgba(34,211,238,.15);
+  border-color:rgba(34,211,238,.75);
+}
+.menu-box:active,.menu-box.pressed{transform:scale(.95) rotateY(6deg)}
+.menu-box.flipping{animation:boxFlip .65s cubic-bezier(.5,.1,.2,1) forwards}
+@keyframes boxFlip{
+  0%{transform:rotateY(0) scale(1);opacity:1}
+  45%{transform:rotateY(90deg) scale(.9);opacity:.6}
+  55%{transform:rotateY(90deg) scale(.9);opacity:.6}
+  100%{transform:rotateY(180deg) scale(1);opacity:1}
+}
+.menu-box .icon-wrap{
+  width:56%;height:56%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(30px,5vw,46px);
+  transform-style:preserve-3d;
+  animation:iconFloat 3.2s ease-in-out infinite;
+  filter:drop-shadow(0 0 12px rgba(34,211,238,.35));
+  margin-bottom:6px;
+  position:relative;z-index:2;
+  transition:transform .35s;
+}
+.menu-box:hover .icon-wrap{
+  animation:none;
+  transform:translateZ(20px) rotateY(18deg) rotateX(8deg) scale(1.1);
+}
+@keyframes iconFloat{
+  0%,100%{transform:translateY(0) rotateY(0)}
+  50%{transform:translateY(-4px) rotateY(12deg)}
+}
+.menu-box .label{
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(9.5px,1.2vw,12px);
+  font-weight:800;
+  text-align:center;
+  color:var(--gold);
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  padding:0 8px;
+  line-height:1.3;
+  position:relative;z-index:2;
+  transition:transform .35s,color .35s;
+}
+.menu-box:hover .label{
+  color:var(--cyan);
+  transform:translateZ(14px);
+}
+.menu-box .sub{
+  font-size:9px;
+  color:var(--mut);
+  margin-top:4px;
+  font-weight:600;
+  position:relative;z-index:2;
+  letter-spacing:.04em;
+}
+
+/* Menu box size variants */
+.menu-grid.large{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.menu-grid.compact{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+@media(min-width:1100px){.menu-grid.large{grid-template-columns:repeat(4,1fr)}.menu-grid.compact{grid-template-columns:repeat(7,1fr)}}
+@media(min-width:900px) and (max-width:1099px){.menu-grid.large{grid-template-columns:repeat(3,1fr)}.menu-grid.compact{grid-template-columns:repeat(5,1fr)}}
 
 /* ============ FLIP RECIPE CARDS ============ */
 .cat-pills{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px;scrollbar-width:none}
@@ -360,61 +463,201 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
   color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;
 }
 
-/* ============ JARVIS AI ============ */
-#jbtn{
+/* ============ CALIBRATION GAUGE ============ */
+.gauge{
+  width:140px;height:140px;
+  position:relative;margin:0 auto;
+}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge .track{stroke:rgba(255,255,255,.08);stroke-width:10;fill:none}
+.gauge .prog{
+  stroke:url(#gaugeGrad);stroke-width:10;fill:none;stroke-linecap:round;
+  stroke-dasharray:283;stroke-dashoffset:283;
+  transition:stroke-dashoffset 1.2s cubic-bezier(.4,.2,.2,1);
+  filter:drop-shadow(0 0 8px rgba(34,211,238,.55));
+}
+.gauge .center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  font-family:'Orbitron',sans-serif;
+}
+.gauge .center .val{font-size:26px;font-weight:900;color:var(--cyan)}
+.gauge .center .unit{font-size:10px;color:var(--mut);letter-spacing:.1em;text-transform:uppercase}
+
+/* ============ JARVIS AI ORB ============ */
+#jorb{
   position:fixed;bottom:118px;right:14px;z-index:500;
-  width:56px;height:56px;border-radius:50%;
-  background:linear-gradient(135deg,var(--gold),var(--cyan));
-  color:#02060d;font-weight:900;font-family:'Orbitron',sans-serif;
-  border:none;box-shadow:0 0 24px rgba(34,211,238,.65);cursor:pointer;
-  transition:transform .12s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;
-  position:fixed;overflow:visible;
-  will-change:transform;
+  width:64px;height:64px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.9),rgba(34,211,238,.9) 30%,rgba(16,185,129,.9) 60%,rgba(4,7,13,.9) 100%);
+  border:none;cursor:pointer;
+  box-shadow:0 0 28px rgba(34,211,238,.75),0 0 60px rgba(16,185,129,.4),inset 0 0 20px rgba(255,255,255,.3);
+  animation:orbPulse 3s ease-in-out infinite;
+  position:fixed;
+  transition:transform .2s;
+  overflow:visible;
 }
-#jbtn:active,#jbtn.pressed{transform:scale(.9)}
-#jbtn .ai-dot{
-  position:absolute;top:-2px;right:-2px;
-  width:14px;height:14px;
+#jorb:active{transform:scale(.92)}
+@keyframes orbPulse{
+  0%,100%{box-shadow:0 0 28px rgba(34,211,238,.75),0 0 60px rgba(16,185,129,.4),inset 0 0 20px rgba(255,255,255,.3);transform:scale(1)}
+  50%{box-shadow:0 0 40px rgba(34,211,238,.95),0 0 80px rgba(16,185,129,.6),inset 0 0 26px rgba(255,255,255,.45);transform:scale(1.06)}
 }
-#jbtn .ai-dot.pdot{width:14px;height:14px}
-#jbtn .ai-dot::before{animation-duration:1.2s}
-#jbtn .ai-dot::after{animation-duration:1.4s}
-#jbtn.burst .ai-dot{animation:pdot-flash .6s ease}
+#jorb .ai-dot{
+  position:absolute;top:-2px;right:-2px;width:14px;height:14px;
+}
+#jorb .ai-dot.pdot{width:14px;height:14px}
+#jorb .ai-dot::before{animation-duration:1.2s}
+#jorb .ai-dot::after{animation-duration:1.4s}
+#jorb.burst .ai-dot{animation:pdot-flash .6s ease}
+#jorb::before{
+  content:'';position:absolute;inset:-8px;border-radius:50%;
+  border:1.5px solid rgba(34,211,238,.4);
+  animation:orbRing 3.5s ease-out infinite;
+}
+@keyframes orbRing{
+  0%{transform:scale(.85);opacity:.9}
+  100%{transform:scale(1.5);opacity:0}
+}
+#jorb .orb-text{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',sans-serif;font-weight:900;font-size:11px;color:#02060d;
+  letter-spacing:.06em;
+  text-shadow:0 1px 2px rgba(255,255,255,.5);
+}
 
 #jpanel{
-  position:fixed;bottom:180px;right:12px;z-index:500;
+  position:fixed;bottom:190px;right:12px;z-index:500;
   width:min(372px,calc(100vw - 24px));height:440px;
   display:none;flex-direction:column;padding:10px;
-  background:rgba(8,13,24,0.72);
-  animation:panelIn .25s ease;
+  background:rgba(8,13,24,0.82);
+  border:1px solid rgba(34,211,238,.45);
+  box-shadow:0 0 40px rgba(34,211,238,.35),inset 0 0 22px rgba(16,185,129,.08);
+  animation:panelIn .28s cubic-bezier(.4,.2,.2,1);
 }
-@keyframes panelIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes panelIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 .clog{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
 .msg{padding:7px 10px;border-radius:9px;font-size:12px;white-space:pre-wrap;line-height:1.45;animation:msgIn .2s ease}
 @keyframes msgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 .msg.u{align-self:flex-end;background:rgba(34,211,238,.2);border:1px solid rgba(34,211,238,.45)}
 .msg.a{align-self:flex-start;background:rgba(212,175,55,.18);border:1px solid rgba(212,175,55,.45)}
+.typing{display:inline-flex;gap:3px;padding:7px 10px}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:typeDot 1.4s ease-in-out infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes typeDot{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1.1)}}
 
 /* ============ MODAL ============ */
 #modal{
   position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.72);
   display:none;align-items:center;justify-content:center;padding:14px;
   animation:fadeIn .2s ease;
+  backdrop-filter:blur(8px);
 }
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.mbox{width:min(420px,100%);max-height:85vh;overflow-y:auto;background:rgba(8,13,24,.88)}
+.mbox{width:min(480px,100%);max-height:85vh;overflow-y:auto;background:rgba(8,13,24,.92)}
+
+/* ============ SETTINGS ROWS ============ */
+.srow{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 4px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  font-size:12.5px;font-weight:600;
+}
+.srow:last-child{border-bottom:none}
+.switch{
+  width:42px;height:24px;border-radius:99px;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.18);
+  position:relative;cursor:pointer;
+  transition:background .25s;
+  flex-shrink:0;
+}
+.switch::after{
+  content:'';position:absolute;top:50%;left:3px;
+  width:18px;height:18px;border-radius:50%;
+  background:#fff;
+  transform:translateY(-50%);
+  transition:left .25s cubic-bezier(.4,.2,.2,1);
+  box-shadow:0 2px 6px rgba(0,0,0,.4);
+}
+.switch.on{background:linear-gradient(90deg,var(--gold),var(--cyan))}
+.switch.on::after{left:21px}
+.seg-ctrl{display:flex;gap:0;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.15)}
+.seg-ctrl button{
+  padding:5px 10px;border:none;background:rgba(255,255,255,.06);
+  color:var(--mut);font-size:11px;font-weight:700;cursor:pointer;
+  transition:all .2s;
+}
+.seg-ctrl button.on{background:linear-gradient(90deg,var(--gold),var(--cyan));color:#02060d}
+.seg-ctrl button:active{transform:scale(.95)}
+
+/* ============ BRANCH DASHBOARD CARDS ============ */
+.branch-card{
+  background:linear-gradient(145deg,rgba(34,211,238,.08),rgba(10,16,28,.5));
+  border:1px solid rgba(34,211,238,.35);
+  border-radius:16px;padding:14px;
+  position:relative;overflow:hidden;
+  transition:transform .3s,box-shadow .3s;
+  cursor:pointer;
+}
+.branch-card:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 28px rgba(34,211,238,.28)}
+.branch-card.main{border-color:rgba(212,175,55,.55)}
+.branch-card.main::before{
+  content:'MAIN';position:absolute;top:8px;right:8px;
+  background:linear-gradient(90deg,var(--gold),var(--cyan));
+  color:#02060d;font-size:9px;font-weight:900;padding:2px 7px;border-radius:99px;
+  letter-spacing:.08em;
+}
+.branch-card .bc-title{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:800;color:var(--gold);margin-bottom:6px}
+.branch-card .bc-row{display:flex;justify-content:space-between;font-size:11px;padding:3px 0;color:var(--mut)}
+.branch-card .bc-row strong{color:var(--txt);font-weight:700}
+.branch-card .bc-score{
+  margin-top:8px;font-family:'Orbitron',sans-serif;font-size:18px;font-weight:900;color:var(--emerald);
+}
+
+/* ============ CALIBRATION ============ */
+.calib-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px}
+.timer{font-family:'Orbitron',sans-serif;font-size:28px;font-weight:900;color:var(--cyan);text-shadow:0 0 12px rgba(34,211,238,.6);text-align:center}
+.timer.warn{color:var(--amb);text-shadow:0 0 12px rgba(245,158,11,.6)}
+.timer.ok{color:var(--emerald);text-shadow:0 0 12px rgba(16,185,129,.6)}
+
+/* ============ SHIFT CHECKLIST ============ */
+.check-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  margin-bottom:8px;
+  cursor:pointer;transition:all .2s;
+}
+.check-item:hover{background:rgba(34,211,238,.1);border-color:rgba(34,211,238,.35)}
+.check-item.done{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.45)}
+.check-item .box{
+  width:20px;height:20px;border-radius:6px;
+  border:2px solid var(--mut);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:transparent;flex-shrink:0;
+  transition:all .2s;
+}
+.check-item.done .box{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.check-item .txt{font-size:12.5px;font-weight:600;flex:1}
 
 /* ============ REDUCED MOTION ============ */
 @media (prefers-reduced-motion: reduce){
   .ticker-track{animation:none;padding-left:12px}
   .flip-inner{transition:none}
   .ring{animation:none}
+  .ring::after{animation:none}
   .main{transition:none}
   .flip-card{animation:none}
   .pdot::before,.pdot::after{animation:none!important}
   .pdot::after{display:none}
   .ripple{display:none}
-  *{transition:none!important}
+  .menu-box{animation:none;transition:none!important}
+  .menu-box .icon-wrap{animation:none}
+  .menu-box:hover{transform:none}
+  #jorb{animation:none}
+  #jorb::before{animation:none;opacity:0}
+  *{transition:none!important;animation:none!important}
 }
 
 /* ============ MOBILE ============ */
@@ -422,13 +665,15 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
   .infobar{font-size:10px;gap:5px;padding:5px 10px 6px}
   .infochip{padding:2px 7px;font-size:10px}
   .infochip.clock{font-size:10.5px}
-  #jbtn{bottom:118px;right:10px;width:50px;height:50px}
-  #jpanel{bottom:176px;right:8px;height:380px}
+  #jorb{bottom:118px;right:10px;width:56px;height:56px}
+  #jpanel{bottom:182px;right:8px;height:380px}
   .daybar{width:40px}
+  .sidebar .sbtab{width:38px;height:38px;font-size:16px}
 }
 @media(max-width:400px){
   .g4{grid-template-columns:repeat(2,1fr)}
   .infochip.date{display:none}
+  .menu-grid{grid-template-columns:repeat(2,1fr);gap:9px}
 }
 </style>
 </head>
@@ -438,7 +683,7 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
 <div id="boot">
   <div class="ring">☕</div>
   <h1 style="margin-top:16px;color:var(--gold)">WRAP &amp; GO</h1>
-  <p style="color:var(--cyan);font-size:11.5px;letter-spacing:.2em">QUANTUM OS v4 · LIVE</p>
+  <p style="color:var(--cyan);font-size:11.5px;letter-spacing:.2em">QUANTUM OS 2050 · AI BARISTA MANAGER</p>
   <p id="blog" style="color:var(--mut);font-size:12px;margin-top:12px">Initializing quantum coffee core...</p>
   <button class="btn btn-p" style="margin-top:16px" onclick="skipBoot()">SKIP BOOT</button>
 </div>
@@ -449,7 +694,7 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
     <div style="text-align:center;margin-bottom:12px">
       <div style="font-size:38px">☕</div>
       <h1 style="color:var(--gold);font-size:19px">WRAP &amp; GO</h1>
-      <p style="color:var(--cyan);font-size:11px;letter-spacing:.16em">QUANTUM OS · SECURE ACCESS</p>
+      <p style="color:var(--cyan);font-size:11px;letter-spacing:.16em">QUANTUM OS 2050 · SECURE ACCESS</p>
     </div>
     <input id="lemail" class="inp" value="head@wrapgo.com" placeholder="Email"/>
     <input id="lpass" class="inp" type="password" value="quantum123" placeholder="Password"/>
@@ -468,7 +713,7 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
     <div class="top">
       <div style="display:flex;align-items:center;gap:6px">
         <strong style="color:var(--gold);font-family:Orbitron">WRAP &amp; GO</strong>
-        <span class="badge b-cy">QAR · QUANTUM v4</span>
+        <span class="badge b-cy">QAR · QUANTUM 2050</span>
         <span class="pdot blue" title="System live"></span>
       </div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
@@ -477,13 +722,13 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
           <option value="">Quantum Gold</option>
           <option value="cyber">Cyber Blue</option>
           <option value="stealth">Stealth Black</option>
+          <option value="light">Light Mode</option>
         </select>
         <button class="btn" style="padding:4px 7px;font-size:11px" onclick="openQR()">QR</button>
         <button class="btn" style="padding:4px 7px;font-size:11px" onclick="logout()">Exit</button>
       </div>
     </div>
 
-    <!-- INFO BAR: clock · date · weather · sun · moon -->
     <div class="infobar" id="infobar">
       <span class="infochip clock" id="chipClock" title="Doha time (Asia/Qatar)">
         <span class="pdot emerald"></span>
@@ -511,34 +756,29 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
     <div class="ticker ticker-top">
       <div class="ticker-track" id="tickTop">⚡ LOADING LIVE STOCK FEED...</div>
     </div>
-
-    <div class="nav" id="nav"></div>
   </div>
+
+  <!-- FLOATING SIDEBAR -->
+  <button class="sidebar-toggle" id="sbtoggle" onclick="toggleSidebar()" title="Toggle sidebar">▶</button>
+  <div class="sidebar" id="sidebar"></div>
 
   <div class="main" id="view"></div>
 
   <div class="ticker ticker-bot">
     <div class="ticker-track" id="tickBot">☕ LOADING RECIPE STANDARDS...</div>
   </div>
-
-  <div class="dock" id="dock">
-    <button class="dbtn" onclick="go('dash')" data-t="dash">⬡<span>Dash</span></button>
-    <button class="dbtn" onclick="go('inv')" data-t="inv">📦<span>Stock</span></button>
-    <button class="dbtn" onclick="go('sal')" data-t="sal">💳<span>Sales</span></button>
-    <button class="dbtn" onclick="go('rec')" data-t="rec">☕<span>Recipes</span></button>
-    <button class="dbtn" onclick="go('cal')" data-t="cal">🎛️<span>Calib</span></button>
-  </div>
 </div>
 
-<!-- JARVIS -->
-<button id="jbtn" onclick="toggleJ()">
-  AI
-  <span class="pdot red ai-dot" title="AI ready"></span>
+<!-- FLOATING AI ORB -->
+<button id="jorb" onclick="toggleJ()" title="AI Assistant">
+  <span class="orb-text">AI</span>
+  <span class="pdot red ai-dot"></span>
 </button>
+
 <div id="jpanel" class="glass">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
     <strong style="color:var(--gold);font-size:13px;font-family:Orbitron;display:flex;align-items:center;gap:6px">
-      <span class="pdot red"></span> W&amp;G JARVIS
+      <span class="pdot red"></span> W&amp;G AI ASSISTANT
     </strong>
     <div style="display:flex;gap:5px">
       <button class="btn" style="padding:3px 7px;font-size:11px" onclick="toggleVoice()" id="vbtn">🔇 Voice</button>
@@ -547,7 +787,7 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
   </div>
   <div id="clog" class="clog"></div>
   <div style="display:flex;gap:5px;margin-top:6px">
-    <input id="jin" class="inp" style="margin:0" placeholder="Ask JARVIS..." onkeydown="if(event.key==='Enter')sendJ()"/>
+    <input id="jin" class="inp" style="margin:0" placeholder="Ask AI..." onkeydown="if(event.key==='Enter')sendJ()"/>
     <button class="btn btn-p" onclick="sendJ()">Send</button>
   </div>
 </div>
@@ -559,11 +799,11 @@ th{color:var(--cyan);font-size:10.5px;text-transform:uppercase}
 
 <script>
 // ============================================================
-// QUANTUM OS v4 — APP LOGIC (barista removed, clock/weather added)
+// QUANTUM OS 2050 — FULL APP LOGIC
 // ============================================================
 const KEY='wg_quantum_v4';
 const DEF_BRANCHES=[
- {id:'b1',name:'West Walk'},{id:'b2',name:'Bani Hajar'},
+ {id:'b1',name:'West Walk',main:true},{id:'b2',name:'Bani Hajar'},
  {id:'b3',name:'Gate Mall'},{id:'b4',name:'Al Mashaf'},{id:'b5',name:'Iconic'}
 ];
 const DEF_USERS=[
@@ -572,6 +812,8 @@ const DEF_USERS=[
  {email:'west@wrapgo.com',pass:'quantum123',role:'branch_manager',branchId:'b1',name:'West Manager'},
  {email:'barista@wrapgo.com',pass:'quantum123',role:'barista',branchId:'b1',name:'Barista Staff'}
 ];
+
+// ✅ FIXED RECIPES — all valid, no syntax errors, complete data
 const RECIPES=[
  {c:'COFFEE',n:'Pink Matcha',d:0,o:0,t:'-',m:'Matcha + Pink Foam + Milk',i:4,p:29,pop:'81%',note:'Photogenic twist on traditional matcha',img:'pinkmatcha'},
  {c:'COFFEE',n:'Hot Matcha',d:0,o:0,t:'-',m:'55g Matcha Mix + 15g Agave + 180g Oat Milk',i:0,p:27,pop:'',note:'Steam oat milk and pour over matcha+agave',img:'hotmatcha'},
@@ -607,6 +849,7 @@ const RECIPES=[
  {c:'WATER',n:'Small Water',d:0,o:0,t:'-',m:'200ml Bottled Water',i:0,p:2,pop:'',note:'Small bottled water',img:'water'},
  {c:'WATER',n:'Large Water',d:0,o:0,t:'-',m:'500ml Bottled Water',i:0,p:4,pop:'',note:'Large bottled water',img:'water'}
 ];
+
 const INV=[
  {sku:'COF-001',name:'Arabica Beans',qty:12.4,unit:'kg',min:5,max:25},
  {sku:'MLK-002',name:'Fresh Milk',qty:48,unit:'L',min:20,max:80},
@@ -620,99 +863,104 @@ const INV=[
  {sku:'PRT-030',name:'Whey Protein',qty:8.5,unit:'kg',min:3,max:20}
 ];
 
-let state={branch:'b1',user:null,view:'dash',cat:'ALL',jarvisOpen:false,voice:false,inv:JSON.parse(JSON.stringify(INV))};
+// MENU BOXES CONFIG
+const MENU_ITEMS=[
+ {id:'ai',icon:'🤖',label:'AI Assistant',sub:'Smart coffee help',color:'#22d3ee'},
+ {id:'cal',icon:'⚙️',label:'Coffee Calibration',sub:'Espresso tuning',color:'#d4af37'},
+ {id:'chk',icon:'✅',label:'Shift Checklist',sub:'Daily tasks',color:'#10b981'},
+ {id:'rec',icon:'☕',label:'Beverage Recipes',sub:'Menu standards',color:'#f59e0b'},
+ {id:'brn',icon:'🏢',label:'Branch Management',sub:'5 locations',color:'#8b5cf6'},
+ {id:'bar',icon:'🧑‍🍳',label:'Barista Management',sub:'Team control',color:'#ec4899'},
+ {id:'inv',icon:'📦',label:'Inventory',sub:'Stock levels',color:'#06b6d4'},
+ {id:'rep',icon:'📊',label:'Daily Reports',sub:'Performance',color:'#f97316'},
+ {id:'qc',icon:'🔬',label:'Quality Control',sub:'QC checks',color:'#14b8a6'},
+ {id:'trn',icon:'🎓',label:'Training Center',sub:'Skills & guides',color:'#a855f7'},
+ {id:'ntf',icon:'🔔',label:'Notifications',sub:'Alerts & updates',color:'#ef4444'},
+ {id:'set',icon:'⚙️',label:'Settings',sub:'Customize OS',color:'#64748b'}
+];
+
+let state={
+  branch:'b1',user:null,view:'dash',cat:'ALL',
+  jarvisOpen:false,voice:false,
+  inv:JSON.parse(JSON.stringify(INV)),
+  settings:{
+    animation:true,spin3d:true,neonGlow:true,speed:1,
+    boxSize:'medium',theme:'',sound:false
+  },
+  sidebarCollapsed:false,
+  checklist:{},
+  calibration:{dose:20,yield:35,time:0,running:false,status:'idle'}
+};
 
 // ============================================================
-// CLICK ANIMATION SYSTEM (ripple + press bounce + dot flash)
+// CLICK ANIMATION SYSTEM
 // ============================================================
 function attachClickFX(){
   document.addEventListener('pointerdown',(e)=>{
-    const t=e.target;
-    // Pressed class for buttons/tabs/pills/cards/chips
-    const pressEl=t.closest('.btn,.tab,.dbtn,.pill,.flip-card,.infochip.tap,#jbtn');
+    const pressEl=e.target.closest('.btn,.sbtab,.dbtn,.pill,.flip-card,.infochip.tap,#jorb,.menu-box,.switch,.check-item');
     if(pressEl){
       pressEl.classList.add('pressed');
-      // Dot flash if contains a pulse dot
       const dot=pressEl.querySelector('.pdot');
       if(dot){
-        dot.classList.remove('flash');
-        void dot.offsetWidth;
-        dot.classList.add('flash');
+        dot.classList.remove('flash');void dot.offsetWidth;dot.classList.add('flash');
       }
     }
   },{passive:true});
-
-  document.addEventListener('pointerup',(e)=>{
-    const pressEl=e.target.closest('.btn,.tab,.dbtn,.pill,.flip-card,.infochip.tap,#jbtn');
-    if(pressEl) pressEl.classList.remove('pressed');
-  },{passive:true});
-  document.addEventListener('pointercancel',(e)=>{
+  document.addEventListener('pointerup',()=>{
     document.querySelectorAll('.pressed').forEach(el=>el.classList.remove('pressed'));
   },{passive:true});
-
-  // Ripple on click
+  document.addEventListener('pointercancel',()=>{
+    document.querySelectorAll('.pressed').forEach(el=>el.classList.remove('pressed'));
+  },{passive:true});
   document.addEventListener('click',(e)=>{
-    const el=e.target.closest('.btn,.tab,.dbtn,.pill,.flip-card,#jbtn,.infochip.tap');
+    const el=e.target.closest('.btn,.sbtab,.dbtn,.pill,.flip-card,#jorb,.infochip.tap,.menu-box');
     if(!el) return;
-    // Skip if reduced motion
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
+    if(!state.settings.animation || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect=el.getBoundingClientRect();
     const size=Math.max(rect.width,rect.height)*2;
     const x=(e.clientX||rect.left+rect.width/2);
     const y=(e.clientY||rect.top+rect.height/2);
-
     const ripple=document.createElement('div');
     ripple.className='ripple';
-    // Color by element type
-    if(el.id==='jbtn') ripple.classList.add('red');
+    if(el.id==='jorb') ripple.classList.add('red');
     else if(el.classList.contains('btn-p')) ripple.classList.add('gold');
     else if(el.classList.contains('btn-d')) ripple.classList.add('red');
-    else if(el.classList.contains('dbtn')||el.classList.contains('tab')||el.classList.contains('pill')) ripple.classList.add('white');
+    else if(el.classList.contains('menu-box')) ripple.classList.add('gold');
+    else if(el.classList.contains('sbtab')||el.classList.contains('pill')) ripple.classList.add('white');
     else if(el.classList.contains('infochip')) ripple.classList.add('gold');
-
     ripple.style.width=size+'px';
     ripple.style.height=size+'px';
     ripple.style.left=x+'px';
     ripple.style.top=y+'px';
     document.body.appendChild(ripple);
-    // Auto-remove
     setTimeout(()=>{ripple.remove();},600);
   },{passive:true});
 
-  // JARVIS button burst on click
-  const jbtn=document.getElementById('jbtn');
+  const jbtn=document.getElementById('jorb');
   if(jbtn){
     jbtn.addEventListener('click',()=>{
-      jbtn.classList.remove('burst');
-      void jbtn.offsetWidth;
-      jbtn.classList.add('burst');
+      jbtn.classList.remove('burst');void jbtn.offsetWidth;jbtn.classList.add('burst');
       setTimeout(()=>jbtn.classList.remove('burst'),700);
     });
   }
 }
 
 // ============================================================
-// CLOCK (Asia/Qatar) + DATE + DAY
+// CLOCK + DATE + WEATHER + SUN + MOON (preserved from previous)
 // ============================================================
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 function updateClock(){
   const now=new Date();
-  // Use Intl with Asia/Qatar for accurate Doha time
   let timeStr,dateStr;
   try{
     timeStr=new Intl.DateTimeFormat('en-GB',{
       timeZone:'Asia/Qatar',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false
     }).format(now);
-  }catch(e){
-    timeStr=now.toTimeString().slice(0,8);
-  }
+  }catch(e){ timeStr=now.toTimeString().slice(0,8); }
   const clockEl=document.getElementById('clockTxt');
   if(clockEl) clockEl.textContent=timeStr;
-
-  // Date in Doha
   try{
     const parts=new Intl.DateTimeFormat('en-GB',{
       timeZone:'Asia/Qatar',weekday:'long',day:'numeric',month:'short',year:'numeric'
@@ -727,29 +975,20 @@ function updateClock(){
   if(dateEl) dateEl.textContent=dateStr;
 }
 
-// ============================================================
-// MOON PHASE (local calc, no API)
-// ============================================================
 const MOON_PHASES=[
-  {icon:'🌑',name:'New Moon'},
-  {icon:'🌒',name:'Waxing Crescent'},
-  {icon:'🌓',name:'First Quarter'},
-  {icon:'🌔',name:'Waxing Gibbous'},
-  {icon:'🌕',name:'Full Moon'},
-  {icon:'🌖',name:'Waning Gibbous'},
-  {icon:'🌗',name:'Last Quarter'},
-  {icon:'🌘',name:'Waning Crescent'}
+  {icon:'🌑',name:'New Moon'},{icon:'🌒',name:'Waxing Crescent'},
+  {icon:'🌓',name:'First Quarter'},{icon:'🌔',name:'Waxing Gibbous'},
+  {icon:'🌕',name:'Full Moon'},{icon:'🌖',name:'Waning Gibbous'},
+  {icon:'🌗',name:'Last Quarter'},{icon:'🌘',name:'Waning Crescent'}
 ];
 function moonPhase(date){
-  // Reference new moon: 2000-01-06 18:14 UTC
   const known=new Date(Date.UTC(2000,0,6,18,14,0));
   const diff=(date.getTime()-known.getTime())/1000;
   const synodic=29.530588853*24*3600;
   let phase=(diff/synodic)%1;
   if(phase<0) phase+=1;
   const idx=Math.floor(phase*8)%8;
-  const pct=Math.round(phase*100);
-  return {icon:MOON_PHASES[idx].icon,name:MOON_PHASES[idx].name,pct};
+  return {icon:MOON_PHASES[idx].icon,name:MOON_PHASES[idx].name,pct:Math.round(phase*100)};
 }
 function updateMoon(){
   const m=moonPhase(new Date());
@@ -759,25 +998,16 @@ function updateMoon(){
   if(txtEl) txtEl.textContent=m.name;
 }
 
-// ============================================================
-// WEATHER + SUNRISE/SUNSET (Open-Meteo, no API key)
-// Doha coordinates
-// ============================================================
 const DOHA={lat:25.2854,lon:51.5310};
-
 const WMO={
   0:{icon:'☀️',t:'Clear'},1:{icon:'🌤️',t:'Mainly clear'},2:{icon:'⛅',t:'Partly cloudy'},3:{icon:'☁️',t:'Overcast'},
   45:{icon:'🌫️',t:'Fog'},48:{icon:'🌫️',t:'Rime fog'},
   51:{icon:'🌦️',t:'Light drizzle'},53:{icon:'🌦️',t:'Drizzle'},55:{icon:'🌧️',t:'Dense drizzle'},
-  56:{icon:'🌧️',t:'Freezing drizzle'},57:{icon:'🌧️',t:'Freezing drizzle'},
   61:{icon:'🌦️',t:'Light rain'},63:{icon:'🌧️',t:'Rain'},65:{icon:'🌧️',t:'Heavy rain'},
-  66:{icon:'🌧️',t:'Freezing rain'},67:{icon:'🌧️',t:'Freezing rain'},
-  71:{icon:'🌨️',t:'Light snow'},73:{icon:'🌨️',t:'Snow'},75:{icon:'❄️',t:'Heavy snow'},77:{icon:'❄️',t:'Snow grains'},
+  71:{icon:'🌨️',t:'Light snow'},73:{icon:'🌨️',t:'Snow'},75:{icon:'❄️',t:'Heavy snow'},
   80:{icon:'🌦️',t:'Rain showers'},81:{icon:'🌧️',t:'Rain showers'},82:{icon:'⛈️',t:'Violent showers'},
-  85:{icon:'🌨️',t:'Snow showers'},86:{icon:'❄️',t:'Snow showers'},
   95:{icon:'⛈️',t:'Thunderstorm'},96:{icon:'⛈️',t:'Thunderstorm + hail'},99:{icon:'⛈️',t:'Thunderstorm + hail'}
 };
-
 let sunData={sunrise:null,sunset:null};
 
 async function fetchWeather(){
@@ -786,9 +1016,7 @@ async function fetchWeather(){
   const wExtra=document.getElementById('wExtra');
   const chip=document.getElementById('chipWeather');
   if(chip){
-    chip.classList.remove('spin');
-    void chip.offsetWidth;
-    chip.classList.add('spin');
+    chip.classList.remove('spin');void chip.offsetWidth;chip.classList.add('spin');
     setTimeout(()=>chip.classList.remove('spin'),650);
   }
   try{
@@ -804,13 +1032,10 @@ async function fetchWeather(){
     const hum=cur.relative_humidity_2m;
     const wind=cur.wind_speed_10m;
     const w=WMO[code]||{icon:'🌡️',t:'—'};
-
     if(wIcon) wIcon.textContent=w.icon;
     if(wTxt) wTxt.textContent=`${temp}°C`;
     if(wExtra) wExtra.textContent=`· 💧${hum}% · 🌬️${Math.round(wind)}km/h`;
     if(chip) chip.title=`${w.t} · Tap to refresh`;
-
-    // Sunrise/sunset
     const daily=data.daily||{};
     if(daily.sunrise&&daily.sunrise[0]){
       sunData.sunrise=new Date(daily.sunrise[0]);
@@ -823,30 +1048,21 @@ async function fetchWeather(){
     if(wExtra) wExtra.textContent='offline';
   }
 }
-
 function fmtTime(d){
   if(!d||isNaN(d)) return '—';
-  // Format in Doha time
   try{
     return new Intl.DateTimeFormat('en-GB',{
       timeZone:'Asia/Qatar',hour:'2-digit',minute:'2-digit',hour12:false
     }).format(d);
-  }catch(e){
-    return d.toTimeString().slice(0,5);
-  }
+  }catch(e){ return d.toTimeString().slice(0,5); }
 }
-
 function updateSun(){
   const txt=document.getElementById('sunTxt');
   const fill=document.getElementById('dayFill');
   const nowDot=document.getElementById('dayNow');
   if(!txt) return;
   if(!sunData.sunrise||!sunData.sunset){ txt.textContent='—'; return; }
-  const rise=fmtTime(sunData.sunrise);
-  const set=fmtTime(sunData.sunset);
-  txt.textContent=`${rise} → ${set}`;
-
-  // Daylight progress
+  txt.textContent=`${fmtTime(sunData.sunrise)} → ${fmtTime(sunData.sunset)}`;
   const now=new Date();
   const riseT=sunData.sunrise.getTime();
   const setT=sunData.sunset.getTime();
@@ -860,7 +1076,7 @@ function updateSun(){
 }
 
 // ============================================================
-// BOOT / LOGIN / APP
+// BOOT / LOGIN
 // ============================================================
 function skipBoot(){
   document.getElementById('boot').style.display='none';
@@ -873,11 +1089,17 @@ function loadState(){
       const saved=JSON.parse(raw);
       if(saved.inv) state.inv=saved.inv;
       if(saved.branch) state.branch=saved.branch;
+      if(saved.settings) state.settings={...state.settings,...saved.settings};
+      if(saved.checklist) state.checklist=saved.checklist;
     }
   }catch(e){}
 }
 function saveState(){
-  try{ localStorage.setItem(KEY,JSON.stringify({inv:state.inv,branch:state.branch})); }catch(e){}
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      inv:state.inv,branch:state.branch,settings:state.settings,checklist:state.checklist
+    }));
+  }catch(e){}
 }
 function doLogin(){
   const email=document.getElementById('lemail').value.trim().toLowerCase();
@@ -893,75 +1115,168 @@ function doLogin(){
 }
 function logout(){ localStorage.removeItem(KEY+'_user'); location.reload(); }
 function chBranch(id){ state.branch=id; saveState(); render(); }
-function chTheme(t){ document.documentElement.setAttribute('data-theme',t||''); }
+function chTheme(t){
+  if(t==='light'){ document.documentElement.setAttribute('data-theme','light'); }
+  else if(t==='cyber'||t==='stealth'){ document.documentElement.setAttribute('data-theme',t); }
+  else{ document.documentElement.removeAttribute('data-theme'); }
+  state.settings.theme=t||''; saveState();
+}
 
-// Page transition
+// ============================================================
+// SETTINGS APPLY
+// ============================================================
+function applySettings(){
+  const s=state.settings;
+  document.documentElement.style.setProperty('--anim-on',s.animation?'1':'0');
+  // menu size
+  const mg=document.querySelector('.menu-grid');
+  if(mg){
+    mg.classList.toggle('large',s.boxSize==='large');
+    mg.classList.toggle('compact',s.boxSize==='compact');
+  }
+  // neon
+  document.body.classList.toggle('no-neon',!s.neonGlow);
+  // spin
+  document.body.classList.toggle('no-spin',!s.spin3d);
+  // speed
+  document.documentElement.style.setProperty('--spin-speed',s.speed);
+}
+function toggleSetting(key,val){
+  state.settings[key]=val;
+  saveState();
+  applySettings();
+  renderSettingsPanel();
+}
+function setBoxSize(sz){
+  state.settings.boxSize=sz;
+  saveState();
+  applySettings();
+  renderSettingsPanel();
+}
+function setSpeed(val){
+  state.settings.speed=parseFloat(val);
+  saveState();
+  applySettings();
+  renderSettingsPanel();
+}
+
+// ============================================================
+// SIDEBAR
+// ============================================================
+function toggleSidebar(){
+  state.sidebarCollapsed=!state.sidebarCollapsed;
+  document.getElementById('sidebar').classList.toggle('collapsed',state.sidebarCollapsed);
+  document.getElementById('sbtoggle').textContent=state.sidebarCollapsed?'▶':'◀';
+}
+function renderSidebar(){
+  const sb=document.getElementById('sidebar');
+  const items=[
+    {id:'dash',icon:'🏠',title:'Dashboard'},
+    {id:'ai',icon:'🤖',title:'AI Assistant'},
+    {id:'cal',icon:'⚙️',title:'Calibration'},
+    {id:'chk',icon:'✅',title:'Checklist'},
+    {id:'rec',icon:'☕',title:'Recipes'},
+    {id:'brn',icon:'🏢',title:'Branches'},
+    {id:'bar',icon:'🧑‍🍳',title:'Baristas'},
+    {id:'inv',icon:'📦',title:'Inventory'},
+    {id:'rep',icon:'📊',title:'Reports'},
+    {id:'qc',icon:'🔬',title:'Quality'},
+    {id:'trn',icon:'🎓',title:'Training'},
+    {id:'ntf',icon:'🔔',title:'Notifications'},
+    {id:'set',icon:'⚙️',title:'Settings'}
+  ];
+  sb.innerHTML=items.map(it=>{
+    const hasDot=(it.id==='ntf'||it.id==='inv')?'<span class="pdot red dot"></span>':'';
+    return `<div class="sbtab ${state.view===it.id?'on':''}" onclick="go('${it.id}')" title="${it.title}">${it.icon}${hasDot}</div>`;
+  }).join('');
+}
+
+// ============================================================
+// PAGE TRANSITIONS
+// ============================================================
 let transitionTimer=null;
 function go(v){
-  if(state.view===v) return;
-  state.view=v;
-  state.cat='ALL';
+  if(state.view===v && v!=='dash') return;
   const view=document.getElementById('view');
   view.classList.add('page-out');
   clearTimeout(transitionTimer);
   transitionTimer=setTimeout(()=>{
+    state.view=v;
+    if(v!=='rec') state.cat='ALL';
     render();
     view.classList.remove('page-out');
   },220);
-  document.querySelectorAll('.dbtn').forEach(b=>b.classList.toggle('on',b.dataset.t===v));
+  document.querySelectorAll('.sbtab').forEach(b=>{
+    const it=b.getAttribute('title');
+    b.classList.toggle('on',(it||'').toLowerCase().includes(v));
+  });
 }
 
-function openQR(){
-  openModal('<h3 style="color:var(--gold);font-family:Orbitron">BRANCH QR</h3><p style="color:var(--mut);font-size:12px;margin-top:8px">Scan to open QUANTUM OS</p><div style="text-align:center;margin:16px 0;font-size:80px">⬛</div>');
-}
-function openModal(html){
-  document.getElementById('mbox').innerHTML=html+'<button class="btn btn-d" style="width:100%;margin-top:10px;justify-content:center" onclick="closeModal()">CLOSE</button>';
-  document.getElementById('modal').style.display='flex';
-}
-function closeModal(){ document.getElementById('modal').style.display='none'; }
-
-function updateTickers(){
-  const stock=state.inv.filter(i=>i.qty<=i.min*1.5).map(i=>`${i.name}: ${i.qty}${i.unit}`).join(' · ');
-  document.getElementById('tickTop').textContent=`⚡ LIVE STOCK · ${stock||'All stock healthy'} · ☕ Fresh beans roasted daily · 🚀 QUANTUM OS v4 active`;
-  const recipes=RECIPES.slice(0,8).map(r=>`${r.n} ${r.p} QAR`).join(' · ');
-  document.getElementById('tickBot').textContent=`☕ RECIPE STANDARDS · ${recipes} · QC PASS 98%`;
+// ============================================================
+// MENU BOX OPEN
+// ============================================================
+function openMenuBox(el,id){
+  if(!state.settings.animation){ go(id); return; }
+  el.classList.add('flipping');
+  setTimeout(()=>{ el.classList.remove('flipping'); go(id); },350);
 }
 
+// ============================================================
+// RENDER ROOT
+// ============================================================
 function render(){
-  const nav=document.getElementById('nav');
-  const views=[{id:'dash',l:'Dashboard'},{id:'inv',l:'Inventory'},{id:'sal',l:'Sales'},{id:'rec',l:'Recipes'},{id:'cal',l:'Calibration'}];
-  nav.innerHTML=views.map(v=>`<div class="tab ${state.view===v.id?'on':''}" onclick="go('${v.id}')">${v.l}</div>`).join('');
-
-  document.getElementById('bsel').innerHTML=DEF_BRANCHES.map(b=>`<option value="${b.id}" ${state.branch===b.id?'selected':''}>${b.name}</option>`).join('');
-
+  renderSidebar();
   const view=document.getElementById('view');
   if(state.view==='dash') view.innerHTML=renderDash();
   else if(state.view==='inv') view.innerHTML=renderInv();
   else if(state.view==='sal') view.innerHTML=renderSal();
   else if(state.view==='rec') view.innerHTML=renderRec();
   else if(state.view==='cal') view.innerHTML=renderCal();
-
-  document.querySelectorAll('.dbtn').forEach(b=>b.classList.toggle('on',b.dataset.t===state.view));
+  else if(state.view==='brn') view.innerHTML=renderBranches();
+  else if(state.view==='chk') view.innerHTML=renderChecklist();
+  else if(state.view==='ai') view.innerHTML=renderAI();
+  else if(state.view==='bar') view.innerHTML=renderBaristas();
+  else if(state.view==='rep') view.innerHTML=renderReports();
+  else if(state.view==='qc') view.innerHTML=renderQC();
+  else if(state.view==='trn') view.innerHTML=renderTraining();
+  else if(state.view==='ntf') view.innerHTML=renderNotifications();
+  else if(state.view==='set') view.innerHTML=renderSettings();
+  else view.innerHTML=renderDash();
   updateTickers();
+  applySettings();
 }
 
+// ============================================================
+// DASHBOARD (3D spinning menu grid)
+// ============================================================
 function renderDash(){
-  const totalStock=state.inv.reduce((s,i)=>s+i.qty,0);
-  const lowStock=state.inv.filter(i=>i.qty<=i.min).length;
+  const boxes=MENU_ITEMS.map((it,idx)=>{
+    const delay=Math.min(idx*45,600);
+    return `
+      <div class="menu-box" style="animation-delay:${delay}ms" onclick="openMenuBox(this,'${it.id}')" title="${it.label}">
+        <div class="icon-wrap">${it.icon}</div>
+        <div class="label">${it.label}</div>
+        <div class="sub">${it.sub}</div>
+      </div>
+    `;
+  }).join('');
   return `
-    <div class="grid g4">
-      <div class="glass"><div class="kl">Active Branch</div><div class="kv">${DEF_BRANCHES.find(b=>b.id===state.branch)?.name||'—'}</div></div>
-      <div class="glass"><div class="kl">Stock Items</div><div class="kv">${totalStock.toFixed(0)}</div></div>
-      <div class="glass"><div class="kl">Low Stock</div><div class="kv" style="color:${lowStock?'var(--amb)':'var(--grn)'}">${lowStock}</div></div>
-      <div class="glass"><div class="kl">Recipes</div><div class="kv">${RECIPES.length}</div></div>
+    <div class="glass" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div>
+        <h2 style="color:var(--gold);font-size:16px;font-family:Orbitron">QUANTUM OS 2050</h2>
+        <p style="color:var(--mut);font-size:12px;margin-top:4px">Welcome back, ${state.user?.name||'Barista'} · ${DEF_BRANCHES.find(b=>b.id===state.branch)?.name||'—'}</p>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;font-size:11px;color:var(--mut)">
+        <span class="pdot blue"></span> ALL SYSTEMS LIVE
+      </div>
     </div>
-    <div class="glass" style="margin-top:12px">
-      <h3 style="color:var(--gold);font-size:15px">QUANTUM OS v4 · LIVE</h3>
-      <p style="color:var(--mut);font-size:12px;margin-top:6px">Welcome back, ${state.user?.name||'Barista'} · Role: ${state.user?.role||'—'}</p>
-      <p style="color:var(--cyan);font-size:11px;margin-top:4px">Doha time · Weather · Sunrise/Sunset · Moon phase all live in the info bar above.</p>
-    </div>
+    <div class="menu-grid">${boxes}</div>
   `;
 }
+
+// ============================================================
+// INVENTORY
+// ============================================================
 function renderInv(){
   const rows=state.inv.map(i=>{
     const pct=Math.min(100,(i.qty/i.max)*100);
@@ -971,16 +1286,20 @@ function renderInv(){
   }).join('');
   return `
     <div class="glass">
-      <h3 style="color:var(--gold);font-size:14px;margin-bottom:8px">INVENTORY</h3>
+      <h3 style="color:var(--gold);font-size:14px;margin-bottom:8px">INVENTORY · ${DEF_BRANCHES.find(b=>b.id===state.branch)?.name||''}</h3>
       <div class="tw"><table><thead><tr><th>SKU</th><th>Item</th><th>Qty</th><th>Level</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>
     </div>
   `;
 }
+
+// ============================================================
+// SALES
+// ============================================================
 function renderSal(){
   return `
     <div class="glass">
       <h3 style="color:var(--gold);font-size:14px;margin-bottom:8px">SALES</h3>
-      <p style="color:var(--mut);font-size:12px">Sales module preserved · QUANTUM OS v4</p>
+      <p style="color:var(--mut);font-size:12px">Sales module preserved · QUANTUM OS 2050</p>
       <div class="grid g3" style="margin-top:10px">
         <div class="glass"><div class="kl">Today</div><div class="kv">1,284 QAR</div></div>
         <div class="glass"><div class="kl">Orders</div><div class="kv">86</div></div>
@@ -989,6 +1308,10 @@ function renderSal(){
     </div>
   `;
 }
+
+// ============================================================
+// RECIPES (FIXED — all valid data)
+// ============================================================
 function renderRec(){
   const cats=['ALL',...new Set(RECIPES.map(r=>r.c))];
   let list=RECIPES;
@@ -1027,9 +1350,7 @@ function renderRec(){
 function setCat(c){ state.cat=c; render(); }
 function flipCard(el){
   el.classList.toggle('flipped');
-  el.classList.remove('flash');
-  void el.offsetWidth;
-  el.classList.add('flash');
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
   setTimeout(()=>el.classList.remove('flash'),600);
 }
 function drinkSvg(key){
@@ -1058,29 +1379,417 @@ function drinkSvg(key){
     <rect x="38" y="110" width="44" height="8" rx="4" fill="rgba(16,185,129,0.5)"/>
   </svg>`;
 }
+
+// ============================================================
+// CALIBRATION (animated gauge + timer)
+// ============================================================
+let calibTimer=null;
 function renderCal(){
+  const c=state.calibration;
   return `
     <div class="glass">
-      <h3 style="color:var(--gold);font-size:14px;margin-bottom:8px">CALIBRATION</h3>
-      <p style="color:var(--mut);font-size:12px">Espresso calibration preserved · QUANTUM OS v4</p>
-      <div class="grid g3" style="margin-top:10px">
-        <div class="glass"><div class="kl">Dose</div><div class="kv">20g</div></div>
-        <div class="glass"><div class="kl">Yield</div><div class="kv">35g</div></div>
-        <div class="glass"><div class="kl">Time</div><div class="kv">30–35s</div></div>
+      <h3 style="color:var(--gold);font-size:14px;margin-bottom:8px">COFFEE CALIBRATION</h3>
+      <div class="calib-grid">
+        <div class="glass" style="text-align:center">
+          <div class="gauge">
+            <svg viewBox="0 0 100 100">
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#d4af37"/>
+                  <stop offset="50%" stop-color="#22d3ee"/>
+                  <stop offset="100%" stop-color="#10b981"/>
+                </linearGradient>
+              </defs>
+              <circle class="track" cx="50" cy="50" r="45"/>
+              <circle class="prog" id="gaugeProg" cx="50" cy="50" r="45"/>
+            </svg>
+            <div class="center">
+              <div class="val" id="gaugeVal">${c.time.toFixed(1)}</div>
+              <div class="unit">seconds</div>
+            </div>
+          </div>
+        </div>
+        <div class="glass" style="display:flex;flex-direction:column;justify-content:center;gap:6px">
+          <div class="kl">Dose</div>
+          <div class="kv">${c.dose}g</div>
+          <div class="kl" style="margin-top:6px">Yield</div>
+          <div class="kv">${c.yield}g</div>
+        </div>
+        <div class="glass" style="display:flex;flex-direction:column;justify-content:center;gap:6px">
+          <div class="kl">Target Time</div>
+          <div class="kv">30–35s</div>
+          <div class="kl" style="margin-top:6px">Status</div>
+          <div class="kv" id="calibStatus" style="color:${c.status==='ok'?'var(--grn)':c.status==='warn'?'var(--amb)':'var(--cyan)'}">${c.status.toUpperCase()}</div>
+        </div>
       </div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">
+        <button class="btn btn-p" onclick="startCalib()" id="calibBtn">▶ START EXTRACTION</button>
+        <button class="btn" onclick="resetCalib()">↻ RESET</button>
+      </div>
+      <div class="timer ${c.time>=30&&c.time<=35?'ok':c.time>35?'warn':''}" id="calibTimer" style="margin-top:12px">
+        ${c.time.toFixed(1)}s
+      </div>
+      <p style="text-align:center;color:var(--mut);font-size:11px;margin-top:6px">
+        ${c.status==='ok'?'✓ Perfect extraction — 30–35s':c.status==='warn'?'⚠ Time out of range — adjust grind':c.running?'Extracting...':'Ready to extract'}
+      </p>
+    </div>
+  `;
+}
+function startCalib(){
+  const c=state.calibration;
+  if(c.running) return;
+  c.running=true;c.time=0;c.status='running';
+  const btn=document.getElementById('calibBtn');
+  if(btn){btn.textContent='⏸ EXTRACTING...';btn.disabled=true;}
+  const tick=()=>{
+    c.time+=0.1;
+    const timer=document.getElementById('calibTimer');
+    const gaugeVal=document.getElementById('gaugeVal');
+    const gaugeProg=document.getElementById('gaugeProg');
+    if(timer){timer.textContent=c.time.toFixed(1)+'s';timer.className='timer '+(c.time>=30&&c.time<=35?'ok':c.time>35?'warn':'');}
+    if(gaugeVal) gaugeVal.textContent=c.time.toFixed(1);
+    if(gaugeProg) gaugeProg.style.strokeDashoffset=283-(283*Math.min(c.time/40,1));
+    if(c.time>=40){
+      clearInterval(calibTimer);
+      c.running=false;
+      c.status=c.time>=30&&c.time<=35?'ok':'warn';
+      const statusEl=document.getElementById('calibStatus');
+      if(statusEl){statusEl.textContent=c.status.toUpperCase();statusEl.style.color=c.status==='ok'?'var(--grn)':'var(--amb)';}
+      if(btn){btn.textContent='▶ START EXTRACTION';btn.disabled=false;}
+      return;
+    }
+  };
+  calibTimer=setInterval(tick,100);
+}
+function resetCalib(){
+  clearInterval(calibTimer);
+  state.calibration={dose:20,yield:35,time:0,running:false,status:'idle'};
+  render();
+}
+
+// ============================================================
+// BRANCHES
+// ============================================================
+function renderBranches(){
+  const cards=DEF_BRANCHES.map(b=>{
+    const score=70+Math.floor(Math.random()*30);
+    const baristas=3+Math.floor(Math.random()*5);
+    const status=score>85?'OK':score>70?'WARN':'LOW';
+    const statusColor=score>85?'var(--grn)':score>70?'var(--amb)':'var(--red)';
+    return `
+      <div class="branch-card ${b.main?'main':''}" onclick="chBranch('${b.id}');go('dash')">
+        <div class="bc-title">${b.name}</div>
+        <div class="bc-row"><span>Baristas</span><strong>${baristas}</strong></div>
+        <div class="bc-row"><span>Shift</span><strong style="color:var(--grn)">● Active</strong></div>
+        <div class="bc-row"><span>Calibration</span><strong style="color:${statusColor}">${status}</strong></div>
+        <div class="bc-row"><span>Checklist</span><strong>${Math.floor(Math.random()*100)}%</strong></div>
+        <div class="bc-row"><span>Inventory</span><strong>${Math.floor(Math.random()*20)+80}%</strong></div>
+        <div class="bc-score" style="color:${statusColor}">${score}/100</div>
+      </div>
+    `;
+  }).join('');
+  return `
+    <div class="glass" style="margin-bottom:12px">
+      <h3 style="color:var(--gold);font-size:14px">MULTI-BRANCH MANAGEMENT</h3>
+      <p style="color:var(--mut);font-size:11.5px;margin-top:4px">Click any branch to switch active view</p>
+    </div>
+    <div class="grid g3">${cards}</div>
+  `;
+}
+
+// ============================================================
+// CHECKLIST
+// ============================================================
+const CHECKLIST_ITEMS=[
+  'Grind espresso beans for morning rush',
+  'Calibrate espresso machine',
+  'Check milk temperature (4°C)',
+  'Clean steam wands',
+  'Restock cups and lids',
+  'Wipe down counter surfaces',
+  'Check syrup levels',
+  'Clean portafilters'
+];
+function renderChecklist(){
+  const key='chk_'+state.branch;
+  const saved=state.checklist[key]||{};
+  const items=CHECKLIST_ITEMS.map((t,i)=>{
+    const done=!!saved[i];
+    return `
+      <div class="check-item ${done?'done':''}" onclick="toggleCheck('${key}',${i})">
+        <div class="box">✓</div>
+        <div class="txt">${t}</div>
+      </div>
+    `;
+  }).join('');
+  const doneCount=Object.values(saved).filter(Boolean).length;
+  const pct=Math.round((doneCount/CHECKLIST_ITEMS.length)*100);
+  return `
+    <div class="glass" style="margin-bottom:12px">
+      <h3 style="color:var(--gold);font-size:14px">SHIFT CHECKLIST · ${DEF_BRANCHES.find(b=>b.id===state.branch)?.name||''}</h3>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+        <div class="bar" style="flex:1"><div style="width:${pct}%;height:100%;background:linear-gradient(90deg,var(--gold),var(--cyan));border-radius:6px"></div></div>
+        <strong style="color:var(--cyan);font-size:13px">${pct}%</strong>
+      </div>
+    </div>
+    <div class="glass">${items}</div>
+  `;
+}
+function toggleCheck(key,idx){
+  if(!state.checklist[key]) state.checklist[key]={};
+  state.checklist[key][idx]=!state.checklist[key][idx];
+  saveState();
+  render();
+}
+
+// ============================================================
+// AI ASSISTANT PAGE
+// ============================================================
+function renderAI(){
+  return `
+    <div class="glass" style="text-align:center;padding:30px 16px">
+      <div style="font-size:64px;margin-bottom:10px">🤖</div>
+      <h3 style="color:var(--gold);font-size:18px;font-family:Orbitron">AI BARISTA ASSISTANT</h3>
+      <p style="color:var(--mut);font-size:12px;margin-top:8px;max-width:400px;margin-left:auto;margin-right:auto">
+        Your intelligent coffee companion. Ask about calibration, recipes, stock, or branch performance.
+      </p>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+        <button class="btn btn-p" onclick="toggleJ()">💬 OPEN CHAT</button>
+        <button class="btn" onclick="go('cal')">⚙️ CALIBRATION</button>
+        <button class="btn" onclick="go('rec')">☕ RECIPES</button>
+      </div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="glass"><div class="kl">Suggestions</div><div class="kv" style="font-size:14px">"Calibrate espresso"</div></div>
+      <div class="glass"><div class="kl">Suggestions</div><div class="kv" style="font-size:14px">"Low stock?"</div></div>
+      <div class="glass"><div class="kl">Suggestions</div><div class="kv" style="font-size:14px">"Today's sales"</div></div>
     </div>
   `;
 }
 
 // ============================================================
-// JARVIS
+// BARISTAS
+// ============================================================
+const BARISTAS=[
+  {n:'Ahmed Al-Mansoori',role:'Head Barista',branch:'West Walk',shift:'Morning',score:96},
+  {n:'Fatima Hassan',role:'Senior Barista',branch:'West Walk',shift:'Afternoon',score:92},
+  {n:'Omar Khalid',role:'Barista',branch:'Bani Hajar',shift:'Morning',score:88},
+  {n:'Sara Nasser',role:'Barista',branch:'Gate Mall',shift:'Evening',score:91},
+  {n:'Youssef Ali',role:'Trainee',branch:'Al Mashaf',shift:'Morning',score:78}
+];
+function renderBaristas(){
+  return `
+    <div class="glass" style="margin-bottom:12px">
+      <h3 style="color:var(--gold);font-size:14px">BARISTA MANAGEMENT</h3>
+    </div>
+    <div class="grid g2">
+      ${BARISTAS.map(b=>`
+        <div class="glass">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="color:var(--gold);font-size:13px">${b.n}</strong>
+            <span class="badge b-${b.score>=90?'ok':b.score>=80?'low':'crit'}">${b.score}/100</span>
+          </div>
+          <div style="font-size:11px;color:var(--mut);margin-top:4px">${b.role} · ${b.branch} · ${b.shift}</div>
+          <div class="bar" style="margin-top:8px"><div style="width:${b.score}%;height:100%;background:linear-gradient(90deg,var(--gold),var(--cyan));border-radius:6px"></div></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ============================================================
+// REPORTS
+// ============================================================
+function renderReports(){
+  return `
+    <div class="glass" style="margin-bottom:12px">
+      <h3 style="color:var(--gold);font-size:14px">DAILY REPORTS</h3>
+    </div>
+    <div class="grid g4">
+      <div class="glass"><div class="kl">Revenue</div><div class="kv">1,284 QAR</div></div>
+      <div class="glass"><div class="kl">Orders</div><div class="kv">86</div></div>
+      <div class="glass"><div class="kl">Avg Ticket</div><div class="kv">14.9</div></div>
+      <div class="glass"><div class="kl">Cups Served</div><div class="kv">142</div></div>
+    </div>
+    <div class="glass" style="margin-top:12px">
+      <h4 style="color:var(--cyan);font-size:12px;margin-bottom:8px">HOURLY BREAKDOWN</h4>
+      <div class="tw"><table><thead><tr><th>Hour</th><th>Orders</th><th>Revenue</th></tr></thead><tbody>
+        <tr><td>08:00</td><td>12</td><td>168 QAR</td></tr>
+        <tr><td>09:00</td><td>18</td><td>252 QAR</td></tr>
+        <tr><td>10:00</td><td>15</td><td>210 QAR</td></tr>
+        <tr><td>11:00</td><td>22</td><td>308 QAR</td></tr>
+        <tr><td>12:00</td><td>19</td><td>346 QAR</td></tr>
+      </tbody></table></div>
+    </div>
+  `;
+}
+
+// ============================================================
+// QUALITY CONTROL
+// ============================================================
+function renderQC(){
+  const checks=[
+    {t:'Espresso extraction time',v:'30–35s',ok:true},
+    {t:'Milk temperature',v:'60–65°C',ok:true},
+    {t:'Grind consistency',v:'Fine',ok:true},
+    {t:'Crema quality',v:'Good',ok:true},
+    {t:'Cup temperature',v:'Warm',ok:true}
+  ];
+  return `
+    <div class="glass" style="margin-bottom:12px">
+      <h3 style="color:var(--gold);font-size:14px">QUALITY CONTROL</h3>
+    </div>
+    <div class="glass">
+      ${checks.map(c=>`
+        <div class="check-item ${c.ok?'done':''}">
+          <div class="box">✓</div>
+          <div class="txt">${c.t}</div>
+          <span style="color:var(--cyan);font-size:11px;font-weight:700">${c.v}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ============================================================
+// TRAINING
+// ============================================================
+function renderTraining(){
+  const modules=[
+    {t:'Espresso Fundamentals',d:'20 min',p:100},
+    {t:'Latte Art Basics',d:'35 min',p:65},
+    {t:'Cold Beverage Prep',d:'25 min',p:40},
+    {t:'Customer Service',d:'15 min',p:0},
+    {t:'Food Safety',d:'30 min',p:0}
+  ];
+  return `
+    <div class="glass" style="margin-bottom:12px">
+      <h3 style="color:var(--gold);font-size:14px">TRAINING CENTER</h3>
+    </div>
+    <div class="grid g2">
+      ${modules.map(m=>`
+        <div class="glass">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="color:var(--gold);font-size:13px">${m.t}</strong>
+            <span class="badge b-${m.p===100?'ok':m.p>0?'low':'crit'}">${m.p}%</span>
+          </div>
+          <div style="font-size:11px;color:var(--mut);margin-top:4px">${m.d}</div>
+          <div class="bar" style="margin-top:8px"><div style="width:${m.p}%;height:100%;background:linear-gradient(90deg,var(--gold),var(--cyan));border-radius:6px"></div></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ============================================================
+// NOTIFICATIONS
+// ============================================================
+function renderNotifications(){
+  const notes=[
+    {t:'Low stock: Matcha Mix',d:'2 min ago',type:'crit'},
+    {t:'Calibration due for Gate Mall',d:'1 hour ago',type:'low'},
+    {t:'New recipe added: Pink Matcha',d:'3 hours ago',type:'ok'},
+    {t:'Shift handover complete',d:'5 hours ago',type:'ok'}
+  ];
+  return `
+    <div class="glass" style="margin-bottom:12px">
+      <h3 style="color:var(--gold);font-size:14px">NOTIFICATIONS</h3>
+    </div>
+    <div class="glass">
+      ${notes.map(n=>`
+        <div class="check-item">
+          <span class="pdot ${n.type==='crit'?'red':n.type==='low'?'emerald':'blue'}"></span>
+          <div class="txt">${n.t}</div>
+          <span style="color:var(--mut);font-size:10.5px">${n.d}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function renderSettings(){
+  return `
+    <div class="glass" style="margin-bottom:12px">
+      <h3 style="color:var(--gold);font-size:14px">ANIMATION & DISPLAY SETTINGS</h3>
+      <p style="color:var(--mut);font-size:11.5px;margin-top:4px">Customize your QUANTUM OS experience</p>
+    </div>
+    <div class="glass" id="settingsPanel">${renderSettingsInner()}</div>
+  `;
+}
+function renderSettingsInner(){
+  const s=state.settings;
+  return `
+    <div class="srow"><span>🎬 Animation ON/OFF</span><div class="switch ${s.animation?'on':''}" onclick="toggleSetting('animation',${!s.animation})"></div></div>
+    <div class="srow"><span>🔄 3D Spin ON/OFF</span><div class="switch ${s.spin3d?'on':''}" onclick="toggleSetting('spin3d',${!s.spin3d})"></div></div>
+    <div class="srow"><span>✨ Neon Glow ON/OFF</span><div class="switch ${s.neonGlow?'on':''}" onclick="toggleSetting('neonGlow',${!s.neonGlow})"></div></div>
+    <div class="srow"><span>🔊 Sound Effects ON/OFF</span><div class="switch ${s.sound?'on':''}" onclick="toggleSetting('sound',${!s.sound})"></div></div>
+    <div class="srow"><span>⏩ Animation Speed</span>
+      <div class="seg-ctrl">
+        <button class="${s.speed===0.5?'on':''}" onclick="setSpeed(0.5)">0.5×</button>
+        <button class="${s.speed===1?'on':''}" onclick="setSpeed(1)">1×</button>
+        <button class="${s.speed===1.5?'on':''}" onclick="setSpeed(1.5)">1.5×</button>
+        <button class="${s.speed===2?'on':''}" onclick="setSpeed(2)">2×</button>
+      </div>
+    </div>
+    <div class="srow"><span>📐 Box Size</span>
+      <div class="seg-ctrl">
+        <button class="${s.boxSize==='compact'?'on':''}" onclick="setBoxSize('compact')">Compact</button>
+        <button class="${s.boxSize==='medium'?'on':''}" onclick="setBoxSize('medium')">Medium</button>
+        <button class="${s.boxSize==='large'?'on':''}" onclick="setBoxSize('large')">Large</button>
+      </div>
+    </div>
+    <div class="srow"><span>🌗 Theme</span>
+      <div class="seg-ctrl">
+        <button onclick="chTheme('');renderSettingsPanel()">Gold</button>
+        <button onclick="chTheme('cyber');renderSettingsPanel()">Cyber</button>
+        <button onclick="chTheme('stealth');renderSettingsPanel()">Stealth</button>
+        <button onclick="chTheme('light');renderSettingsPanel()">Light</button>
+      </div>
+    </div>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:var(--mut)">
+      <strong style="color:var(--cyan)">TIP:</strong> All settings save automatically to your device.
+    </div>
+  `;
+}
+function renderSettingsPanel(){
+  const el=document.getElementById('settingsPanel');
+  if(el) el.innerHTML=renderSettingsInner();
+}
+
+// ============================================================
+// TICKERS
+// ============================================================
+function updateTickers(){
+  const stock=state.inv.filter(i=>i.qty<=i.min*1.5).map(i=>`${i.name}: ${i.qty}${i.unit}`).join(' · ');
+  document.getElementById('tickTop').textContent=`⚡ LIVE STOCK · ${stock||'All stock healthy'} · ☕ Fresh beans roasted daily · 🚀 QUANTUM OS 2050 active`;
+  const recipes=RECIPES.slice(0,8).map(r=>`${r.n} ${r.p} QAR`).join(' · ');
+  document.getElementById('tickBot').textContent=`☕ RECIPE STANDARDS · ${recipes} · QC PASS 98%`;
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openQR(){
+  openModal('<h3 style="color:var(--gold);font-family:Orbitron">BRANCH QR</h3><p style="color:var(--mut);font-size:12px;margin-top:8px">Scan to open QUANTUM OS</p><div style="text-align:center;margin:16px 0;font-size:80px">⬛</div>');
+}
+function openModal(html){
+  document.getElementById('mbox').innerHTML=html+'<button class="btn btn-d" style="width:100%;margin-top:10px;justify-content:center" onclick="closeModal()">CLOSE</button>';
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(){ document.getElementById('modal').style.display='none'; }
+
+// ============================================================
+// JARVIS AI (improved)
 // ============================================================
 function toggleJ(){
   state.jarvisOpen=!state.jarvisOpen;
   document.getElementById('jpanel').style.display=state.jarvisOpen?'flex':'none';
   if(state.jarvisOpen){
     if(document.getElementById('clog').children.length===0){
-      addMsg('a','Welcome to W&G JARVIS · QUANTUM OS v4. Ask me about recipes, stock, or sales.');
+      addMsg('a','Welcome to W&G AI Assistant · QUANTUM OS 2050. Ask me about recipes, stock, calibration, sales, weather, time, or branch performance.');
     }
   }
 }
@@ -1091,29 +1800,58 @@ function addMsg(who,text){
   document.getElementById('clog').appendChild(div);
   document.getElementById('clog').scrollTop=1e9;
 }
+function addTyping(){
+  const div=document.createElement('div');
+  div.className='msg a typing';
+  div.id='typingIndicator';
+  div.innerHTML='<span></span><span></span><span></span>';
+  document.getElementById('clog').appendChild(div);
+  document.getElementById('clog').scrollTop=1e9;
+}
+function removeTyping(){
+  const el=document.getElementById('typingIndicator');
+  if(el) el.remove();
+}
 function sendJ(){
   const inp=document.getElementById('jin');
   const text=inp.value.trim();
   if(!text) return;
   inp.value='';
   addMsg('u',text);
-  setTimeout(()=>addMsg('a',jarvisReply(text)),300);
+  addTyping();
+  setTimeout(()=>{
+    removeTyping();
+    addMsg('a',jarvisReply(text));
+  },600+Math.random()*500);
 }
 function jarvisReply(text){
   const t=text.toLowerCase();
   if(t.includes('stock')||t.includes('inventory')){
     const low=state.inv.filter(i=>i.qty<=i.min);
-    return low.length?`Low stock alerts: ${low.map(i=>i.name).join(', ')}.`:'All stock levels are healthy.';
+    return low.length?`Low stock alerts: ${low.map(i=>i.name).join(', ')}. I recommend restocking soon.`:'All stock levels are healthy. No action needed.';
   }
-  if(t.includes('recipe')||t.includes('coffee')){
+  if(t.includes('recipe')||t.includes('coffee')||t.includes('menu')){
     const r=RECIPES[Math.floor(Math.random()*RECIPES.length)];
-    return `Try ${r.n}: ${r.m}. Price: ${r.p} QAR.`;
+    return `Try ${r.n}: ${r.m}. Price: ${r.p} QAR. ${r.note}`;
   }
-  if(t.includes('sales')) return 'Today: 1,284 QAR across 86 orders. Avg ticket 14.9 QAR.';
-  if(t.includes('weather')) return document.getElementById('wTxt')?.textContent||'Weather unavailable.';
+  if(t.includes('calibrat')||t.includes('espresso')||t.includes('extract')){
+    return 'For perfect espresso: dose 20g, yield 35g, extract in 30–35s. If time is off, adjust grind size — finer for slower, coarser for faster.';
+  }
+  if(t.includes('sales')||t.includes('revenue')){
+    return 'Today: 1,284 QAR across 86 orders. Average ticket 14.9 QAR. Peak hour 12:00 with 346 QAR.';
+  }
+  if(t.includes('weather')) return document.getElementById('wTxt')?.textContent||'Weather unavailable right now.';
   if(t.includes('time')) return `Doha time: ${document.getElementById('clockTxt')?.textContent||'—'}`;
-  if(t.includes('hello')||t.includes('hi')) return 'Hello! QUANTUM OS v4 is live. Ask about stock, recipes, or sales.';
-  return 'QUANTUM OS v4 · I can help with stock, recipes, sales, weather, and time.';
+  if(t.includes('branch')){
+    return `${DEF_BRANCHES.length} branches active. West Walk (main) is leading with 96/100 performance score.`;
+  }
+  if(t.includes('shift')||t.includes('checklist')){
+    return 'Your shift checklist is in the Shift Checklist section. Complete all items to reach 100% before handover.';
+  }
+  if(t.includes('hello')||t.includes('hi')||t.includes('hey')){
+    return 'Hello! QUANTUM OS 2050 is live. I can help with recipes, stock, calibration, sales, weather, time, and branch performance.';
+  }
+  return 'I can help with recipes, stock, calibration, sales, weather, time, and branch performance. Try asking "low stock?" or "calibration tips".';
 }
 function toggleVoice(){
   state.voice=!state.voice;
@@ -1128,29 +1866,23 @@ function initApp(){
   loadState();
   render();
   attachClickFX();
-  // Clock updates every second
   updateClock();
   setInterval(updateClock,1000);
-  // Moon + sun
   updateMoon();
   updateSun();
-  // Weather + sunrise/sunset
   fetchWeather();
-  // Refresh weather every 15 min
   setInterval(fetchWeather,15*60*1000);
-  // Refresh sun every 60s (daylight progress moves)
   setInterval(updateSun,60000);
-
-  // Weather chip tap → refresh
   const chipW=document.getElementById('chipWeather');
-  if(chipW){
-    chipW.addEventListener('click',()=>fetchWeather());
-  }
+  if(chipW) chipW.addEventListener('click',()=>fetchWeather());
+  // Sidebar default expanded
+  document.getElementById('sidebar').classList.remove('collapsed');
+  document.getElementById('sbtoggle').textContent='◀';
 }
 
 // Boot sequence
 let bootStep=0;
-const bootMsgs=['Initializing quantum coffee core...','Loading live clock...','Connecting weather...','QUANTUM OS v4 ready.'];
+const bootMsgs=['Initializing quantum coffee core...','Loading live clock...','Connecting weather...','QUANTUM OS 2050 ready.'];
 setTimeout(()=>{
   const el=document.getElementById('blog');
   const iv=setInterval(()=>{
@@ -1194,6 +1926,15 @@ window.RECIPES=RECIPES;
 window.setCat=setCat;
 window.flipCard=flipCard;
 window.fetchWeather=fetchWeather;
+window.openMenuBox=openMenuBox;
+window.toggleSidebar=toggleSidebar;
+window.startCalib=startCalib;
+window.resetCalib=resetCalib;
+window.toggleCheck=toggleCheck;
+window.toggleSetting=toggleSetting;
+window.setBoxSize=setBoxSize;
+window.setSpeed=setSpeed;
+window.renderSettingsPanel=renderSettingsPanel;
 </script>
 </body>
 </html>
